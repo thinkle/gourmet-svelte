@@ -1,7 +1,7 @@
-/* ── The colour scheme ──────────────────────────────────────────────────
+/* ── The color scheme ──────────────────────────────────────────────────
    Gourmet by daylight, and the same Gourmet at night.
 
-   Every colour the app names is written here once, as light-dark(day,
+   Every color the app names is written here once, as light-dark(day,
    night). The browser's own preference decides between them, because :root
    declares `color-scheme: light dark` -- which also hands the scheme to the
    things the browser draws itself: scrollbars, form controls, the focus
@@ -18,25 +18,25 @@
    a Settings screen only has to call setColorScheme().
 
    The rest follows from these tokens: Contain derives borders, quiet
-   controls, the surface ladder (raised, sunken, overlay), link colours and
+   controls, the surface ladder (raised, sunken, overlay), link colors and
    heading tints from --bg/--fg at the element where they are used, so there
-   is no second set of colours to keep in step. That is why colour lives
+   is no second set of colors to keep in step. That is why color lives
    here and shape lives in gourmet.css: a named theme can replace one
    without touching the other.
 
-   light-dark() carries colours only. The two values that are not colours
+   light-dark() carries colors only. The two values that are not colors
    are written out per scheme at the end of the file. */
 
 :root {
   color-scheme: light dark;
 
   /* The paper. Old Gourmet's warm white, and at night a warm near-black
-     rather than a neutral grey -- the brown-and-cream brand has to look at
+     rather than a neutral gray -- the brown-and-cream brand has to look at
      home on it. */
   --bg: light-dark(#fefffa, #1b1917);
   --fg: light-dark(#2b2622, #ece4d8);
 
-  /* The brand pair is Gourmet's default recipe colour: cream on brown, and
+  /* The brand pair is Gourmet's default recipe color: cream on brown, and
      the same by night. Chrome stays dark in the dark -- a sandy bar across
      the top of a dark app is the brightest thing on the screen and reads as
      a mistake -- and the brown is already well clear of the page, so the
@@ -94,8 +94,8 @@
 /* ── Shopping aisles ───────────────────────────────────────────────────
    Each aisle has a designed pair: a pale fill and an ink that names the
    hue. At night the pair is read the other way round -- the ink, deepened
-   almost to the page, becomes the fill, and the pale colour becomes the
-   text -- so an aisle keeps its colour without nineteen pale blocks
+   almost to the page, becomes the fill, and the pale color becomes the
+   text -- so an aisle keeps its color without nineteen pale blocks
    glaring out of a dark screen. An aisle with no kind has neither, and its
    consumers fall back as they always did. */
 .themed-aisle,
@@ -124,7 +124,7 @@
 .aisle-alcohol { --aisle-pale: #f5edf6; --aisle-ink: #6a436b; }
 
 /* ── What light-dark() cannot carry ────────────────────────────────────
-   It takes colours only, so these are written per scheme: once for the
+   It takes colors only, so these are written per scheme: once for the
    browser's preference (unless the document has pinned day), once for a
    document that pinned night. Hover on a dark control has to lighten it;
    on a light one Contain's own default already does. */

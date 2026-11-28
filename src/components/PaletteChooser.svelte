@@ -1,5 +1,5 @@
 <script>
-  // The colours a recipe wears. Automatic by default -- Gourmet reads them off
+  // The colors a recipe wears. Automatic by default -- Gourmet reads them off
   // the title, the categories and a few telling ingredients -- and otherwise
   // one of the same designed palettes, picked by name.
   import { Select, Option, Text } from "contain-css-svelte";
@@ -16,7 +16,7 @@
 <div class="palette-chooser">
   <span class="palette-swatch" aria-hidden="true"
     style="--swatch-bg: {shown.bg}; --swatch-accent: {shown.accent ?? shown.fg};"></span>
-  <Select value={chosen} aria-label="Colours" onchange={(event) => onchange(event.currentTarget.value)}>
+  <Select value={chosen} aria-label="Colors" onchange={(event) => onchange(event.currentTarget.value)}>
     <Option value="">Automatic ({automatic})</Option>
     {#each palettes as palette (palette.name)}
       <Option value={palette.name}>{palette.name}</Option>

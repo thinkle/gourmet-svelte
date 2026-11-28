@@ -6,10 +6,10 @@
    frame whose panes scroll inside it, which on paper means one page and
    everything below the fold is lost: every scroller is unwound here so the
    content flows onto as many sheets as it needs. And the look is carried by
-   filled colour, which a browser leaves out unless the person ticks
+   filled color, which a browser leaves out unless the person ticks
    "Background graphics": pale title text on a pale band would print as
    nothing at all, so the recipe is set as ink on paper, with the recipe's
-   own colour kept only where a border can carry it.
+   own color kept only where a border can carry it.
 
    What is on the page is what was on the screen, multiplier included: the
    amounts are already scaled in the DOM, and the multiplier itself prints
@@ -21,7 +21,7 @@
   }
 
   /* Paper has one scheme. Whatever the screen is wearing, every
-     light-dark() colour resolves to its daylight value here, and the ink
+     light-dark() color resolves to its daylight value here, and the ink
      rules below take it from there. */
   :root {
     color-scheme: light;
@@ -194,7 +194,7 @@
   .hero .info {
     gap: 0.15cm;
   }
-  /* The recipe's colour, where a border can still carry it. */
+  /* The recipe's color, where a border can still carry it. */
   .hero .band {
     padding: 0 0 0 0.25cm !important;
     border-radius: 0 !important;

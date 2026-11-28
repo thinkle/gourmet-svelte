@@ -1,6 +1,6 @@
 <script>
-  // A category as a Tag, coloured by Gourmet's colour code when the name
-  // matches it, so a category always wears the same colour.
+  // A category as a Tag, colored by Gourmet's color code when the name
+  // matches it, so a category always wears the same color.
   import { Tag } from "contain-css-svelte";
   import { catColor } from "../app/lib.js";
   // `onclose`, when given, makes the tag removable (in the editor).

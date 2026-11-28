@@ -23,10 +23,10 @@ Check, with evidence for each:
 4. **Checks.** Run the checks from `AGENTS.md` yourself; paste the tail of
    each. Test count has not gone down against the base branch.
 5. **Done-when / spec.** Go line by line through the card's done-when, and for
-   screen tasks each `keep` behaviour in the spec. Say how you confirmed each,
+   screen tasks each `keep` behavior in the spec. Say how you confirmed each,
    or that you could not. List anything built that the spec marks `later` or `cut`.
 6. **Contain usage** (UI tasks). Flag: style props repeated on siblings; inline
-   `style` colours on Contain components; local CSS duplicating a theme
+   `style` colors on Contain components; local CSS duplicating a theme
    variable; viewport media queries; utility-class patterns; reimplementation
    of something in `src/utils`.
 7. **Svelte.** Flag any `$effect` that writes state it also reads, and state

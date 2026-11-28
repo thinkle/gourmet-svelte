@@ -85,7 +85,7 @@
     </Fieldset>
 
     <Fieldset>
-      {#snippet legend()}Colours{/snippet}
+      {#snippet legend()}Colors{/snippet}
       <!-- "" is automatic: an explicit value, so switching back is a real change to save. -->
       <PaletteChooser recipe={d} value={d.palette ?? ""} onchange={(name) => edit.set("palette", name)} />
     </Fieldset>

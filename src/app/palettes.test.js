@@ -21,7 +21,7 @@ describe("the palettes a recipe can be given", () => {
     expect(isPalette("blueberr")).toBe(false);
   });
 
-  it("hands API clients a name and colours for each, and nothing else", () => {
+  it("hands API clients a name and colors for each, and nothing else", () => {
     const list = paletteList();
     expect(list.length).toBe(palettes.length);
     expect(Object.keys(list[0]).sort()).toEqual(["accent", "bg", "fg", "name"]);

@@ -1,10 +1,10 @@
-# Recipe editor: behaviour spec (R3-1)
+# Recipe editor: behavior spec (R3-1)
 
 Read from `legacy/src/recDisplay/rec/Recipe.svelte` (edit mode),
 `ing/IngredientList.svelte`, `ing/IngredientEditor.svelte`, `props/*`, the
 widgets they use (`widgets/inputs/IngredientInput`, `DurationInput`,
 `StarRating`, `RichText`, `text/RecBlock`), `src/stores/recipeStores.js`,
-`src/data/recipeData.js` and the git history of those files. Behaviour only;
+`src/data/recipeData.js` and the git history of those files. Behavior only;
 none of the old markup or CSS is carried over.
 
 ## How editing worked

@@ -4,7 +4,7 @@ import "contain-css-svelte/vars/defaults.css";
 import "contain-css-svelte/vars/underlined-tabs.css";
 // Fields are underline style, as in old Gourmet; focus grows the rule.
 import "contain-css-svelte/vars/underline-fields.css";
-// Every colour the app names, for daylight and for the dark.
+// Every color the app names, for daylight and for the dark.
 import "../theme/scheme.css";
 import "../theme/gourmet.css";
 // Ctrl+P: the open recipe or the shopping list, on paper.

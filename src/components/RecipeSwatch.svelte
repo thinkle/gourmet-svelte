@@ -1,8 +1,8 @@
 <script>
-  // The recipe's colour as a small circle: its colour over its accent (the
-  // accent is the text colour when a palette has none), split at the golden
+  // The recipe's color as a small circle: its color over its accent (the
+  // accent is the text color when a palette has none), split at the golden
   // ratio like the old Gourmet card. With a photo, the photo fills the circle
-  // and the same two colours become a ring around it.
+  // and the same two colors become a ring around it.
   let { recipe } = $props();
   const c = $derived(recipe.color);
 </script>
@@ -21,7 +21,7 @@
     overflow: hidden;
     background: linear-gradient(to bottom, var(--swatch-bg) 0 61.8%, var(--swatch-accent) 61.8% 100%);
   }
-  /* The ring is split on the diagonal so both colours show on a thin edge. */
+  /* The ring is split on the diagonal so both colors show on a thin edge. */
   .swatch.photo {
     padding: max(0.25rem, 8%);
     background: linear-gradient(135deg, var(--swatch-bg) 0 50%, var(--swatch-accent) 50% 100%);

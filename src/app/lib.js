@@ -1,13 +1,13 @@
 import { surfaceVars } from "contain-css-svelte";
 
-// Gourmet's own colour logic: chocolate is brown, lemon is yellow, Halloween is black and orange.
+// Gourmet's own color logic: chocolate is brown, lemon is yellow, Halloween is black and orange.
 import { wordColors } from "../common/colors.js";
 import { paletteFor } from "./palettes.js";
 // Gourmet's own ingredient matcher: wraps mentions of an ingredient in the
 // text with <ing target="ingredient text">…</ing>.
 import { parseIngredients } from "../utils/ingredientUtils.js";
 
-/** A category's colour, from the same code as recipes: "Dessert" is always pink. */
+/** A category's color, from the same code as recipes: "Dessert" is always pink. */
 export function catColor(name = "") {
   const hit = wordColors.find((wc) => name.match(wc.matcher));
   return hit ? hit.color : null;
@@ -65,7 +65,7 @@ export const categoriesOf = (list) => [...new Set(list.flatMap((r) => r.cats))].
 export const stars = (n) => (n ? "★".repeat(Math.max(1, Math.round(n / 2))) : "");
 export { text };
 
-// The per-recipe colour as an app-defined Contain role: its pair and its pins,
+// The per-recipe color as an app-defined Contain role: its pair and its pins,
 // written where the role is applied (a pin at :root cannot see --recipe-fg).
 // recipe-color is a text mixing ingredient; recipe-bg/fg are the filled pair.
 // The theme maps these to local primary tokens before a Surface resolves them.

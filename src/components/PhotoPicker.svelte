@@ -1,6 +1,6 @@
 <script>
   // The three ways to add a photo, in one dialog: a file, the clipboard, or
-  // a URL. Laid out as one labelled column so the three do not sit at three
+  // a URL. Laid out as one labeled column so the three do not sit at three
   // different indents the way they did inline.
   //
   // No photo logic here: the parent owns `busy`, `error` and what to do with

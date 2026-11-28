@@ -84,7 +84,7 @@
     font-variant-numeric: tabular-nums;
     font-weight: 700;
   }
-  /* Round steppers, sized to sit beside the box; Contain centres the glyph. */
+  /* Round steppers, sized to sit beside the box; Contain centers the glyph. */
   .steps {
     display: inline-flex;
     gap: 0.25rem;

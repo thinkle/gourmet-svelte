@@ -14,7 +14,7 @@ beforeEach(() => {
   delete root().dataset.colorScheme;
 });
 
-describe("the colour scheme", () => {
+describe("the color scheme", () => {
   it("follows the browser until something is chosen", () => {
     expect(storedColorScheme()).toBe("auto");
     initColorScheme();

@@ -56,7 +56,7 @@ scratch on Svelte 5 + Contain while the logic and API are kept. Read
    card names. If the task needs a change elsewhere, stop and report it.
 5. **`legacy/` is reference only.** It is the old UI. Never edit it, never
    import from it, never copy its markup or CSS into new code. Only the
-   `legacy-reader` agent reads it, to write behaviour specs.
+   `legacy-reader` agent reads it, to write behavior specs.
 6. **Kept logic is not yours to change.** `src/utils`, `src/importer`,
    `src/stores`, `src/data`, `src/common` are reused as they are. Import them.
    If one looks wrong, report it; do not patch or reimplement it.

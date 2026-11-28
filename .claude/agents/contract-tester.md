@@ -1,6 +1,6 @@
 ---
 name: contract-tester
-description: Writes and maintains tests that pin the behaviour of the gourmet-svelte REST API (the /recipes/* routes used by the MCP server). Use for task P0-5, R5-3, and whenever a task touches src/data/functions.
+description: Writes and maintains tests that pin the behavior of the gourmet-svelte REST API (the /recipes/* routes used by the MCP server). Use for task P0-5, R5-3, and whenever a task touches src/data/functions.
 model: sonnet
 tools: Read, Grep, Glob, Bash, Edit, Write
 ---

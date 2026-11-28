@@ -1,4 +1,4 @@
-// Which colours a recipe wears.
+// Which colors a recipe wears.
 //
 // Gourmet reads them off the recipe itself (src/common/colors.js, kept): the
 // title first, then the categories, then a few distinctive ingredients. The
@@ -9,7 +9,7 @@
 // A recipe may also name one, in its `palette` field, when the automatic
 // guess misses -- a Christmas cake that never says "Christmas", a bare
 // "Supper" that deserves better than the house brown. The choice is from
-// that same designed set, never a free colour: an arbitrary pair would have
+// that same designed set, never a free color: an arbitrary pair would have
 // to carry the derived tones with it, and a wall of recipe cards is only
 // calm because every palette in it was drawn by the same hand.
 //
@@ -84,7 +84,7 @@ export function automaticName(recipe) {
 }
 
 /**
-   The colours to show a recipe in: the one it names, else the one its words
+   The colors to show a recipe in: the one it names, else the one its words
    choose. A name we do not know (an older app, a typo) falls back to the
    automatic choice rather than showing nothing.
 */
@@ -93,7 +93,7 @@ export function paletteFor(recipe) {
   return (typeof chosen === "string" && byName.get(chosen)) || getColor(recipe);
 }
 
-/** For API clients choosing one: name and colours, without the matchers. */
+/** For API clients choosing one: name and colors, without the matchers. */
 export const paletteList = () =>
   palettes.map(({ name, color }) => ({
     name,

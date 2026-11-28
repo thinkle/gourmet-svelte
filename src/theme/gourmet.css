@@ -1,9 +1,9 @@
 /* The app-level look: how Gourmet is shaped. Everything else is Contain's
-   defaults -- and every colour the app names is in scheme.css, which writes
-   each one for daylight and for the dark. Keep raw colours out of this file
+   defaults -- and every color the app names is in scheme.css, which writes
+   each one for daylight and for the dark. Keep raw colors out of this file
    and out of components: name them there, so a theme can replace the scheme
    without touching any of this, and the typography below without touching
-   the colours. */
+   the colors. */
 :root {
   /* Old Gourmet: Noto Sans for the interface, Lora for recipes. */
   --font-family: "Noto Sans", system-ui, sans-serif;
@@ -51,16 +51,16 @@
 .gourmet-tabs {
   --tab-bar-border-bottom: none;
   --tab-border-bottom: 1px solid color-mix(in oklab, var(--fg) 30%, transparent);
-  /* Old Gourmet: a thin rule under every tab, a thicker coloured one under
+  /* Old Gourmet: a thin rule under every tab, a thicker colored one under
      the open tab that glides over (the old one took 600ms; a little quicker
-     feels crisper) and takes that recipe's colour on the way. */
+     feels crisper) and takes that recipe's color on the way. */
   --tab-indicator-height: 3px;
   --tab-indicator-transition: 450ms cubic-bezier(0.25, 0.8, 0.35, 1);
 }
 .gourmet-tabs.tab-indicator-live {
   --tab-active-border-bottom: var(--tab-border-bottom);
 }
-/* The underline wears the tab's own colour -- the brand's, or the recipe's.
+/* The underline wears the tab's own color -- the brand's, or the recipe's.
    TabBar takes --tab-indicator-color exactly, falling back to the tab's own
    foreground, so a palette handed over raw is only as readable as it
    happens to be: a pale pistachio measured 1.2:1 against the page in the
@@ -117,7 +117,7 @@
   --on-primary-link-text-fg: var(--primary-fg);
   /* A highlighted amount uses the highlighter's checked ink pair. */
   --on-note-primary-text-fg: var(--note-fg);
-  /* Both of these are targets, not colours: Contain mixes them into the
+  /* Both of these are targets, not colors: Contain mixes them into the
      foreground the heading or link inherits (--heading-tint-amount,
      --link-text-amount), so they follow whatever surface they land on and
      need nothing said here about light or dark. */
@@ -225,7 +225,7 @@
 .recipe-prose p { margin: 0 0 1em; text-wrap: pretty; }
 .recipe-prose ul { padding-inline-start: 1.2em; }
 .recipe-prose li { margin-block-end: 0.5em; }
-/* Steps: numbered in the recipe's own colour pair. */
+/* Steps: numbered in the recipe's own color pair. */
 .recipe-prose ol { list-style: none; counter-reset: step; margin: 0; padding: 0; }
 .recipe-prose ol > li {
   counter-increment: step;
@@ -323,7 +323,7 @@
   --shopping-icon-fill: var(--aisle-icon-fill);
 }
 .aisle-label svg { flex-shrink: 0; }
-/* The aisle pairs themselves are colour: see scheme.css. */
+/* The aisle pairs themselves are color: see scheme.css. */
 .pantry-summary {
   display: inline-flex; align-items: center; gap: 0.5rem;
   /* Contain publishes the current surface pair as the summary inverts. */
@@ -443,7 +443,7 @@
 
 .linked-ingredient-entry .amount-input { flex-wrap: wrap; max-inline-size: 100%; }
 
-/* The add-a-photo dialog: one labelled column, not three indents. */
+/* The add-a-photo dialog: one labeled column, not three indents. */
 .photo-picker { display: grid; gap: 0.9rem; min-inline-size: min(26rem, 80vw); }
 .photo-picker h2 { margin: 0; }
 .photo-picker p { margin: 0; }

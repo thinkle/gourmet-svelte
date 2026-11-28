@@ -12,7 +12,7 @@ beforeEach(async () => {
 
 const create = (body) => api.call('POST', '/recipes', { token, body });
 
-it('lists every palette with its colours, for choosing one', async () => {
+it('lists every palette with its colors, for choosing one', async () => {
   const listed = await api.call('GET', '/recipes/palettes', { token });
   expect(listed.status).toBe(200);
   const names = listed.json.palettes.map((p) => p.name);

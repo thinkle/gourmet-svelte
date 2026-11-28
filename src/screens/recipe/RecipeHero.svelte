@@ -1,8 +1,8 @@
 <script>
   // The head of the recipe page. A photo, if there is one, is shown at its own
   // shape: a wide one runs across the top of the page, a tall one stands beside
-  // the title. The recipe's colour is the title band; below it the facts are
-  // labelled (Prep, Cook, Makes ...) and the categories get a row of their own.
+  // the title. The recipe's color is the title band; below it the facts are
+  // labeled (Prep, Cook, Makes ...) and the categories get a row of their own.
   import { Button, Surface, Text } from "contain-css-svelte";
   import AmountInput from "../../components/AmountInput.svelte";
   import CategoryTag from "../../components/CategoryTag.svelte";
@@ -100,7 +100,7 @@
     border-inline-start: 0.5rem solid var(--recipe-accent);
   }
   h1 { flex: 1; min-width: 0; }
-  /* Quiet until you point at it: the band's own colour, not a slab on top. */
+  /* Quiet until you point at it: the band's own color, not a slab on top. */
   .info :global(.band-action) {
     flex: none;
     --button-bg: transparent;

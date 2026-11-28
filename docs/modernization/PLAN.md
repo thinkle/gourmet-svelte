@@ -121,7 +121,7 @@ to start using it day to day alongside the old one.
   awkward from runes components, wrap it; do not rewrite sync in this effort.
 - **Routing.** Keep `page.js` and the existing URL shapes (`/rec/:id`,
   `/main/...`) so bookmarks survive.
-- **Recipe colour.** `colors.js` already returns `{bg, fg}` per recipe. In
+- **Recipe color.** `colors.js` already returns `{bg, fg}` per recipe. In
   Contain that is a role set on the recipe's surface, read by everything inside.
 - **List vs cards (R1).** Build both against real data in one sitting, a
   `DataList`/`Table` view and a `Card` grid, and pick. Possibly both, with a toggle.
@@ -142,10 +142,10 @@ to start using it day to day alongside the old one.
 | Tier | Use for |
 | --- | --- |
 | Top model with Tom | P0 fixes, R0 foundation and auth, the first screen of R1, the editor's state model (R3), the R5 design note |
-| Mid model (`sonnet`) | Behaviour specs from legacy code, contract tests, building a screen from a spec, verification |
+| Mid model (`sonnet`) | Behavior specs from legacy code, contract tests, building a screen from a spec, verification |
 | Small model (`haiku`) | Moving files, dependency removal, porting test config, mechanical cleanup |
 
-Each screen goes: `legacy-reader` writes a short behaviour spec from the old
+Each screen goes: `legacy-reader` writes a short behavior spec from the old
 code -> Tom strikes what he does not want -> `screen-builder` builds from the
 spec -> `verifier` checks it.
 

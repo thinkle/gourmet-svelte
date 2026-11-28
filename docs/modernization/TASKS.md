@@ -128,7 +128,7 @@ R1-3, R2-2, R2-3 and R2-4 with it:
 
 - [ ] **R1-1 Spec** — `legacy-reader` on `legacy/src/recDisplay/RecipeList.svelte`
 - [ ] **R1-2 Two-view spike** — lead
-  Same data as a `DataList`/`Table` and as a `Card` grid with recipe colours.
+  Same data as a `DataList`/`Table` and as a `Card` grid with recipe colors.
   Tom picks one or both. Record the choice in `CONTAIN_NOTES.md`.
 - [ ] **R1-3 Build** — `screen-builder`
   Search, category filter, sort, load-more, open. Empty, loading, error states.
@@ -276,8 +276,8 @@ R1-3, R2-2, R2-3 and R2-4 with it:
 
 - [x] **R3-9 Amount stepper buttons** — owner reported 2026-11-27. The −/+
   buttons on `AmountInput` were plain `Button`s stretched to 2rem, so their
-  glyphs sat off-centre. They are `CircleButton`s now, sized through
-  `--circle-button-size` (32px, glyph centred at 16,16 measured), a step that
+  glyphs sat off-center. They are `CircleButton`s now, sized through
+  `--circle-button-size` (32px, glyph centered at 16,16 measured), a step that
   cannot be taken is disabled, and each carries the field's own name ("Less:
   Multiply the recipe by") instead of a bare "Less". Used by the recipe
   multiplier, yields, batches and the shopping-list multiplier.
@@ -433,12 +433,12 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
   pending their source location.
   See `specs/shopping-mcp.md` for the integration contract and trial steps.
 
-## C — Colours
+## C — Colors
 
 - [x] **C-1 A recipe may choose its palette** — owner asked 2026-11-27
   ("consider whether custom color support is a horrible idea or a good one").
   Verdict and reasoning in `docs/modernization/recipe-palettes.md`: name a
-  palette, never a colour, because the app derives tints, highlights and link
+  palette, never a color, because the app derives tints, highlights and link
   tones from the pair and an arbitrary pair breaks all of them at once — while
   choosing among the 71 designed palettes adds no clash the automatic matcher
   cannot already produce. New optional `palette` field; names are derived from
@@ -446,7 +446,7 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
   there gets a name for free. `prepare()` applies it, so list rows, tab chips,
   swatches and the recipe view all follow. Editor control: a swatch and a
   dropdown headed "Automatic (carrot)". API accepts and returns it, validates
-  against the names, and `GET /recipes/palettes` lists them with their colours
+  against the names, and `GET /recipes/palettes` lists them with their colors
   for agents choosing one. "" or null goes back to automatic.
   The `/recipes/schema` key-set assertion was loosened to "must contain" at the
   owner's explicit request, so the guide can describe new fields; everything it

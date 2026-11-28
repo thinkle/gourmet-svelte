@@ -1,4 +1,4 @@
-# Shopping list: behaviour spec
+# Shopping list: behavior spec
 
 Written from `legacy/src/stores/shoppingStores.js` (and its test),
 `legacy/src/shopDisplay/*` and the shopping parts of `legacy/src/recDisplay/rec/Recipe.svelte`.
@@ -52,7 +52,7 @@ first add creates one. (Open question for the owner: clean up the spares.)
 
 - Recipe view "Add to shopping list" adds the recipe at the view's current
   multiplier (`mult`). If the recipe is already on the list the multipliers add
-  (old behaviour: 1 + 2 = 3). The list screen lets you edit the multiplier
+  (old behavior: 1 + 2 = 3). The list screen lets you edit the multiplier
   directly, so this is easy to correct.
 - A recipe on the list can be removed (its items go with it). Items are never
   copied out of the recipe: the list stores only the reference and multiplier,

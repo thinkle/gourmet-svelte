@@ -11,7 +11,7 @@ The `legacy-reader` agent adds detail rows under each screen as it writes specs.
 | Session | New-user agreement | keep | R0 | One screen; needed for any new account |
 | List | Search, category filter, sort | keep | R1 | "Fix sorting in Firefox" is on the old TODO; retest |
 | List | Infinite scroll | keep | R1 | Or paging; whichever Contain makes easy |
-| List | Recipe cards with per-recipe colour | decide in R1 | R1 | Card grid vs data list spike |
+| List | Recipe cards with per-recipe color | decide in R1 | R1 | Card grid vs data list spike |
 | List | Multi-select + bulk actions | later | | Old checkboxes fed shopping list and export |
 | View | Title, properties, ingredients, text blocks | keep | R2 | |
 | View | **Multiplier** | keep | R2 | |
