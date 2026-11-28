@@ -1,7 +1,7 @@
 <script>
   // One open recipe in edit mode, in place of the view: the same two panes
   // (ingredients on the left, everything else on the right; one column on a
-  // phone), with Save, Revert, Cancel and Delete above.
+  // phone, or a phone on its side), with Save, Revert, Cancel and Delete above.
   import { Bar, Button, Inline, SplitPane, Surface, Text } from "contain-css-svelte";
   import IngredientsEditor from "./edit/IngredientsEditor.svelte";
   import DetailsEditor from "./edit/DetailsEditor.svelte";
@@ -14,7 +14,10 @@
   let { edit, color, recipes = [], suggestions = [], onsaved, onclose, ondeleted } = $props();
   let photosBusy = $state(false);
   let width = $state(1000);
-  const wide = $derived(width >= 720);
+  let height = $state(1000);
+  // Two panes need height as well as width: a phone on its side has the
+  // width, but two panes a few lines tall each are no use for editing.
+  const wide = $derived(width >= 720 && height >= 440);
 
   const FIELD_NAMES = { title: "title", categories: "categories", rating: "rating", yields: "yields", times: "times",
     sources: "sources", images: "photos", ingredients: "ingredients", text: "text" };
@@ -66,7 +69,7 @@
 {/snippet}
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="recipe-frame" bind:clientWidth={width}>
+<div class="recipe-frame" bind:clientWidth={width} bind:clientHeight={height}>
 <Surface class={["recipe-view", "recipe-editor", wide && "wide"]} style={recipeRole(color)} {onkeydown}>
   {#if wide}
     <SplitPane leftWidth="24rem" height="100%" resizerLabel="Resize the ingredients" resizeBehavior="preserve-left">

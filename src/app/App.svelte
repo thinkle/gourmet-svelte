@@ -32,7 +32,9 @@
   let cat = $state("");
   let sort = $state("modified");
   let viewport = $state(1000);
-  const phone = $derived(viewport < 720);
+  let viewportHeight = $state(1000);
+  // A phone on its side is wide but short: it needs the room just as much.
+  const phone = $derived(viewport < 720 || viewportHeight < 520);
 
   // Several recipes can be open at once, each in its own closeable tab. A
   // tab's key is the recipe's local id, or "new-N" for a recipe not yet saved.
@@ -176,7 +178,7 @@
   });
 </script>
 
-<svelte:window bind:innerWidth={viewport} onhashchange={hashChanged} />
+<svelte:window bind:innerWidth={viewport} bind:innerHeight={viewportHeight} onhashchange={hashChanged} />
 
 <Page>
   {#snippet header()}

@@ -275,6 +275,10 @@
 .tab-dirty { margin-inline-start: 0.35em; font-weight: 700; }
 .recipe-editor .text-pane, .recipe-editor .column { display: grid; align-content: start; gap: 1rem; }
 .recipe-editor .bar { position: sticky; top: 0; z-index: 2; }
+/* Sticky stops at the pane's padding edge; pull it up over the padding so
+   text does not scroll through the gap above the bar. */
+.recipe-editor .column > .bar { top: -0.75rem; }
+.recipe-editor .text-pane > .bar { top: -1rem; }
 .details-editor { display: grid; gap: 0.75rem; }
 .ingredients-editor ul { list-style: none; margin: 0; padding: 0; }
 .ingredients-editor .edit-line, .ingredients-editor .group-head { display: flex; align-items: flex-start; gap: 0.35rem; margin-block: 0.3rem; }
