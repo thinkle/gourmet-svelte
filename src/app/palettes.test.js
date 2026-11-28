@@ -55,3 +55,21 @@ describe("which palette a recipe wears", () => {
     expect(paletteFor({ title: "Carrot Soup", palette: HOUSE })).toEqual(getColor(null));
   });
 });
+
+describe("the German palette", () => {
+  it("takes German and Pennsylvania Dutch cooking", () => {
+    for (const title of ["Wiener Schnitzel", "Käsespätzle", "Black Forest Cake", "Shoofly Pie", "Scrapple", "Dutch Baby", "Amish Noodles"]) {
+      expect(automaticName({ title }), title).toBe("german");
+    }
+    // A category decides only when nothing in the title does: "Pot Pie" stays pie.
+    expect(automaticName({ title: "Grandma's Supper", categories: [{ name: "Pennsylvania Dutch" }] })).toBe("german");
+    expect(automaticName({ title: "Sue's Pot Pie", categories: [{ name: "Pennsylvania Dutch" }] })).toBe("pie");
+  });
+
+  it("leaves Dutch ovens, Dutch-process cocoa and Swedish food alone", () => {
+    expect(automaticName({ title: "Dutch Oven Chicken" })).toBe("chicken");
+    expect(automaticName({ title: "Dutch-oven bread" })).toBe("bread");
+    expect(automaticName({ title: "Dutch process cocoa brownies" })).toBe("chocolate");
+    expect(automaticName({ title: "Swedish Meatballs" })).toBe("nordic");
+  });
+});
