@@ -2,7 +2,7 @@
 //
 // Gourmet reads them off the recipe itself (src/common/colors.js, kept): the
 // title first, then the categories, then a few distinctive ingredients. The
-// 71 palettes it chooses from are designed pairs, measured for contrast when
+// 72 palettes it chooses from are designed pairs, measured for contrast when
 // the recipe surface was built (card R2-8), and the app's tints and
 // highlights are derived from them.
 //

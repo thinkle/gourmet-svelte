@@ -80,7 +80,8 @@ let color
      {matcher:/cuban|venezuel|peru|brazil|colombia|cachapa|arroz|latin|caribbean/i, color:{bg:'#ff7f50',fg:'#3b0d00'}},
      {matcher:/japan|ramen|udon|sushi|miso|teriyaki|tempura|\bsoba\b/i, color:{bg:'#bc002d',fg:'#ffffff'}}, // the flag
      {matcher:/korea|noodle/i, color:{bg:'#1c1c1c',fg:'#ff5a5f'}},
-     {matcher:/swed|scandinav|norweg|danish|german|\bpolish\b|pepparkakor/i, color:{bg:'#00508a',fg:'#fecc02'}},
+     {matcher:/german|bavaria|austria|black forest|schnitzel|sp[aä]e?tzle|sauerbraten|bratwurst|sauerkraut|strudel|kuchen|pretzel|bretzel|brezel/i, color:{bg:'#232323',fg:'#ffce00',accent:'#dd0000'}}, // the flag: black, red, gold
+     {matcher:/swed|scandinav|norweg|danish|\bpolish\b|pepparkakor/i, color:{bg:'#00508a',fg:'#fecc02'}},
      // everyday dishes: the last resort before the plain brown
      {matcher:/curry|masala|tikka|korma|biryani|vindaloo|karahi|\bdal\b/i, color:{bg:'#1a1a1a',fg:'#ffc61a'}}, // curry powder
      {matcher:/soup|stew|chowder|bisque/i, color:{bg:'#a24936',fg:'#ffe8d9'}},
