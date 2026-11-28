@@ -346,13 +346,20 @@
 .shopping-edit-originals small, .shopping-editor-hint { font-size: 0.8125rem; }
 .shopping-custom-category > summary { cursor: pointer; font-size: 0.875rem; }
 .shopping-custom-category > label { margin-block-start: 0.75rem; }
-/* Choosing a recipe's palette: the pair as a circle beside the names. */
-.palette-chooser { display: flex; align-items: center; gap: 0.6rem; }
-.palette-chooser .palette-swatch {
+/* Choosing a recipe's palette: each choice shows its pair as a circle
+   beside its name, in the menu and on the button that opens it. */
+.palette-swatch {
   flex: 0 0 auto;
-  inline-size: 2rem; block-size: 2rem; border-radius: 50%;
+  inline-size: var(--swatch-size, 1.5rem); block-size: var(--swatch-size, 1.5rem); border-radius: 50%;
   background: linear-gradient(to bottom, var(--swatch-bg) 0 61.8%, var(--swatch-accent) 61.8% 100%);
 }
+.palette-choice { display: flex; align-items: center; gap: 0.6rem; inline-size: 100%; }
+.palette-choice[aria-checked="true"] { font-weight: 600; }
+.palette-chooser { --dropdown-menu-width: 15rem; }
+.palette-chooser .trigger-label .palette-swatch { --swatch-size: 2rem; }
+/* Seventy-odd palettes: the list scrolls in a window short enough to open
+   below the button instead of covering it (DropdownMenu has no height knob). */
+.palette-chooser .dropdown-content .menu { max-block-size: min(22rem, 55vh); overflow-y: auto; }
 .palette-note { margin-block: 0.35rem 0; font-size: 0.8125rem; }
 
 /* The screen's heading keeps the list-wide action beside it. */
