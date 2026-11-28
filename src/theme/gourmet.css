@@ -60,6 +60,14 @@
 .gourmet-tabs.tab-indicator-live {
   --tab-active-border-bottom: var(--tab-border-bottom);
 }
+/* The underline wears the tab's own colour -- the brand's, or the recipe's.
+   TabBar reads it off the button, so the lift lives here: at night a
+   palette is taken to a lightness that reads against the page and keeps its
+   hue, as the recipe's headings are, or a near-black chocolate would
+   underline with nothing. */
+.gourmet-tabs .tab button {
+  --tab-indicator-color: light-dark(var(--tab-palette), oklch(from var(--tab-palette) max(l, 0.72) c h));
+}
 
 /* A recipe fills the space under the tabs; its panes scroll, the page does not. */
 .tab-panel { height: 100%; }
