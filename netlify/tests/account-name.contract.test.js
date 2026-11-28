@@ -39,6 +39,7 @@ it('renames the signed-in member and keeps the shared library across warm reques
         const profile = await rpc('getUser', {});
         expect(profile.body).toMatchObject({ account: owner, dbUser: { name, linked: owner } });
     }
+    expect((await rpc('changeName', { name: 42 })).status).toBe(400);
     expect(await db.collection('users').findOne({ email: owner })).toMatchObject({ name: 'Owner' });
     expect(await db.collection('users').findOne({ email: member })).toMatchObject({
         name: 'Another name', linked: owner, linkedAccounts: links,

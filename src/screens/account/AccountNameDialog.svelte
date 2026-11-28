@@ -3,7 +3,7 @@
   import { Button, Dialog, FormItem, FormProvider, Inline, Input, Text } from "contain-css-svelte";
 
   let { name, email, onsave, onclose } = $props();
-  let draft = $state(untrack(() => name));
+  let draft = $state(untrack(() => typeof name === "string" ? name : ""));
   let saving = $state(false);
   let error = $state("");
   const changed = $derived(draft.trim().length > 0 && draft.trim() !== name);

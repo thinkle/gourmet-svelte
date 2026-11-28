@@ -138,11 +138,12 @@ markUserNotNewRequest.setRequestHandler(
                                 
 setNameRequest.setRequestHandler(async function (user, { name }) {
     if (!user?.email) throw new Error('Not signed in');
+    if (typeof name !== 'string') throw new Error('Display name must be a string');
     const { db } = await loadDB();
     const { value: dbUser } = await db.collection('users').findOneAndUpdate(
         { email: user.email },
         { $set: { name } },
-        { returnOriginal: false }
+        { returnDocument: 'after' }
     );
     if (!dbUser) throw new Error('Account not found');
     userCache[user.email] = dbUser;
