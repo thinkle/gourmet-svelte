@@ -124,6 +124,11 @@ R1-3, R2-2, R2-3 and R2-4 with it:
   status indicator wired to `statusStore`. Done when you can sign in on the
   `dev` deploy and see your recipe count.
 
+- [x] **R0-8a Legacy private bookmarks**
+  Translate `/rec/:id` and legacy `/main/...` workspace links to the new
+  workspace hash after sign-in and initial sync. Numeric IDs remain specific
+  to the original browser's cache. Public `/share/:id` is separate.
+
 ## R1 — Recipe list
 
 - [ ] **R1-1 Spec** — `legacy-reader` on `legacy/src/recDisplay/RecipeList.svelte`
