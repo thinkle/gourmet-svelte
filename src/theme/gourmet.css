@@ -61,12 +61,20 @@
   --tab-active-border-bottom: var(--tab-border-bottom);
 }
 /* The underline wears the tab's own colour -- the brand's, or the recipe's.
-   TabBar reads it off the button, so the lift lives here: at night a
-   palette is taken to a lightness that reads against the page and keeps its
-   hue, as the recipe's headings are, or a near-black chocolate would
-   underline with nothing. */
+   TabBar takes --tab-indicator-color exactly, falling back to the tab's own
+   foreground, so a palette handed over raw is only as readable as it
+   happens to be: a pale pistachio measured 1.2:1 against the page in the
+   light, and a near-black chocolate the same in the dark. Tint the
+   foreground towards it instead -- the shape Contain uses for every other
+   tinted thing (text tones, headings, links), at its own default amount --
+   and the palette still shows while the bar stays visible: 3.4:1 at worst,
+   either scheme. */
 .gourmet-tabs .tab button {
-  --tab-indicator-color: light-dark(var(--tab-palette), oklch(from var(--tab-palette) max(l, 0.72) c h));
+  --tab-indicator-color: color-mix(
+    in srgb,
+    currentColor,
+    var(--tab-palette) var(--tab-indicator-tint-amount, var(--text-amount, 50%))
+  );
 }
 
 /* A recipe fills the space under the tabs; its panes scroll, the page does not. */
@@ -109,13 +117,12 @@
   --on-primary-link-text-fg: var(--primary-fg);
   /* A highlighted amount uses the highlighter's checked ink pair. */
   --on-note-primary-text-fg: var(--note-fg);
-  /* The tint the recipe lends its headings and links. A palette is designed
-     to be read inside its own filled band, not against the page, so at
-     night it is lifted to a lightness that works there and keeps its hue:
-     a near-black chocolate would otherwise leave nothing to read. */
-  --recipe-tint: light-dark(var(--recipe-color), oklch(from var(--recipe-color) max(l, 0.72) c h));
-  --link-color: var(--recipe-tint);
-  --heading-tint: var(--recipe-tint);
+  /* Both of these are targets, not colours: Contain mixes them into the
+     foreground the heading or link inherits (--heading-tint-amount,
+     --link-text-amount), so they follow whatever surface they land on and
+     need nothing said here about light or dark. */
+  --link-color: var(--primary-color);
+  --heading-tint: var(--primary-color);
 }
 .amount-input.changed { --input-fg: var(--primary-text-fg); }
 .ingredients .ingredient.active:hover { --paint-bg-mix-amount: 0%; }
