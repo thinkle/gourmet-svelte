@@ -2,9 +2,11 @@
   // The colors a recipe wears. Automatic by default -- Gourmet reads them off
   // the title, the categories and a few telling ingredients -- and otherwise
   // one of the same designed palettes. Every choice shows its own swatch, so
-  // a palette is picked by how it looks; the name is there to type to.
+  // a palette is picked by how it looks; the name is there to type to. The
+  // palettes the recipe's own words match come first, best first; then the
+  // rest, alphabetically.
   import { DropdownMenu, Text } from "contain-css-svelte";
-  import { palettes, automaticName, isPalette } from "../app/palettes.js";
+  import { palettes, automaticName, isPalette, matchingNames } from "../app/palettes.js";
 
   /** @type {{ recipe: object, value?: string, onchange: (name: string) => void }} */
   let { recipe, value = "", onchange } = $props();
@@ -13,6 +15,10 @@
   const chosen = $derived(isPalette(value) ? value : "");
   const colorOf = (name) => palettes.find((p) => p.name === name)?.color ?? {};
   const shown = $derived(colorOf(chosen || automatic));
+  const matches = $derived(matchingNames(recipe));
+  const others = $derived(
+    palettes.map((p) => p.name).filter((n) => !matches.includes(n)).sort((a, b) => a.localeCompare(b)),
+  );
 </script>
 
 {#snippet swatch(color)}
@@ -34,8 +40,12 @@
     <span class="palette-choice">{@render swatch(shown)}<span>{chosen || `Automatic (${automatic})`}</span></span>
   {/snippet}
   {@render choice("", `Automatic (${automatic})`, colorOf(automatic))}
-  {#each palettes as palette (palette.name)}
-    {@render choice(palette.name, palette.name, palette.color)}
+  {#each matches as name (name)}
+    {@render choice(name, name, colorOf(name))}
+  {/each}
+  <li role="separator" class="palette-divider"></li>
+  {#each others as name (name)}
+    {@render choice(name, name, colorOf(name))}
   {/each}
 </DropdownMenu>
 {#if chosen}
