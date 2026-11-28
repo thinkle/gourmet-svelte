@@ -2,9 +2,11 @@
   import { onMount, untrack } from "svelte";
   import { Page, Bar, Container, Input, Select, Option, Text, Inline, TabBar, TabItem, Button, ButtonLink, Dialog } from "contain-css-svelte";
   import { library, reload, loadFixtures, storedRecipe, putRecipe, editorData } from "./library.svelte.js";
-  import { startSession, signIn, signUp, signOut } from "../auth/session.js";
+  import { startSession, signIn, signUp, signOut, user } from "../auth/session.js";
   import WhiskLogo from "../components/WhiskLogo.svelte";
   import CloudSyncIcon from "../components/CloudSyncIcon.svelte";
+  import ApiTokensDialog from "../screens/account/ApiTokensDialog.svelte";
+  import KeyIcon from "../components/KeyIcon.svelte";
   import BookmarkIcon from "../components/BookmarkIcon.svelte";
   import { search, categoriesOf, prepare } from "./lib.js";
   import { blankRecipe } from "./recipeEdit.js";
@@ -43,6 +45,10 @@
   let tabAccount = $state(null);
   let bookmarkMode = $state(false);
   let bookmarkOpen = $state(false);
+  let tokenDialogOpen = $state(false);
+  $effect(() => {
+    if (!$user?.remoteUser?.dbUser) tokenDialogOpen = false;
+  });
   let bookmarkUrl = $state("");
   let bookmarkMessage = $state("");
   // Wait for the first sync, including recipes absent from this device's cache.
@@ -192,6 +198,12 @@
               <span class="topbar-action-label">Bookmark link</span>
             </Button>
           {/if}
+          {#if !usingFixtures && $user?.remoteUser?.dbUser}
+            <Button aria-label="API tokens" title="API tokens" onclick={() => (tokenDialogOpen = true)}>
+              {#snippet icon()}<KeyIcon />{/snippet}
+              <span class="topbar-action-label">API tokens</span>
+            </Button>
+          {/if}
           {#if !usingFixtures && library.status !== "signed-out"}
             <Button onclick={signOut}>Sign out</Button>
           {/if}
@@ -291,6 +303,14 @@
 </Page>
 
 <ConfirmHost />
+
+{#if tokenDialogOpen && !usingFixtures && $user?.remoteUser?.dbUser}
+  {#key $user}
+    {#key library.account}
+      <ApiTokensDialog profile={$user} onclose={() => (tokenDialogOpen = false)} />
+    {/key}
+  {/key}
+{/if}
 
 {#if bookmarkOpen}
   <Dialog open modal onclose={() => (bookmarkOpen = false)} aria-label="Bookmark open recipes" class="recipe-bookmark-dialog">
