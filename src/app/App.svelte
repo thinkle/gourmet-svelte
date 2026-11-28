@@ -206,13 +206,13 @@
     {#if library.status === "ready"}
       <TabBar class="gourmet-tabs">
         <TabItem active={tab === "search"} onclick={() => (tab = "search")}
-          style="--tab-palette: var(--primary-color)">Recipes</TabItem>
+          style="--tab-indicator-color: var(--primary-color)">Recipes</TabItem>
         <TabItem active={tab === "shopping"} onclick={() => (tab = "shopping")}
-          style="--tab-palette: var(--primary-color)">Shopping list{shopCount ? ` (${shopCount})` : ""}</TabItem>
+          style="--tab-indicator-color: var(--primary-color)">Shopping list{shopCount ? ` (${shopCount})` : ""}</TabItem>
         {#each openTabs as { key, recipe: r } (key)}
           <TabItem active={tab === key} onclick={() => (tab = key)} onclose={() => closeRecipe(key)}
             closeLabel="Close {r.title}" title={dirty[key] ? `${r.title} (unsaved changes)` : r.title}
-            style="--tab-palette: {r.color.bg}">
+            style="--tab-indicator-color: {r.color.bg}">
             <span class="tab-chip" style="--swatch-bg: {r.color.bg}; --swatch-accent: {r.color.accent ?? r.color.fg};"></span>{shortTitle(r.title)}{#if dirty[key]}<span class="tab-dirty" aria-label="unsaved changes">•</span>{/if}
           </TabItem>
         {/each}

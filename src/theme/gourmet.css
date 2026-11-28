@@ -56,25 +56,17 @@
      feels crisper) and takes that recipe's color on the way. */
   --tab-indicator-height: 3px;
   --tab-indicator-transition: 450ms cubic-bezier(0.25, 0.8, 0.35, 1);
+  /* Each tab hands over its own color -- the brand's, or the recipe's. Taken
+     exactly, a palette is only as readable as it happens to be: a pale
+     pistachio measured 1.2:1 against the page in the light, a near-black
+     chocolate the same in the dark. The amount makes the color a target
+     instead, mixed into the bar's own ink the way Contain tints headings and
+     links, so the palette still shows and the bar stays visible: 3.4:1 at
+     worst, either scheme. */
+  --tab-indicator-tint-amount: 50%;
 }
 .gourmet-tabs.tab-indicator-live {
   --tab-active-border-bottom: var(--tab-border-bottom);
-}
-/* The underline wears the tab's own color -- the brand's, or the recipe's.
-   TabBar takes --tab-indicator-color exactly, falling back to the tab's own
-   foreground, so a palette handed over raw is only as readable as it
-   happens to be: a pale pistachio measured 1.2:1 against the page in the
-   light, and a near-black chocolate the same in the dark. Tint the
-   foreground towards it instead -- the shape Contain uses for every other
-   tinted thing (text tones, headings, links), at its own default amount --
-   and the palette still shows while the bar stays visible: 3.4:1 at worst,
-   either scheme. */
-.gourmet-tabs .tab button {
-  --tab-indicator-color: color-mix(
-    in srgb,
-    currentColor,
-    var(--tab-palette) var(--tab-indicator-tint-amount, var(--text-amount, 50%))
-  );
 }
 
 /* A recipe fills the space under the tabs; its panes scroll, the page does not. */
