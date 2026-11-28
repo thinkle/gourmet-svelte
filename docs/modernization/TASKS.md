@@ -70,8 +70,8 @@ R1-3, R2-2, R2-3 and R2-4 with it:
   until then; use `/?fixtures` with a local `src/app/fixtures.local.json`.
 - `src/app/library.svelte.js` reads the kept local cache and runs the kept
   sync. The shell has signed-out, signing-in, loading, error and ready
-  states. Still to do from R0-8: routes (URL per recipe), the new-user
-  agreement, a proper sync indicator.
+  states. Still to do from R0-8: routes (URL per recipe) and a proper sync
+  indicator. The new-user agreement is tracked separately below.
 - The list, recipe view, highlighting and amounts came over as built in the
   spike. They have no tests and no specs yet: R1 and R2 cards now mean
   "bring this up to the card's done-when", not "build from nothing".
@@ -123,6 +123,15 @@ R1-3, R2-2, R2-3 and R2-4 with it:
   signing in / signed in / session expired / error, new-user agreement, sync
   status indicator wired to `statusStore`. Done when you can sign in on the
   `dev` deploy and see your recipe count.
+
+- [x] **R0-8a New-user agreement**
+  After sign-in, a profile marked as new sees the agreement before recipes
+  load or sync. Acceptance uses the existing account RPC and refreshes the
+  profile. A failed save can be retried. Existing profiles go straight to
+  their library. The existing write still stores the same account document.
+  The handler now caches the saved account fields so that accepting the
+  agreement preserves linked-account scope on a warm function instance.
+  No recipe writes or data migration are involved.
 
 ## R1 — Recipe list
 

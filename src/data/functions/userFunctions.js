@@ -125,16 +125,12 @@ setLinkedAccountsRequest.setRequestHandler(
     }
 ));
 
-markUserNotNewRequest.setRequestHandler(
-    cache(async function (user, params) {
-        console.log('markUserNotNew Upated!')
-        //let result = await updateOne('users',{_id:user.dbUser._id},{$set:{newUser:false}});
-        user.dbUser.newUser = false;
-        let result = await replaceOne('users',{_id:user.dbUser._id},user.dbUser);
-        console.log('markUserNotNew Upated!',result)
-        return user
-    })
-);
+markUserNotNewRequest.setRequestHandler(async function (user) {
+    const dbUser = { ...user.dbUser, newUser: false };
+    await replaceOne('users', { _id: dbUser._id }, dbUser);
+    userCache[user.email] = dbUser;
+    return { ...user, dbUser };
+});
                                 
 setNameRequest.setRequestHandler(
     cache(async function (user, params) {
