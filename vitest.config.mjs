@@ -8,7 +8,12 @@ export default defineConfig((env) =>
   mergeConfig(viteConfig(env), {
     resolve: { conditions: ["browser"] },
     test: {
-      include: ["src/app/**/*.test.js", "src/components/**/*.test.js"],
+      include: [
+        "src/app/**/*.test.js",
+        "src/components/**/*.test.js",
+        // Kept logic: ported one file at a time (the rest wait for card R0-3).
+        "src/data/recipeData.sync.test.js",
+      ],
       environment: "jsdom",
       setupFiles: ["./vitest.setup.js"],
     },
