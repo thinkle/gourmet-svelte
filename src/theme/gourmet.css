@@ -31,7 +31,9 @@
 }
 .recipe-bookmark-dialog { --input-width: 100%; }
 .api-tokens-dialog { --input-width: 100%; }
-.api-tokens-dialog[aria-busy="true"] .close-bar { visibility: hidden; }
+.account-name-dialog { --input-width: 100%; }
+.api-tokens-dialog[aria-busy="true"] .close-bar,
+.account-name-dialog[aria-busy="true"] .close-bar { visibility: hidden; }
 .api-token-list { list-style: none; margin: 0; padding: 0; }
 .api-token-list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .api-token-list li + li { margin-block-start: 0.75rem; }

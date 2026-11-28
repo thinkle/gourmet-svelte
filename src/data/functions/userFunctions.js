@@ -1,4 +1,4 @@
-import {insertOne,insertMany,queryCollection,getOne,updateOne,replaceOne} from './mongoConnect.js';
+import {insertOne,insertMany,queryCollection,getOne,updateOne,replaceOne,loadDB} from './mongoConnect.js';
 import {
     getUserRequest,
     acceptLinkedAccountRequest,
@@ -136,15 +136,18 @@ markUserNotNewRequest.setRequestHandler(
     })
 );
                                 
-setNameRequest.setRequestHandler(
-    cache(async function (user, params) {
-        //let result = await updateOne('users',{_id:user.dbUser._id},{$set:{name:params.name}});
-        user.dbUser.name = params.name;
-        user.name = params.name
-        let result = await replaceOne('users',{_id:user.dbUser._id},user.dbUser);
-        return user;
-    })
-);
+setNameRequest.setRequestHandler(async function (user, { name }) {
+    if (!user?.email) throw new Error('Not signed in');
+    const { db } = await loadDB();
+    const { value: dbUser } = await db.collection('users').findOneAndUpdate(
+        { email: user.email },
+        { $set: { name } },
+        { returnOriginal: false }
+    );
+    if (!dbUser) throw new Error('Account not found');
+    userCache[user.email] = dbUser;
+    return { ...user, dbUser, name, account: dbUser.linked || user.email };
+});
 
 async function update (query, user) {
     console.log('Update',query,user);
