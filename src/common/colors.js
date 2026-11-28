@@ -66,22 +66,22 @@ let color
                                }}, // green
 
      // cuisines...
-     {matcher:/greek|greece|mediterr/i, color: {bg:'#0154C7',fg:'#ebf1ff'}},
-     {matcher:/pasta|italy|italian/i, color: {bg:'#ce2b37',fg:'#fedeed'}},
-     {matcher:/india/i, color: {bg:'#FEB200',fg:'black'}}, // tumeric
-     {matcher:/thai/i, color: {bg:'#fff194',fg:'#db5800'}}, // red/orange
-     {matcher:/china|chinese|asian/i, color: {bg:'#c51015',fg:'#F8D803'}}, // red/orange
-     {matcher:/french|france/i, color: {bg:'#456990',fg:'#ffc501'}}, // queen blue
-     {matcher:/mexic/i,color:{bg:'#006847',fg:'#fdf1e0'}},     
-     {matcher:/spanish|spain/i, color: {bg:'#FED76A',fg:'#6A1410'}}, 
-     {matcher:/vietnam|\bpho\b|b[aá]nh|lemongrass/i, color:{bg:'#587a12',fg:'#f6ffd9'}},
-     {matcher:/moroccan|tagine|african|ethiopia|berbere/i, color:{bg:'#b5451b',fg:'#fff1de'}},
-     {matcher:/lebanes|middle eastern|turkish|israel|tabbouleh|shawarma|persian/i, color:{bg:'#1f6f6b',fg:'#e6fffb'}},
-     {matcher:/cuban|venezuel|peru|brazil|colombia|cachapa|arroz|latin|caribbean/i, color:{bg:'#ff7f50',fg:'#3b0d00'}},
-     {matcher:/japan|ramen|udon|sushi|miso|teriyaki|tempura|\bsoba\b/i, color:{bg:'#bc002d',fg:'#ffffff'}}, // the flag
+     {matcher:/greek|greece|mediterr|moussaka|spanakopita|tzatziki|souvlaki|\bgyros?\b|pastitsio|avgolemono|dolmades|\bdolmas?\b|baklava|horiatiki|keftedes/i, color: {bg:'#0154C7',fg:'#ebf1ff'}},
+     {matcher:/pasta|italy|italian|lasagn|spaghetti|fettuccin|linguin|\bpenne\b|rigatoni|ravioli|tortellin|gnocchi|carbonara|bolognese|marinara|alfredo|parmigiana|chicken parm|eggplant parm|piccata|marsala|osso buco|cacciatore|minestrone|focaccia|bruschetta|tiramisu|panna cotta|biscotti|cannoli|calzone|stromboli|pizza|polenta|arancini|caprese|puttanesca|amatriciana|saltimbocca|zabaglione/i, color: {bg:'#ce2b37',fg:'#fedeed'}},
+     {matcher:/india|tandoor|paneer|samosa|\bnaan\b|chutney|\braita\b|pakora|\bsaag\b|palak|\baloo\b|\bgobi\b|\blassi\b|\bkheer\b|gulab jamun|jalebi|\bdosas?\b|\bidli|pulao|chapati|paratha|\bbhaji|\bvadas?\b|\brasam\b|sambar|butter chicken/i, color: {bg:'#FEB200',fg:'black'}}, // tumeric
+     {matcher:/thai|pad see ew|pad kee mao|pad kra pao|drunken noodle|\blarb\b|\blaab\b|tom yum|tom kha|massaman|panang|green curry|red curry|som tam|satay|khao soi/i, color: {bg:'#fff194',fg:'#db5800'}}, // red/orange
+     {matcher:/china|chinese|asian|lo mein|chow mein|chow fun|(?<!kimchi )fried rice|kung pao|gong bao|\bmapo\b|wonton|potsticker|soup dumpling|dim sum|\bbao\b|char siu|hoisin|szechuan|sichuan|hunan|cantonese|peking|general tso|sweet and sour|hot and sour|dan dan|mongolian beef|congee|\bjook\b|mooncake|egg foo/i, color: {bg:'#c51015',fg:'#F8D803'}}, // red/orange
+     {matcher:/french|france|bouillabaisse|ratatouille|coq au vin|bourguignon|cassoulet|croissant|brioche|baguette|souffl|cr[eè]me br[uû]l[eé]e|gratin|dauphinois|ni[cç]oise|b[eé]arnaise|hollandaise|vichyssoise|madeleine|tarte tatin|clafoutis|profiterole|[eé]clair|\bmacarons?\b|confit|pot[- ]au[- ]feu|croque|tapenade/i, color: {bg:'#456990',fg:'#ffc501'}}, // queen blue
+     {matcher:/mexic|\btacos?\b|burrito|enchilada|quesadilla|tamale|tostada|chilaquiles|pozole|posole|\bmole\b|carnitas|barbacoa|salsa|guacamole|\belotes?\b|horchata|nachos?\b|al pastor|cochinita|menudo|\bsopes?\b|huevos rancheros|birria|carne asada|pico de gallo/i,color:{bg:'#006847',fg:'#fdf1e0'}},     
+     {matcher:/spanish|spain|paella|gazpacho|tapas|chorizo|bravas|croquetas|sangria|tortilla espa|romesco|manchego|jam[oó]n|crema catalana|\bpisto\b|fabada|padr[oó]n|alb[oó]ndigas|churro/i, color: {bg:'#FED76A',fg:'#6A1410'}}, 
+     {matcher:/vietnam|\bpho\b|b[aá]nh|lemongrass|summer roll|g[oỏ]i cu[oố]n|n[uư][oớ]c ch[aấ]m|\bbun cha|\bbun bo|\bcom tam|\bbo luc lac/i, color:{bg:'#587a12',fg:'#f6ffd9'}},
+     {matcher:/moroccan|tagine|african|ethiopia|berbere|jollof|shakshuka|harira|injera|doro wat|misir wot|bobotie|bunny chow|piri[- ]piri|peri[- ]peri|\bsuya\b|egusi|\bfufu\b|chakalaka|ras el hanout|chermoula|b?astilla|merguez|zaalouk/i, color:{bg:'#b5451b',fg:'#fff1de'}},
+     {matcher:/lebanes|middle eastern|turkish|israel|tabbouleh|shawarma|persian|fattoush|kibbeh|kebab|kabob|kofta|kefta|kafta|manak(?:i|ee)sh|za.?atar|labneh|mujadd?ara|halloumi|\bshish\b|tahini|sumac|fesenjan|tahdig/i, color:{bg:'#1f6f6b',fg:'#e6fffb'}},
+     {matcher:/cuban|venezuel|peru|brazil|colombia|cachapa|arroz|latin|caribbean|empanada|arepa|ropa vieja|picadillo|lomo saltado|ceviche|chimichurri|feijoada|pupusa|plantain|mofongo|tostones|maduros|sofrito|\bjerk\b|tres leches|dulce de leche|alfajor|pastelito|pastel[oó]n|coquito/i, color:{bg:'#ff7f50',fg:'#3b0d00'}},
+     {matcher:/japan|ramen|udon|sushi|miso|teriyaki|tempura|\bsoba\b|katsu|gyoza|yakitori|okonomiyaki|onigiri|donburi|sukiyaki|shabu|yakisoba|edamame|matcha|mochi|tamago|\bdashi\b|ponzu|karaage|takoyaki|bento|\bnori\b|wasabi|sashimi|unagi|furikake|\byuzu\b/i, color:{bg:'#bc002d',fg:'#ffffff'}}, // the flag
      {matcher:/german|bavaria|austria|pennsylvania dutch|amish|\bdutch\b(?![\s-]*(?:ovens?|process))|shoofly|scrapple|fastnacht|schnitz|black forest|schnitzel|sp[aä]e?tzle|sauerbraten|bratwurst|sauerkraut|strudel|kuchen|pretzel|bretzel|brezel/i, color:{bg:'#232323',fg:'#ffce00',accent:'#dd0000'}}, // the flag: black, red, gold
-     {matcher:/korea|noodle/i, color:{bg:'#1c1c1c',fg:'#ff5a5f'}},
-     {matcher:/swed|scandinav|norweg|danish|\bpolish\b|pepparkakor/i, color:{bg:'#00508a',fg:'#fecc02'}},
+     {matcher:/korea|bulgogi|bibimbap|kimchi|japchae|galbi|kalbi|tteok|gochujang|gochugaru|banchan|bossam|sundubu|jjigae|kimbap|gimbap|\bmandu\b|pajeon|dakgalbi/i, color:{bg:'#1c1c1c',fg:'#ff5a5f'}},
+     {matcher:/swed|scandinav|norweg|danish|\bpolish\b|pepparkakor|finnish|finland|iceland|sm[oø]rrebr[oø]d|sm[oö]rg[aå]s|gravl?ax|gravad|lefse|lutefisk|[æa]e?bleskiver|kanelbull|cardamom bun|semla|k[oö]ttbullar|pierog|kielbasa|go[lł][aą]bki|\bbigos\b|p[aą]czki/i, color:{bg:'#00508a',fg:'#fecc02'}},
      // everyday dishes: the last resort before the plain brown
      {matcher:/curry|masala|tikka|korma|biryani|vindaloo|karahi|\bdal\b/i, color:{bg:'#1a1a1a',fg:'#ffc61a'}}, // curry powder
      {matcher:/soup|stew|chowder|bisque/i, color:{bg:'#a24936',fg:'#ffe8d9'}},

@@ -48,7 +48,11 @@ describe("accent and the new fixes", () => {
   });
   it("milk counts, Milk Street does not", () => {
     expect(getColor(r("Milk Toast")).bg).toBe("#eef2f7");
-    expect(getColor(r("Lomo Saltado | Milk Street")).bg).toBe("#7a4443");
+    // Not milk's #eef2f7. (It was the house brown until lomo saltado joined
+    // the Latin palette.)
+    expect(getColor(r("Lomo Saltado | Milk Street")).bg).not.toBe("#eef2f7");
+    expect(getColor(r("Lomo Saltado | Milk Street")).bg).toBe("#ff7f50");
+    expect(getColor(r("Supper | Milk Street")).bg).toBe("#7a4443");
   });
   it("birthday is bubblegum", () => expect(getColor(r("Birthday Cake")).bg).toBe("#ff9ecb"));
 });

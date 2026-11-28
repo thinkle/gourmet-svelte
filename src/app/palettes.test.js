@@ -73,3 +73,42 @@ describe("the German palette", () => {
     expect(automaticName({ title: "Swedish Meatballs" })).toBe("nordic");
   });
 });
+
+describe("cuisine palettes know their dishes", () => {
+  const dishes = {
+    greek: ["Moussaka", "Chicken Souvlaki", "Gyros"],
+    italian: ["Lasagna", "Fettuccine Alfredo", "Chicken Marsala", "Chicken Parmesan", "Margherita Pizza"],
+    indian: ["Palak Paneer", "Butter Chicken", "Aloo Gobi", "Masala Dosa"],
+    thai: ["Pad See Ew", "Tom Yum Soup", "Massaman Curry"],
+    chinese: ["Lo Mein", "Kung Pao Chicken", "Fried Rice", "Dan Dan Noodles"],
+    french: ["Coq au Vin", "Beef Bourguignon", "Crème Brûlée", "Duck Confit"],
+    mexican: ["Chicken Enchiladas", "Tamales", "Mole Poblano", "Birria"],
+    spanish: ["Paella", "Gazpacho", "Patatas Bravas"],
+    vietnamese: ["Pho", "Banh Mi", "Bun Cha"],
+    moroccan: ["Jollof Rice", "Shakshuka", "Doro Wat"],
+    levant: ["Fattoush", "Lamb Kofta", "Chicken Kebabs"],
+    latin: ["Beef Empanadas", "Arepas", "Jerk Chicken"],
+    japanese: ["Chicken Katsu", "Gyoza", "Okonomiyaki"],
+    korean: ["Bulgogi", "Bibimbap", "Kimchi Fried Rice", "Japchae"],
+    nordic: ["Gravlax", "Pierogi"],
+  };
+  for (const [palette, titles] of Object.entries(dishes)) {
+    it(`${palette}: ${titles.join(", ")}`, () => {
+      for (const title of titles) expect(automaticName({ title }), title).toBe(palette);
+    });
+  }
+
+  it("does not take words that only look like dishes", () => {
+    const stays = {
+      "Chicken and Dumplings": "chicken", // a plain dumpling is not Chinese
+      "Macaroni and Cheese": "cheese", // nor is macaroni a macaron
+      "Buttered Noodles": HOUSE, // noodles are not Korean
+      "Classic Pound Cake": "cake", // lassi
+      "Nevada Steak": "beef", // vada
+      "Radish Salad": "salad", // dashi
+      "Tacoma Stew": "soup", // taco
+      "Molasses Cookies": "bread", // mole
+    };
+    for (const [title, palette] of Object.entries(stays)) expect(automaticName({ title }), title).toBe(palette);
+  });
+});
