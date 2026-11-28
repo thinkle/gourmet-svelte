@@ -93,6 +93,7 @@
   /* ── Only the recipe, none of the app ─────────────────────────────── */
   .gourmet-topbar,
   .gourmet-tabs,
+  .recipe-timer-tray,
   .hero .band button,
   .recipe-view .fab,
   .recipe-view .sheet,
@@ -106,6 +107,8 @@
   dialog {
     display: none !important;
   }
+  .recipe-time { text-decoration: none; }
+
   /* A recipe's name on the shopping list is a button; on paper it is a title. */
   .shopping-screen .shopping-recipe-link {
     display: inline !important;

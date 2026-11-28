@@ -14,6 +14,9 @@
   import RecipeEditor from "./RecipeEditor.svelte";
   import { markIngredients, recipeRole } from "../../app/lib.js";
   import { bodyHtml, scaleAmounts } from "../../app/recipeText.js";
+  import { markRecipeTimes } from "../../app/recipeTimerText.js";
+  import { startRecipeTimer } from "../../app/recipeTimers.svelte.js";
+  import { prepareRecipeTimerSound } from "../../app/recipeTimerSound.js";
   import { countables, nounFor } from "../../app/countable.js";
   import { shopping, addRecipe } from "../../app/shopping.svelte.js";
   import { refFor, isRef } from "../../app/shoppingList.js";
@@ -62,7 +65,10 @@
   $effect(() => { if (wide || listOnScreen) sheetOpen = false; });
 
   // <amount> in the text scales with the multiplier, like the ingredient list.
-  const blocks = $derived((recipe.text ?? []).map((t) => ({ header: t.header, html: markIngredients(scaleAmounts(bodyHtml(t.body), mult), recipe.ingredients) })));
+  const blocks = $derived((recipe.text ?? []).map((t) => {
+    const html = markIngredients(scaleAmounts(bodyHtml(t.body), mult), recipe.ingredients);
+    return { header: t.header, html: markRecipeTimes(html) };
+  }));
   const count = $derived(recipe.flat.length);
   // "For 4 eggs": the whole things in the recipe, counted. Shown once the recipe
   // has been multiplied (the yield in the header scales the same multiplier).
@@ -83,7 +89,17 @@
   }
   // From the text: light up the ingredient and bring it into view, in its
   // pane, or on a phone in the sheet when the list has scrolled away.
+  function startTimer(label, seconds) {
+    prepareRecipeTimerSound();
+    startRecipeTimer(recipe.title, label, seconds);
+  }
+
   async function pickMention(event) {
+    const duration = event.target.closest?.("button.recipe-time[data-seconds]");
+    if (duration) {
+      startTimer(duration.textContent, Number(duration.dataset.seconds));
+      return;
+    }
     const el = event.target.closest?.("ing");
     if (!el) return;
     active = el.getAttribute("target");
@@ -149,7 +165,7 @@
       {#snippet right()}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
         <article class="pane text-pane" bind:this={textEl} onclick={pickMention}>
-          <RecipeHero {recipe} bind:mult onedit={beginEdit} />
+          <RecipeHero {recipe} bind:mult onedit={beginEdit} onstarttimer={startTimer} />
           {@render prose()}
         </article>
       {/snippet}
@@ -157,7 +173,7 @@
   {:else}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
     <article class="pane column" class:sheet-up={sheetOpen} bind:this={textEl} onclick={pickMention}>
-      <RecipeHero {recipe} bind:mult onedit={beginEdit} />
+      <RecipeHero {recipe} bind:mult onedit={beginEdit} onstarttimer={startTimer} />
       <section class="ingredients-inline" bind:this={listEl} aria-label="Ingredients">
         {@render head()}{@render list()}
       </section>
