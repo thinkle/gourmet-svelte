@@ -439,7 +439,10 @@ async function applyRecipeUpdate(user, recipeId, rawUpdate) {
     // adding to the recipe's own photos, unless this same call replaced them.
     await withFetchedImages(update, update.images !== undefined ? update.images : existing.images);
     const recipe = { ...existing, ...update, _id: recipeId };
-    return await updateRecipe(user, { recipe, replace: true });
+    // Explicit share updates are supported by the REST partial-update
+    // contract. Fields merely carried forward from the read are not edits.
+    const preserveShare = !Object.prototype.hasOwnProperty.call(update, 'share');
+    return await updateRecipe(user, { recipe, replace: true }, { preserveShare });
 }
 
 async function readRecipeOr404(user, recipeId) {

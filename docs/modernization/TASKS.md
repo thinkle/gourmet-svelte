@@ -516,6 +516,12 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
 - [ ] **SH-2 Public page and share controls (later).** Restore existing
   `/share/:id` URLs in the rebuild, load only recipes that have been shared,
   and provide the owner a way to copy or revoke a public link.
+- [x] **SH-3 Preserve visibility across ordinary recipe saves.** App sync
+  keeps the stored visibility flag atomically, even when saving an older
+  draft. REST content and photo updates preserve it unless the REST caller
+  explicitly includes a visibility change. Existing share commands still
+  control publication. No data migration or stored flag change. Take a dump
+  before merging because the existing merge and replace write path changes.
 
 ## R6 — Cutover
 
