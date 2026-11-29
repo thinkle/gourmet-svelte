@@ -10,6 +10,7 @@
   import AmountInput from "../../components/AmountInput.svelte";
   import ShoppingIcon from "../../components/ShoppingIcon.svelte";
   import Ingredients from "./Ingredients.svelte";
+  import RecipeShareDialog from "../share/RecipeShareDialog.svelte";
   import RecipeHero from "./RecipeHero.svelte";
   import RecipeEditor from "./RecipeEditor.svelte";
   import { markIngredients, recipeRole } from "../../app/lib.js";
@@ -27,7 +28,7 @@
      stored       the stored record to edit (the raw row; a blank one for a new recipe)
      startEditing open straight into edit mode (a new recipe)
   */
-  let { recipe, recipes = [], onopen, stored, startEditing = false, suggestions = [], data, onsaved, ondeleted, onclose, ondirty } = $props();
+  let { recipe, recipes = [], profile, onopen, stored, startEditing = false, suggestions = [], data, onsaved, ondeleted, onclose, ondirty } = $props();
 
   // Edit mode, in place: the editor replaces the view in this same tab.
   let edit = $state(null);
@@ -39,6 +40,10 @@
     // A new recipe never saved has nothing to show: close its tab.
     if (startEditing && recipe.id == null) onclose?.();
   }
+
+  let shareOpen = $state(false);
+  const canShare = $derived(Boolean(recipe._id && profile?.email && profile.email === recipe.owner?.email));
+  const openShare = $derived(canShare ? () => (shareOpen = true) : undefined);
 
   let mult = $state(1);
   // How many times this recipe is on the shopping list already (0 if not).
@@ -165,7 +170,7 @@
       {#snippet right()}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
         <article class="pane text-pane" bind:this={textEl} onclick={pickMention}>
-          <RecipeHero {recipe} bind:mult onedit={beginEdit} onstarttimer={startTimer} />
+          <RecipeHero {recipe} bind:mult onedit={beginEdit} onshare={openShare} onstarttimer={startTimer} />
           {@render prose()}
         </article>
       {/snippet}
@@ -173,7 +178,7 @@
   {:else}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
     <article class="pane column" class:sheet-up={sheetOpen} bind:this={textEl} onclick={pickMention}>
-      <RecipeHero {recipe} bind:mult onedit={beginEdit} onstarttimer={startTimer} />
+      <RecipeHero {recipe} bind:mult onedit={beginEdit} onshare={openShare} onstarttimer={startTimer} />
       <section class="ingredients-inline" bind:this={listEl} aria-label="Ingredients">
         {@render head()}{@render list()}
       </section>
@@ -196,4 +201,10 @@
   {/if}
 </Surface>
 </div>
+{/if}
+
+{#if canShare && shareOpen}
+  {#key profile}
+    <RecipeShareDialog id={recipe._id} title={recipe.title} {profile} onclose={() => (shareOpen = false)} />
+  {/key}
 {/if}
