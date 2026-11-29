@@ -5,7 +5,10 @@
   import { startSession, signIn, signUp, signOut, user } from "../auth/session.js";
   import WhiskLogo from "../components/WhiskLogo.svelte";
   import CloudSyncIcon from "../components/CloudSyncIcon.svelte";
+  import AccountNameDialog from "../screens/account/AccountNameDialog.svelte";
+  import AccountIcon from "../components/AccountIcon.svelte";
   import ApiTokensDialog from "../screens/account/ApiTokensDialog.svelte";
+  import NewUserAgreement from "../screens/account/NewUserAgreement.svelte";
   import KeyIcon from "../components/KeyIcon.svelte";
   import BookmarkIcon from "../components/BookmarkIcon.svelte";
   import { search, categoriesOf, prepare } from "./lib.js";
@@ -19,7 +22,7 @@
   import { buildList } from "./shoppingList.js";
   import RecipeTimerTray from "../components/RecipeTimerTray.svelte";
   import { recipeTimers } from "./recipeTimers.svelte.js";
-  import { readRecipeTabs, writeRecipeTabs, hasRecipeTabs, loadTabSession, saveTabSession, bookmarkHash, insertBeside } from "./recipeTabs.js";
+  import { readRecipeTabs, writeRecipeTabs, hasRecipeTabs, loadTabSession, saveTabSession, bookmarkHash, insertBeside, legacyBookmarkHash } from "./recipeTabs.js";
 
   let usingFixtures = $state(false);
   $effect(() => { if (library.status === "signed-out") recipeTimers.length = 0; });
@@ -51,8 +54,12 @@
   let bookmarkMode = $state(false);
   let bookmarkOpen = $state(false);
   let tokenDialogOpen = $state(false);
+  let accountDialogOpen = $state(false);
   $effect(() => {
-    if (!$user?.remoteUser?.dbUser) tokenDialogOpen = false;
+    if (!$user?.remoteUser?.dbUser) {
+      tokenDialogOpen = false;
+      accountDialogOpen = false;
+    }
   });
   let bookmarkUrl = $state("");
   let bookmarkMessage = $state("");
@@ -68,6 +75,8 @@
     if (!tabsRestored && library.status === "ready" && !library.syncing && !library.error) {
       untrack(() => {
         tabAccount = library.account;
+        const legacyHash = legacyBookmarkHash(location.pathname, location.hash);
+        if (legacyHash !== null) history.replaceState(history.state, "", `/${location.search}${legacyHash}`);
         bookmarkMode = hasRecipeTabs(location.hash);
         restoreTabs(true);
         tabsRestored = true;
@@ -192,7 +201,7 @@
       <Bar primary class="gourmet-topbar">
         <h1 class="brand"><img src="/images/cookie.png" alt="" />Gourmet</h1>
         <Inline>
-          {#if !usingFixtures}
+          {#if !usingFixtures && library.status !== "agreement"}
             <Button onclick={reload} disabled={library.syncing || library.status === "signing-in" || library.status === "loading"}
               aria-label="Sync recipes with the cloud" aria-busy={library.syncing} title="Sync recipes with the cloud">
               {#snippet icon()}<CloudSyncIcon />{/snippet}
@@ -205,7 +214,11 @@
               <span class="topbar-action-label">Bookmark link</span>
             </Button>
           {/if}
-          {#if !usingFixtures && $user?.remoteUser?.dbUser}
+          {#if !usingFixtures && library.account && $user?.remoteUser?.dbUser}
+            <Button aria-label="Account" title="Account" onclick={() => (accountDialogOpen = true)}>
+              {#snippet icon()}<AccountIcon />{/snippet}
+              <span class="topbar-action-label">Account</span>
+            </Button>
             <Button aria-label="API tokens" title="API tokens" onclick={() => (tokenDialogOpen = true)}>
               {#snippet icon()}<KeyIcon />{/snippet}
               <span class="topbar-action-label">API tokens</span>
@@ -250,6 +263,10 @@
         <Inline><Button primary onclick={signIn}>Log in</Button><Button onclick={signUp}>Sign up</Button></Inline>
       </div>
     </Container>
+  {:else if library.status === "agreement"}
+    {#key $user}
+      <NewUserAgreement onaccept={() => user.markNotNew()} />
+    {/key}
   {:else if library.status === "signing-in" || library.status === "loading"}
     <Container maxWidth="32rem" height="auto">
       <div class="loading">
@@ -311,11 +328,18 @@
 
 <ConfirmHost />
 
-{#if tokenDialogOpen && !usingFixtures && $user?.remoteUser?.dbUser}
+{#if tokenDialogOpen && !usingFixtures && library.account && $user?.remoteUser?.dbUser}
   {#key $user}
     {#key library.account}
       <ApiTokensDialog profile={$user} onclose={() => (tokenDialogOpen = false)} />
     {/key}
+  {/key}
+{/if}
+
+{#if accountDialogOpen && !usingFixtures && $user?.remoteUser?.dbUser}
+  {#key $user}
+    <AccountNameDialog name={library.who} email={$user.email}
+      onsave={(name) => user.setName(name)} onclose={() => (accountDialogOpen = false)} />
   {/key}
 {/if}
 

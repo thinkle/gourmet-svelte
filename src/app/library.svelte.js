@@ -12,7 +12,7 @@ import localRecipeData from "../data/local/dexieApi.js";
 import { prepare, isRecipe } from "./lib.js";
 
 export const library = $state({
-  /** "signed-out" | "signing-in" | "loading" | "ready" | "error" */
+  /** "signed-out" | "signing-in" | "agreement" | "loading" | "ready" | "error" */
   status: "signed-out",
   recipes: [],
   syncing: false,
@@ -138,7 +138,7 @@ async function load(account, interactive = false) {
 }
 
 export const reload = () => {
-  if (fixturesMode || library.syncing) return;
+  if (fixturesMode || library.syncing || library.status === "agreement") return;
   const current = get(user);
   if (!current || library.needsSignIn) return offerSignIn();
   if (!running) return user.retrySignIn();
@@ -154,8 +154,15 @@ user.subscribe((u) => {
     Object.assign(library, { status: "signed-out", recipes: [], syncing: false, error: null, needsSignIn: false, who: null, account: null });
     return;
   }
-  library.who = u.remoteUser?.dbUser?.name || u.username || u.email;
-  const account = u.remoteUser?.dbUser && (u.remoteUser.account || u.email);
+  const dbUser = u.remoteUser?.dbUser;
+  library.who = dbUser?.name || u.username || u.email;
+  if (dbUser?.newUser === true) {
+    running = null;
+    rows.clear();
+    Object.assign(library, { status: "agreement", recipes: [], syncing: false, error: null, needsSignIn: false, account: null });
+    return;
+  }
+  const account = dbUser && (u.remoteUser.account || u.email);
   library.account = account || null;
   if (!account) {
     library.error = u.signInError ?? null;

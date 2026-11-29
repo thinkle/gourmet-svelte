@@ -126,3 +126,24 @@ describe("in-app cloud sync", () => {
   });
 
 });
+
+describe("new-user agreement", () => {
+  it("waits for acceptance before exposing the account or loading recipes", async () => {
+    user.set(null);
+    vi.clearAllMocks();
+    const email = "new-user@example.invalid";
+
+    user.set({ email, remoteUser: { dbUser: { newUser: true } } });
+    expect(library.status).toBe("agreement");
+    expect(library.account).toBeNull();
+    expect(library.recipes).toEqual([]);
+    await reload();
+    expect(localRecipeData.db.recipes.toArray).not.toHaveBeenCalled();
+    expect(recipeData.sync).not.toHaveBeenCalled();
+
+    user.set({ email, remoteUser: { dbUser: { newUser: false } } });
+    await vi.waitFor(() => expect(library.status).toBe("ready"));
+    expect(library.account).toBe(email);
+    expect(recipeData.sync).toHaveBeenCalledTimes(1);
+  });
+});
