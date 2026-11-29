@@ -10,7 +10,7 @@
   import { floatToFrac } from "../../utils/numbers.js";
   // A yield scaled by the multiplier: "24 cookies" x 2 -> "48 cookies".
   const scaled = (n) => (Number(n) > 0 ? floatToFrac(Number(n) * mult) : (n ?? ""));
-  let { recipe, mult = $bindable(1), onedit } = $props();
+  let { recipe, mult = $bindable(1), onedit, onstarttimer } = $props();
 
   // "preptime", "Cook time", "total" -> "Prep", "Cook", "Total"
   const label = (n) => {
@@ -19,7 +19,14 @@
   };
   const times = $derived(
     (recipe.times ?? [])
-      .map((t) => ({ label: label(t.name), value: t.seconds ? fmtTime(t.seconds) : (t.text ?? "") }))
+      .map((t) => {
+        const seconds = Number(t.seconds);
+        const timed = Number.isFinite(seconds) && seconds > 0;
+        return {
+          label: label(t.name), seconds: timed ? seconds : null,
+          value: timed ? (seconds < 60 ? `${seconds} sec` : fmtTime(seconds)) : (t.text ?? ""),
+        };
+      })
       .filter((t) => t.value),
   );
   const yields = $derived((recipe.yields ?? []).filter((y) => y?.amount || y?.unit));
@@ -50,7 +57,14 @@
     {#if hasFacts}
       <dl class="facts">
         {#if recipe.rating}<div><dt>Rating</dt><dd class="stars"><Text primary>{stars(recipe.rating)}</Text></dd></div>{/if}
-        {#each times as t}<div><dt>{t.label}</dt><dd>{t.value}</dd></div>{/each}
+        {#each times as t}
+          <div><dt>{t.label}</dt><dd>
+            {#if t.seconds && onstarttimer}
+              <button type="button" class="recipe-time" aria-label="Start {t.label} timer for {t.value}"
+                onclick={() => onstarttimer(`${t.label} · ${t.value}`, t.seconds)}>{t.value}</button>
+            {:else}{t.value}{/if}
+          </dd></div>
+        {/each}
         {#each yields as y}
           <div><dt>Makes</dt>
             <!-- A yield with a number scales the recipe: "for 30 empanadas" is x 1 1/4. -->

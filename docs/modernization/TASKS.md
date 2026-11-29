@@ -161,7 +161,7 @@ R1-3, R2-2, R2-3 and R2-4 with it:
 - [ ] **R2-4 Screen** — `screen-builder`
   Layout: ingredients beside text on wide containers, stacked on narrow,
   by container query. Groups, properties, images, sources with links. Print.
-- [ ] **R2-5 Timers** — spec by `legacy-reader` (`widgets/display/TimeLink.svelte`,
+- [x] **R2-5 Timers** — spec by `legacy-reader` (`widgets/display/TimeLink.svelte`,
   `widgets/controls/Timer.svelte`, the timer parts of `RecipeText.svelte` and
   `Toaster.svelte`), then `screen-builder`
   Times in recipe text and in the time properties are clickable and start a
@@ -169,6 +169,9 @@ R1-3, R2-2, R2-3 and R2-4 with it:
   which recipe they belong to. Uses `utils/timerDrawer.js` and `utils/times.js`
   unchanged. Done when: several timers run at once, one survives navigating
   to the list and back, and finishing is noticeable on a phone.
+  See `specs/recipe-timers.md`. The app footer keeps independent countdowns
+  visible across tabs, with pause/resume, restart and dismissal. Completion
+  stays visible and uses the existing alert sound when the browser allows it.
 - [ ] **R2-6 Tom starts using it** — read-only, alongside the old app.
 
 - [x] **R2-7 Cloud refresh and bookmarked recipe tabs** — owner request,
