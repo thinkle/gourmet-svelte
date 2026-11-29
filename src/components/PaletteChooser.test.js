@@ -55,4 +55,14 @@ describe("palette chooser", () => {
     choice("Automatic (chocolate)").click();
     expect(onchange.mock.calls).toEqual([["pumpkin"], [""]]);
   });
+
+  it("offers the recipe's matches first, then the rest A to Z", () => {
+    show({ recipe: { title: "Chocolate Pumpkin Pie" } });
+    const names = choices().map((b) => b.textContent.trim());
+    expect(names.slice(0, 4)).toEqual(["Automatic (chocolate)", "chocolate", "pumpkin", "pie"]);
+    const rest = names.slice(4);
+    expect(rest).toEqual([...rest].sort((a, b) => a.localeCompare(b)));
+    expect(rest).not.toContain("chocolate");
+    expect(document.querySelector("[role=separator]")).toBeTruthy();
+  });
 });

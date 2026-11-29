@@ -78,6 +78,39 @@ const nameOf = new Map(wordColors.map((w) => [w.color, paletteName(w.matcher)]))
 export const paletteNames = palettes.map((p) => p.name);
 export const isPalette = (name) => typeof name === "string" && byName.has(name);
 
+const ingredientTexts = (list, out = []) => {
+  for (const i of list || []) {
+    if (i?.text) out.push(i.text);
+    if (i?.ingredients) ingredientTexts(i.ingredients, out);
+  }
+  return out;
+};
+
+/**
+   Every palette the recipe's own words match, best first: the same passes
+   as the automatic choice (title, then categories, then the ingredients
+   for the palettes that look at them), so the first is the automatic one.
+   For a chooser that offers the likely ones before the rest.
+*/
+export function matchingNames(recipe) {
+  const title = recipe?.title ?? "";
+  const cats = (recipe?.categories ?? []).map((c) => c?.name).filter(Boolean);
+  const ings = ingredientTexts(recipe?.ingredients);
+  const passes = [
+    (w) => w.matcher.test(title),
+    (w) => cats.some((c) => w.matcher.test(c)),
+    (w) => w.ingredient && ings.some((t) => w.matcher.test(t)),
+  ];
+  const names = [];
+  for (const hits of passes) {
+    for (const w of wordColors) {
+      const name = paletteName(w.matcher);
+      if (!names.includes(name) && hits(w)) names.push(name);
+    }
+  }
+  return names;
+}
+
 /** The palette this recipe would get from its own words, by name. */
 export function automaticName(recipe) {
   return nameOf.get(getColor(recipe)) ?? HOUSE;

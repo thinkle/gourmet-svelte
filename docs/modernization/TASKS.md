@@ -124,7 +124,11 @@ R1-3, R2-2, R2-3 and R2-4 with it:
   status indicator wired to `statusStore`. Done when you can sign in on the
   `dev` deploy and see your recipe count.
 
-- [x] **R0-8a New-user agreement**
+- [x] **R0-8a Legacy private bookmarks**
+  Translate `/rec/:id` and legacy `/main/...` workspace links to the new
+  workspace hash after sign-in and initial sync. Numeric IDs remain specific
+  to the original browser's cache. Public `/share/:id` is separate.
+- [x] **R0-8b New-user agreement**
   After sign-in, a profile marked as new sees the agreement before recipes
   load or sync. Acceptance uses the existing account RPC and refreshes the
   profile. A failed save can be retried. Existing profiles go straight to
@@ -298,7 +302,10 @@ R1-3, R2-2, R2-3 and R2-4 with it:
   with read/write available for integrations that change recipes or shopping.
   The dialog shows the new secret once, lists only active token metadata,
   and confirms revocation. It uses the existing authenticated token requests.
-- [ ] **R4-2** Name — `screen-builder`
+- [x] **R4-2** Name
+  The Account dialog edits the signed-in user's display name. The existing
+  name request still returns the profile and updates only the name on the
+  user record. The recipe library and account links are preserved.
 - [ ] **R4-3 Linked accounts** — spec by `legacy-reader` (`legacy/src/account/`),
   then `screen-builder`
   See who is linked, invite by email, accept or decline an invite, unlink.
@@ -493,6 +500,19 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
   worker): `imageUrls` on the existing create/update tools, plus the five
   image tools in `specs/recipe-images-mcp.md`, then the trial steps there.
   Planned at the owner's request, not implemented.
+
+## SH — Public recipe sharing
+
+- [x] **SH-1 Harden the existing sharing commands.** The public read accepts
+  the legacy boolean `true` and numeric `1` flags on active recipes. It returns
+  recipe content without top-level account or sync metadata. Only the recipe
+  owner can change visibility, with no upsert or automatic publication of
+  linked recipes. The named recipe keeps the existing `0`/`1` write format.
+  No backfill. This narrows an existing write to the named record, with no
+  stored shape or field meaning change, so no dump is required.
+- [ ] **SH-2 Public page and share controls (later).** Restore existing
+  `/share/:id` URLs in the rebuild, load only recipes that have been shared,
+  and provide the owner a way to copy or revoke a public link.
 
 ## R6 — Cutover
 

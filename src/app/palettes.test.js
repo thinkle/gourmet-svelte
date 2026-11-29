@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { wordColors, getColor } from "../common/colors.js";
-import { palettes, paletteNames, paletteFor, automaticName, isPalette, paletteList, HOUSE } from "./palettes.js";
+import { palettes, paletteNames, paletteFor, automaticName, isPalette, paletteList, matchingNames, HOUSE } from "./palettes.js";
 
 describe("the palettes a recipe can be given", () => {
   it("names every designed palette, plus the house one, each name unique", () => {
@@ -110,5 +110,28 @@ describe("cuisine palettes know their dishes", () => {
       "Molasses Cookies": "bread", // mole
     };
     for (const [title, palette] of Object.entries(stays)) expect(automaticName({ title }), title).toBe(palette);
+  });
+});
+
+describe("the palettes a recipe matches", () => {
+  const curry = {
+    title: "Thai Fish Curry",
+    categories: [{ name: "Asian" }],
+    ingredients: [{ text: "2 cups coconut milk" }, { text: "1 stalk lemongrass" }],
+  };
+
+  it("lists title matches, then category matches, then ingredient ones, without repeats", () => {
+    expect(matchingNames(curry)).toEqual(["ocean", "thai", "curry", "chinese", "coconut"]);
+  });
+
+  it("starts with the automatic choice, whatever the recipe", () => {
+    for (const r of [curry, { title: "Carrot Soup", ingredients: [{ text: "2 carrots" }] }, { title: "Lasagna" }, { title: "Garlic Naan" }]) {
+      expect(matchingNames(r)[0]).toBe(automaticName(r));
+    }
+  });
+
+  it("is empty when nothing matches", () => {
+    expect(matchingNames({ title: "Supper" })).toEqual([]);
+    expect(matchingNames(null)).toEqual([]);
   });
 });

@@ -1,40 +1,52 @@
-import { getOne, updateOne } from './mongoConnect.js';
-import { getReferencedIDs } from '../utils/validate.js';
-import {
-    getSharedRecipeRequest,
-    setRecipeSharingRequest
-} from '../requests/index.js';
+import { loadDB } from './mongoConnect.js';
+import { getSharedRecipeRequest, setRecipeSharingRequest } from '../requests/index.js';
 
+const recipeFilter = {
+    deleted: { $in: [null, 0, false], $not: { $type: 'array' } },
+    isShoppingList: { $in: [null, 0, false], $not: { $type: 'array' } },
+};
 
-export async function getSharedRecipe(user, { _id }) {
-    // FIX ME: We should check that the recipe is actually shared by adding a parameter to getOne, but this will
-    // let us test easier for now... FIXME FIXME FIXME
-    let recipe = await getOne('recipes', { _id, share: true });
-    if (recipe) {
-        return recipe;
-    } else {
-        throw Error(`No recipe found @ id ${_id}`);
-    }
+// Public responses carry recipe content without account and sync metadata.
+const publicFields = {
+    _id: 1,
+    title: 1,
+    ingredients: 1,
+    images: 1,
+    categories: 1,
+    yields: 1,
+    sources: 1,
+    times: 1,
+    text: 1,
+    rating: 1,
+    palette: 1,
+};
+
+function checkId(id) {
+    if (typeof id !== 'string' || !id.trim()) throw new Error('Recipe not found.');
+}
+
+export async function getSharedRecipe(_user, { _id }) {
+    checkId(_id);
+    const { db } = await loadDB();
+    const recipe = await db.collection('recipes').findOne(
+        { ...recipeFilter, _id, share: { $in: [true, 1], $not: { $type: 'array' } } },
+        { projection: publicFields }
+    );
+    if (!recipe) throw new Error('Recipe not found.');
+    return recipe;
 }
 getSharedRecipeRequest.setRequestHandler(getSharedRecipe);
-setRecipeSharingRequest.setRequestHandler(
-    async function setSharing(user, { _id, share }, alreadyDone = []) {
-        let result;
-        if (alreadyDone.indexOf(_id) == -1) {
-            result = await updateOne('recipes', { _id }, { $set: { share : share && 1 || 0 } });
-            // get embedded recipes and set those...
-            if (share) {
-                // let's be recursive...
-                let references = getReferencedIDs(result);
-                alreadyDone.push(_id);
-                console.log('Also update', references);
-                for (let r of references) {
-                    console.log('Updating...', r);
-                    await setSharing(user, { _id: r, share : share && 1 || 0 }, alreadyDone);
-                }
-            }
-        }
-        return result;
 
-    }
-);
+setRecipeSharingRequest.setRequestHandler(async (user, { _id, share }) => {
+    if (typeof user?.email !== 'string' || !user.email) throw new Error('Sign in to change recipe sharing.');
+    checkId(_id);
+    if (typeof share !== 'boolean') throw new Error('Choose whether to share the recipe.');
+    const { db } = await loadDB();
+    const { value: recipe } = await db.collection('recipes').findOneAndUpdate(
+        { ...recipeFilter, _id, 'owner.email': user.email },
+        { $set: { share: share ? 1 : 0 } },
+        { upsert: false, returnOriginal: false }
+    );
+    if (!recipe) throw new Error('Recipe not found.');
+    return recipe;
+});

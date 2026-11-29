@@ -31,7 +31,9 @@
 }
 .recipe-bookmark-dialog { --input-width: 100%; }
 .api-tokens-dialog { --input-width: 100%; }
-.api-tokens-dialog[aria-busy="true"] .close-bar { visibility: hidden; }
+.account-name-dialog { --input-width: 100%; }
+.api-tokens-dialog[aria-busy="true"] .close-bar,
+.account-name-dialog[aria-busy="true"] .close-bar { visibility: hidden; }
 .api-token-list { list-style: none; margin: 0; padding: 0; }
 .api-token-list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .api-token-list li + li { margin-block-start: 0.75rem; }
@@ -369,6 +371,8 @@
 .palette-choice { display: flex; align-items: center; gap: 0.6rem; inline-size: 100%; }
 .palette-choice[aria-checked="true"] { font-weight: 600; }
 .palette-chooser { --dropdown-menu-width: 15rem; }
+/* Between the palettes the recipe matches and all the rest. */
+.palette-divider { border-block-start: 1px solid color-mix(in oklab, currentColor 25%, transparent); margin-block: 0.25rem; }
 .palette-chooser .trigger-label .palette-swatch { --swatch-size: 2rem; }
 /* Seventy-odd palettes: the list scrolls in a window short enough to open
    below the button instead of covering it (DropdownMenu has no height knob). */

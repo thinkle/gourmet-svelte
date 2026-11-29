@@ -5,6 +5,8 @@
   import { startSession, signIn, signUp, signOut, user } from "../auth/session.js";
   import WhiskLogo from "../components/WhiskLogo.svelte";
   import CloudSyncIcon from "../components/CloudSyncIcon.svelte";
+  import AccountNameDialog from "../screens/account/AccountNameDialog.svelte";
+  import AccountIcon from "../components/AccountIcon.svelte";
   import ApiTokensDialog from "../screens/account/ApiTokensDialog.svelte";
   import NewUserAgreement from "../screens/account/NewUserAgreement.svelte";
   import KeyIcon from "../components/KeyIcon.svelte";
@@ -18,7 +20,7 @@
   import ShoppingList from "../screens/shopping/ShoppingList.svelte";
   import { shopping, loadShopping, useLocalOnly } from "./shopping.svelte.js";
   import { buildList } from "./shoppingList.js";
-  import { readRecipeTabs, writeRecipeTabs, hasRecipeTabs, loadTabSession, saveTabSession, bookmarkHash, insertBeside } from "./recipeTabs.js";
+  import { readRecipeTabs, writeRecipeTabs, hasRecipeTabs, loadTabSession, saveTabSession, bookmarkHash, insertBeside, legacyBookmarkHash } from "./recipeTabs.js";
 
   let usingFixtures = $state(false);
   onMount(async () => {
@@ -49,8 +51,12 @@
   let bookmarkMode = $state(false);
   let bookmarkOpen = $state(false);
   let tokenDialogOpen = $state(false);
+  let accountDialogOpen = $state(false);
   $effect(() => {
-    if (!$user?.remoteUser?.dbUser) tokenDialogOpen = false;
+    if (!$user?.remoteUser?.dbUser) {
+      tokenDialogOpen = false;
+      accountDialogOpen = false;
+    }
   });
   let bookmarkUrl = $state("");
   let bookmarkMessage = $state("");
@@ -66,6 +72,8 @@
     if (!tabsRestored && library.status === "ready" && !library.syncing && !library.error) {
       untrack(() => {
         tabAccount = library.account;
+        const legacyHash = legacyBookmarkHash(location.pathname, location.hash);
+        if (legacyHash !== null) history.replaceState(history.state, "", `/${location.search}${legacyHash}`);
         bookmarkMode = hasRecipeTabs(location.hash);
         restoreTabs(true);
         tabsRestored = true;
@@ -202,6 +210,10 @@
             </Button>
           {/if}
           {#if !usingFixtures && library.account && $user?.remoteUser?.dbUser}
+            <Button aria-label="Account" title="Account" onclick={() => (accountDialogOpen = true)}>
+              {#snippet icon()}<AccountIcon />{/snippet}
+              <span class="topbar-action-label">Account</span>
+            </Button>
             <Button aria-label="API tokens" title="API tokens" onclick={() => (tokenDialogOpen = true)}>
               {#snippet icon()}<KeyIcon />{/snippet}
               <span class="topbar-action-label">API tokens</span>
@@ -316,6 +328,13 @@
     {#key library.account}
       <ApiTokensDialog profile={$user} onclose={() => (tokenDialogOpen = false)} />
     {/key}
+  {/key}
+{/if}
+
+{#if accountDialogOpen && !usingFixtures && $user?.remoteUser?.dbUser}
+  {#key $user}
+    <AccountNameDialog name={library.who} email={$user.email}
+      onsave={(name) => user.setName(name)} onclose={() => (accountDialogOpen = false)} />
   {/key}
 {/if}
 
