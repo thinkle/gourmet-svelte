@@ -75,8 +75,7 @@
     return { header: t.header, html: markRecipeTimes(html) };
   }));
   const count = $derived(recipe.flat.length);
-  // "For 4 eggs": the whole things in the recipe, counted. Shown once the recipe
-  // has been multiplied (the yield in the header scales the same multiplier).
+  // The whole-item counts can set the multiplier directly, even at ×1.
   const countRows = $derived(countables(recipe));
 
   // Keep the marked-up mentions in the text in step with `active`.
@@ -120,12 +119,12 @@
     <h2>Ingredients</h2>
     <!-- `scaled` marks a multiplier worth printing; x1 is not. -->
     <span class="multiplier" class:scaled={mult !== 1}><AmountInput bind:value={mult} label="Multiply the recipe by" /></span>
-    {#if mult !== 1}{#each countRows as c}
-      <span class="scale-to">With
+    {#each countRows as c}
+      <span class="scale-to" class:scaled={mult !== 1}>With
         <AmountInput times={false} whole unit={nounFor(c, c.base * mult)} label="Scale the recipe to this many {c.many}"
           bind:value={() => c.base * mult, (v) => (mult = v / c.base)} />
       </span>
-    {/each}{/if}
+    {/each}
     {#if !onclose}
       <Button onclick={() => addRecipe(recipe, mult)}>
         {#snippet icon()}<ShoppingIcon kind="cart" />{/snippet}

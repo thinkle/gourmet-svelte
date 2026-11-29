@@ -7,6 +7,17 @@ describe("countable ingredients", () => {
   it("finds eggs however they are written", () => {
     for (const s of ["3 large eggs", "2 eggs", "1 egg, lightly beaten", "4 large eggs, hard-cooked, quartered"]) expect(countableOf(L(s))?.key).toBe("egg");
   });
+  it("counts size aliases stored as units and treats a null range as absent", () => {
+    for (const unit of [" small ", "medium", "large", "SM.", "med.", "Lg.", "extra-large", "XL", "jumbo"]) {
+      const egg = { text: "eggs", amount: { amount: 3, unit, rangeAmount: null } };
+      expect(countables({ ingredients: [egg] })).toMatchObject([{ key: "egg", base: 3 }]);
+    }
+  });
+  it("still excludes actual ranges and measured ingredient amounts", () => {
+    expect(countableOf({ text: "eggs", amount: { amount: 4, unit: "large", rangeAmount: 3 } })).toBeNull();
+    expect(countableOf({ text: "eggs", amount: { amount: 3, unit: "oz." } })).toBeNull();
+    expect(countableOf({ text: "eggs", amount: { amount: 3, standardUnit: "g" } })).toBeNull();
+  });
   it("yolks and whites are their own thing", () => {
     expect(countableOf(L("3 egg yolks"))?.key).toBe("egg yolk");
     expect(countableOf(L("2 egg whites"))?.key).toBe("egg white");
