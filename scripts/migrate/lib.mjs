@@ -1,5 +1,17 @@
 // Shared helpers for the dump / compare / apply scripts. No database access
 // happens in this file except connect(), which the callers use.
+//
+// Never let Node print a deprecation warning here. The driver we use trips
+// DEP0170, and that warning quotes the connection string back in full --
+// password and all -- so a routine dump used to spill the database password
+// into the terminal, the scrollback, and anything the output was pasted into
+// (AGENTS.md rule 2: never print MONGO_* values). Suppressing it is worth
+// more than the warning: these are one-off scripts run by hand, and the
+// deprecation is in a pinned dependency, not in anything we would change in
+// response. The warning fires when the driver parses the connection string,
+// which is always after this module's body has run.
+process.noDeprecation = true;
+
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
