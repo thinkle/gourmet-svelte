@@ -513,9 +513,12 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
   linked recipes. The named recipe keeps the existing `0`/`1` write format.
   No backfill. This narrows an existing write to the named record, with no
   stored shape or field meaning change, so no dump is required.
-- [ ] **SH-2 Public page and share controls (later).** Restore existing
-  `/share/:id` URLs in the rebuild, load only recipes that have been shared,
-  and provide the owner a way to copy or revoke a public link.
+- [x] **SH-2 Public reader.** Restore existing `/share/:id` links without
+  sign-in or the private library. The route uses the read-only sharing RPC
+  and sends a noindex directive.
+- [ ] **SH-3 Owner controls.** Share, copy, and revoke a link after isolating
+  visibility from ordinary recipe updates. Generic recipe saves can still
+  write a stale `share` flag from another tab or offline device.
 
 ## R6 — Cutover
 

@@ -28,12 +28,17 @@
           <span class="amount"><Measures amount={ing.amount} altAmounts={ing.altAmounts} {mult} /></span>
           <span class="item">{ing.text || "Linked recipe"} <Text muted>(recipe unavailable)</Text></span>
         </div>
-        {:else}
+        {:else if onpick}
         <Surface as="button" colorRole={active === ing.text ? "note" : null} type="button" class={["ingredient", active === ing.text && "active"]}
-          data-ingredient={ing.text} aria-pressed={active === ing.text} onclick={() => onpick?.(ing.text)}>
+          data-ingredient={ing.text} aria-pressed={active === ing.text} onclick={() => onpick(ing.text)}>
           <span class="amount"><Text primary={mult !== 1}><Measures amount={ing.amount} altAmounts={ing.altAmounts} {mult} /></Text></span>
           <span class="item">{ing.text}</span>
         </Surface>
+        {:else}
+        <div class="ingredient">
+          <span class="amount"><Measures amount={ing.amount} altAmounts={ing.altAmounts} {mult} /></span>
+          <span class="item">{ing.text}</span>
+        </div>
         {/if}
       </li>
     {/if}

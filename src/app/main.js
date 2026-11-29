@@ -9,10 +9,17 @@ import "../theme/scheme.css";
 import "../theme/gourmet.css";
 // Ctrl+P: the open recipe or the shopping list, on paper.
 import "../theme/print.css";
-import App from "./App.svelte";
+import { isSharedRecipePath, sharedRecipeId } from "./sharedRecipe.js";
 import { initColorScheme } from "./colorScheme.js";
 
 // Before the first paint: the browser's preference, or a pinned scheme.
 initColorScheme();
 
-mount(App, { target: document.getElementById("app") });
+const target = document.getElementById("app");
+if (isSharedRecipePath(location.pathname)) {
+  import("../screens/share/SharedRecipe.svelte").then(({ default: SharedRecipe }) => {
+    mount(SharedRecipe, { target, props: { id: sharedRecipeId(location.pathname) } });
+  });
+} else {
+  import("./App.svelte").then(({ default: App }) => mount(App, { target }));
+}
