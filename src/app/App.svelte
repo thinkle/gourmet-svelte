@@ -5,6 +5,8 @@
   import { startSession, signIn, signUp, signOut, user } from "../auth/session.js";
   import WhiskLogo from "../components/WhiskLogo.svelte";
   import CloudSyncIcon from "../components/CloudSyncIcon.svelte";
+  import AccountNameDialog from "../screens/account/AccountNameDialog.svelte";
+  import AccountIcon from "../components/AccountIcon.svelte";
   import ApiTokensDialog from "../screens/account/ApiTokensDialog.svelte";
   import KeyIcon from "../components/KeyIcon.svelte";
   import BookmarkIcon from "../components/BookmarkIcon.svelte";
@@ -48,8 +50,12 @@
   let bookmarkMode = $state(false);
   let bookmarkOpen = $state(false);
   let tokenDialogOpen = $state(false);
+  let accountDialogOpen = $state(false);
   $effect(() => {
-    if (!$user?.remoteUser?.dbUser) tokenDialogOpen = false;
+    if (!$user?.remoteUser?.dbUser) {
+      tokenDialogOpen = false;
+      accountDialogOpen = false;
+    }
   });
   let bookmarkUrl = $state("");
   let bookmarkMessage = $state("");
@@ -201,6 +207,10 @@
             </Button>
           {/if}
           {#if !usingFixtures && $user?.remoteUser?.dbUser}
+            <Button aria-label="Account" title="Account" onclick={() => (accountDialogOpen = true)}>
+              {#snippet icon()}<AccountIcon />{/snippet}
+              <span class="topbar-action-label">Account</span>
+            </Button>
             <Button aria-label="API tokens" title="API tokens" onclick={() => (tokenDialogOpen = true)}>
               {#snippet icon()}<KeyIcon />{/snippet}
               <span class="topbar-action-label">API tokens</span>
@@ -311,6 +321,13 @@
     {#key library.account}
       <ApiTokensDialog profile={$user} onclose={() => (tokenDialogOpen = false)} />
     {/key}
+  {/key}
+{/if}
+
+{#if accountDialogOpen && !usingFixtures && $user?.remoteUser?.dbUser}
+  {#key $user}
+    <AccountNameDialog name={library.who} email={$user.email}
+      onsave={(name) => user.setName(name)} onclose={() => (accountDialogOpen = false)} />
   {/key}
 {/if}
 

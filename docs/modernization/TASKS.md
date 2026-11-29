@@ -289,7 +289,10 @@ R1-3, R2-2, R2-3 and R2-4 with it:
   with read/write available for integrations that change recipes or shopping.
   The dialog shows the new secret once, lists only active token metadata,
   and confirms revocation. It uses the existing authenticated token requests.
-- [ ] **R4-2** Name — `screen-builder`
+- [x] **R4-2** Name
+  The Account dialog edits the signed-in user's display name. The existing
+  name request still returns the profile and updates only the name on the
+  user record. The recipe library and account links are preserved.
 - [ ] **R4-3 Linked accounts** — spec by `legacy-reader` (`legacy/src/account/`),
   then `screen-builder`
   See who is linked, invite by email, accept or decline an invite, unlink.

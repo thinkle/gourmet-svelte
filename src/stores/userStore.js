@@ -113,14 +113,15 @@ function createUser() {
       updateDBUser(result);
       return
     },
-    async setName(newName) {
-      let dbuser = await setNameRequest.makeRequest(
-        {
-          user: get(userStore),
-          params: { name: newName },
-        }
-      )
-      updateDBUser(dbuser)
+    async setName(name) {
+      const profile = get(userStore);
+      const result = await setNameRequest.makeRequest({
+        user: profile, params: { name },
+      });
+      if (get(userStore) === profile && profile.remoteUser?.dbUser) {
+        profile.remoteUser.dbUser = { ...profile.remoteUser.dbUser, name: result.dbUser.name };
+        set(profile);
+      }
     },
     async markNotNew() {
       await markUserNotNewRequest.makeRequest({ user: get(userStore) });
