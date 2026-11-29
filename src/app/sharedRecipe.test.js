@@ -1,19 +1,27 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchSharedRecipe, isSharedRecipePath, publicSources, sharedRecipeId } from "./sharedRecipe.js";
+import { fetchSharedRecipe, isSharedRecipePath, publicSources, sharedRecipeAddress } from "./sharedRecipe.js";
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe("public sharing route", () => {
   it("keeps legacy links, including a trailing slash, on the public reader", () => {
-    expect(sharedRecipeId("/share/11-mf4l--7ncy")).toBe("11-mf4l--7ncy");
-    expect(sharedRecipeId("/share/11-mf4l--7ncy/")).toBe("11-mf4l--7ncy");
-    expect(sharedRecipeId("/share/old%20recipe")).toBe("old recipe");
+    expect(sharedRecipeAddress("/share/11-mf4l--7ncy")?.id).toBe("11-mf4l--7ncy");
+    expect(sharedRecipeAddress("/share/11-mf4l--7ncy/")?.id).toBe("11-mf4l--7ncy");
+    expect(sharedRecipeAddress("/share/old%20recipe")?.id).toBe("old recipe");
     expect(isSharedRecipePath("/share")).toBe(true);
     expect(isSharedRecipePath("/share/a/b")).toBe(true);
     expect(isSharedRecipePath("/shared")).toBe(false);
-    expect(sharedRecipeId("/share")).toBeNull();
-    expect(sharedRecipeId("/share/%")).toBeNull();
-    expect(sharedRecipeId("/share/a%2Fb")).toBeNull();
+    expect(sharedRecipeAddress("/share")).toBeNull();
+    expect(sharedRecipeAddress("/share/%")).toBeNull();
+    expect(sharedRecipeAddress("/share/a%2Fb")).toBeNull();
+  });
+
+  it("distinguishes revocable link URLs and rejects malformed tokens", () => {
+    const token = "ab".repeat(32);
+    expect(sharedRecipeAddress("/share/old%20recipe/")).toEqual({ id: "old recipe", token: undefined });
+    expect(sharedRecipeAddress(`/share/recipe-id/${token}`)).toEqual({ id: "recipe-id", token });
+    expect(sharedRecipeAddress("/share/recipe-id/short")).toBeNull();
+    expect(sharedRecipeAddress(`/share/recipe-id/${token}/extra`)).toBeNull();
   });
 
   it("uses only the public RPC and sends no credentials", async () => {
@@ -30,6 +38,15 @@ describe("public sharing route", () => {
       body: '{"_id":"old-id"}',
       signal,
     });
+  });
+
+  it("sends the revocable token in the anonymous request body", async () => {
+    const token = "ab".repeat(32);
+    const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ title: "Soup" }) });
+    vi.stubGlobal("fetch", fetch);
+    await fetchSharedRecipe("recipe-id", undefined, token);
+    expect(fetch).toHaveBeenCalledWith("/.netlify/functions/api?mode=getSharedRecipe",
+      expect.objectContaining({ credentials: "omit", body: JSON.stringify({ _id: "recipe-id", token }) }));
   });
 
   it("does not distinguish private or absent recipes and leaves network errors retryable", async () => {

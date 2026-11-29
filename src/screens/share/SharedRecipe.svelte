@@ -8,7 +8,7 @@
   import Ingredients from "../recipe/Ingredients.svelte";
   import RecipeHero from "../recipe/RecipeHero.svelte";
 
-  let { id } = $props();
+  let { id, token } = $props();
   let recipe = $state(null);
   let status = $state(id ? "loading" : "unavailable");
   let mult = $state(1);
@@ -21,7 +21,7 @@
     controller = request;
     status = "loading";
     try {
-      const record = await fetchSharedRecipe(id, request.signal);
+      const record = await fetchSharedRecipe(id, request.signal, token);
       if (request.signal.aborted) return;
       recipe = record && prepare({ ...record, sources: publicSources(record.sources) });
       status = recipe ? "ready" : "unavailable";

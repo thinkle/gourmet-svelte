@@ -3,25 +3,25 @@ export function isSharedRecipePath(pathname) {
   return pathname === "/share" || pathname.startsWith("/share/");
 }
 
-export function sharedRecipeId(pathname) {
-  const match = /^\/share\/([^/]+)\/?$/.exec(pathname);
+export function sharedRecipeAddress(pathname) {
+  const match = /^\/share\/([^/]+)(?:\/([a-f0-9]{64}))?\/?$/.exec(pathname);
   if (!match) return null;
   try {
     const id = decodeURIComponent(match[1]);
-    return id.trim() && !/[\/\\]/.test(id) ? id : null;
+    return id.trim() && !/[\/\\]/.test(id) ? { id, token: match[2] } : null;
   } catch {
     return null;
   }
 }
 
 /** A public read uses the existing sharing RPC without an Identity session. */
-export async function fetchSharedRecipe(id, signal) {
+export async function fetchSharedRecipe(id, signal, token) {
   const response = await fetch("/.netlify/functions/api?mode=getSharedRecipe", {
     method: "POST",
     headers: { Accept: "application/json", "Content-Type": "application/json" },
     credentials: "omit",
     cache: "no-store",
-    body: JSON.stringify({ _id: id }),
+    body: JSON.stringify({ _id: id, token }),
     signal,
   });
   if (response.status === 401 || response.status === 404) return null;

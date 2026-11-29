@@ -10,7 +10,7 @@
   import { floatToFrac } from "../../utils/numbers.js";
   // A yield scaled by the multiplier: "24 cookies" x 2 -> "48 cookies".
   const scaled = (n) => (Number(n) > 0 ? floatToFrac(Number(n) * mult) : (n ?? ""));
-  let { recipe, mult = $bindable(1), onedit, onstarttimer } = $props();
+  let { recipe, mult = $bindable(1), onedit, onshare, onstarttimer } = $props();
 
   // "preptime", "Cook time", "total" -> "Prep", "Cook", "Total"
   const label = (n) => {
@@ -49,7 +49,12 @@
   <div class="info">
     <Surface colorRole="recipe" class="band">
       <h1>{recipe.title}</h1>
-      {#if onedit}<Button class="band-action" onclick={onedit}>Edit</Button>{/if}
+      {#if onedit || onshare}
+        <div class="band-actions">
+          {#if onshare}<Button class="band-action" onclick={onshare}>Share</Button>{/if}
+          {#if onedit}<Button class="band-action" onclick={onedit}>Edit</Button>{/if}
+        </div>
+      {/if}
     </Surface>
     {#if cats.length}
       <ul class="cats" aria-label="Categories">{#each cats as c}<li><CategoryTag name={c} /></li>{/each}</ul>
@@ -114,6 +119,7 @@
     border-inline-start: 0.5rem solid var(--recipe-accent);
   }
   h1 { flex: 1; min-width: 0; }
+  .band-actions { display: flex; flex-wrap: wrap; justify-content: end; }
   /* Quiet until you point at it: the band's own color, not a slab on top. */
   .info :global(.band-action) {
     flex: none;

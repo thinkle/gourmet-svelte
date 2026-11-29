@@ -694,6 +694,9 @@ const handler = async (event, context) => {
             });
         }
     }
+    // Share responses must be fetched again after a link is revoked.
+    const shareModes = ['getSharedRecipe', 'getRecipeShareGrant', 'setRecipeShareGrant'];
+    const shareCache = shareModes.includes(params.mode) ? { headers: { 'Cache-Control': 'no-store' } } : {};
     // new way
     if (requestHandlers[params.mode]) {
         let handler = requestHandlers[params.mode]
@@ -709,6 +712,7 @@ const handler = async (event, context) => {
         //console.log('Return response');
         return {
             statusCode: 200,
+            ...shareCache,
             body: JSON.stringify(body || 'No return value')
         }
     } else { // error
@@ -720,6 +724,7 @@ const handler = async (event, context) => {
         // record back handed session details to whoever asked.
         return {
             statusCode: user ? 400 : 401,
+            ...shareCache,
             body: JSON.stringify({
                 error: user ? error.toString() : 'Not signed in',
             })

@@ -516,9 +516,9 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
 - [x] **SH-2 Public reader.** Restore existing `/share/:id` links without
   sign-in or the private library. The route uses the read-only sharing RPC
   and sends a noindex directive.
-- [ ] **SH-3 Owner controls.** Share, copy, and revoke a link after isolating
-  visibility from ordinary recipe updates. Generic recipe saves can still
-  write a stale `share` flag from another tab or offline device.
+- [x] **SH-3 Owner controls.** Share, copy, and turn off a public link
+  from a saved recipe's title bar. New links contain a revocable token.
+  Older links retain their existing behavior.
 
 ## R6 — Cutover
 

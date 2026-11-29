@@ -535,3 +535,6 @@
     grid-template-columns: minmax(13rem, 1fr) minmax(0, 1.8fr);
   }
 }
+
+.recipe-share-dialog { --input-width: 100%; }
+.recipe-share-dialog[aria-busy="true"] .close-bar { visibility: hidden; }
