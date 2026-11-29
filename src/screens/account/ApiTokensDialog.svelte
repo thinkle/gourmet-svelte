@@ -89,7 +89,7 @@
   {#if busy && !tokens}
     <p role="status">Loading API tokens…</p>
   {:else if newToken}
-    <p>Copy your new token now. Gourmet only shows it once.</p>
+    <p>Copy this token into your Gourmet MCP connection settings. Gourmet only shows it once. Keep it private, like a password.</p>
     <Input aria-label="New API token" value={newToken} readonly autocomplete="off" spellcheck={false}
       onclick={(event) => event.currentTarget.select()} />
     <Inline wrap>
@@ -105,6 +105,9 @@
       <Button disabled={busy} onclick={() => { revokeTarget = null; }}>Cancel</Button>
     </Inline>
   {:else if tokens}
+    <p>Connect Gourmet to a compatible chatbot through an MCP connection.
+      Use a token to let your chatbot find recipes in your library, or ask it
+      to save a new recipe with <strong>Read and write</strong> access.</p>
     {#if activeTokens.length}
       <ul class="api-token-list">
         {#each activeTokens as token (token._id)}
