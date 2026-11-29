@@ -5,11 +5,9 @@
   import { startSession, signIn, signUp, signOut, user } from "../auth/session.js";
   import WhiskLogo from "../components/WhiskLogo.svelte";
   import CloudSyncIcon from "../components/CloudSyncIcon.svelte";
-  import AccountNameDialog from "../screens/account/AccountNameDialog.svelte";
-  import AccountIcon from "../components/AccountIcon.svelte";
-  import ApiTokensDialog from "../screens/account/ApiTokensDialog.svelte";
+  import SettingsDialog from "../screens/account/SettingsDialog.svelte";
+  import SettingsIcon from "../components/SettingsIcon.svelte";
   import NewUserAgreement from "../screens/account/NewUserAgreement.svelte";
-  import KeyIcon from "../components/KeyIcon.svelte";
   import BookmarkIcon from "../components/BookmarkIcon.svelte";
   import { search, categoriesOf, prepare } from "./lib.js";
   import { blankRecipe } from "./recipeEdit.js";
@@ -53,13 +51,10 @@
   let tabAccount = $state(null);
   let bookmarkMode = $state(false);
   let bookmarkOpen = $state(false);
-  let tokenDialogOpen = $state(false);
-  let accountDialogOpen = $state(false);
+  let settingsOpen = $state(false);
+  const canOpenSettings = $derived(!usingFixtures && library.account && $user?.remoteUser?.dbUser);
   $effect(() => {
-    if (!$user?.remoteUser?.dbUser) {
-      tokenDialogOpen = false;
-      accountDialogOpen = false;
-    }
+    if (!canOpenSettings) settingsOpen = false;
   });
   let bookmarkUrl = $state("");
   let bookmarkMessage = $state("");
@@ -214,17 +209,12 @@
               <span class="topbar-action-label">Bookmark link</span>
             </Button>
           {/if}
-          {#if !usingFixtures && library.account && $user?.remoteUser?.dbUser}
-            <Button aria-label="Account" title="Account" onclick={() => (accountDialogOpen = true)}>
-              {#snippet icon()}<AccountIcon />{/snippet}
-              <span class="topbar-action-label">Account</span>
+          {#if canOpenSettings}
+            <Button aria-label="Settings" title="Settings" onclick={() => (settingsOpen = true)}>
+              {#snippet icon()}<SettingsIcon />{/snippet}
+              <span class="topbar-action-label">Settings</span>
             </Button>
-            <Button aria-label="API tokens" title="API tokens" onclick={() => (tokenDialogOpen = true)}>
-              {#snippet icon()}<KeyIcon />{/snippet}
-              <span class="topbar-action-label">API tokens</span>
-            </Button>
-          {/if}
-          {#if !usingFixtures && library.status !== "signed-out"}
+          {:else if !usingFixtures && library.status !== "signed-out"}
             <Button onclick={signOut}>Sign out</Button>
           {/if}
         </Inline>
@@ -328,18 +318,12 @@
 
 <ConfirmHost />
 
-{#if tokenDialogOpen && !usingFixtures && library.account && $user?.remoteUser?.dbUser}
+{#if settingsOpen && canOpenSettings}
   {#key $user}
     {#key library.account}
-      <ApiTokensDialog profile={$user} onclose={() => (tokenDialogOpen = false)} />
+      <SettingsDialog profile={$user} name={library.who} onsave={(name) => user.setName(name)}
+        onsignout={signOut} onclose={() => (settingsOpen = false)} />
     {/key}
-  {/key}
-{/if}
-
-{#if accountDialogOpen && !usingFixtures && $user?.remoteUser?.dbUser}
-  {#key $user}
-    <AccountNameDialog name={library.who} email={$user.email}
-      onsave={(name) => user.setName(name)} onclose={() => (accountDialogOpen = false)} />
   {/key}
 {/if}
 
