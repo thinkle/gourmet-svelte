@@ -10,12 +10,15 @@ import "../theme/gourmet.css";
 // Ctrl+P: the open recipe or the shopping list, on paper.
 import "../theme/print.css";
 import { isSharedRecipePath, sharedRecipeAddress } from "./sharedRecipe.js";
+import { oauthReturnPath } from "./oauthReturn.js";
 import { initColorScheme } from "./colorScheme.js";
 
 // Before the first paint: the browser's preference, or a pinned scheme.
 initColorScheme();
 
 const target = document.getElementById("app");
+const resumeOAuth = oauthReturnPath(location);
+if (resumeOAuth) history.replaceState(history.state, "", resumeOAuth);
 if (location.pathname === "/oauth/authorize") {
   import("../screens/oauth/Authorize.svelte").then(({ default: Authorize }) => mount(Authorize, { target }));
 } else if (isSharedRecipePath(location.pathname)) {

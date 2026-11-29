@@ -88,3 +88,18 @@ it('rotates refresh tokens and lets only the account owner disconnect', async ()
     expect(await authenticateOAuth(rotated.access_token, resource)).toBeNull();
     expect(await exchange({ ...refresh, refresh_token: rotated.refresh_token }, resource)).toBeNull();
 });
+
+it('grants write access only when both requested by the chatbot and explicitly approved', async () => {
+    const variants = [
+        { scope: 'recipes:read recipes:write', allowWrite: false, expected: 'recipes:read' },
+        { scope: 'recipes:read recipes:write', allowWrite: true, expected: 'recipes:read recipes:write' },
+        { scope: 'recipes:read', allowWrite: true, expected: 'recipes:read' },
+    ];
+    for (const { scope, allowWrite, expected } of variants) {
+        const redirect = await approve({ params: { ...request, scope }, origin, email, decision: 'allow', allowWrite });
+        const code = new URL(redirect).searchParams.get('code');
+        const token = await exchange(tokenParams(code), resource);
+        expect(token.scope).toBe(expected);
+        expect((await authenticateOAuth(token.access_token, resource)).scopes).toEqual(expected.split(' '));
+    }
+});

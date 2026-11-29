@@ -71,7 +71,7 @@ async function grants() {
     return (await loadDB()).db.collection(collection);
 }
 
-export async function approve({ params, origin, email, decision }) {
+export async function approve({ params, origin, email, decision, allowWrite = false }) {
     const resource = origin + '/mcp';
     const request = authorizationRequest(params, resource);
     if (!request || (decision !== 'allow' && decision !== 'deny')) return null;
@@ -84,9 +84,10 @@ export async function approve({ params, origin, email, decision }) {
         const profile = await getOne('users', { email });
         if (!profile || profile.newUser) return null;
         const code = secret('goc_');
-        const { state, ...binding } = request;
+        const { state, scopes: requested, ...binding } = request;
+        const approvedScopes = requested.filter(scope => scope !== write || allowWrite === true);
         await (await grants()).insertOne({
-            _id: secret('gog_'), ...binding, email, account: profile.linked || email, resource, codeHash: hash(code),
+            _id: secret('gog_'), ...binding, scopes: approvedScopes, email, account: profile.linked || email, resource, codeHash: hash(code),
             codeExpires: new Date(Date.now() + 300000), createdAt: new Date(),
         });
         url.searchParams.set('code', code);

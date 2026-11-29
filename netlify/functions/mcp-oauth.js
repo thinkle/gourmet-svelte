@@ -42,7 +42,7 @@ export async function handler(event, context) {
             await revokeConnection(email, resource, body.id);
             return json(200, {});
         }
-        const redirect = await approve({ params: body.params || {}, origin, email, decision: body.decision });
+        const redirect = await approve({ params: body.params || {}, origin, email, decision: body.decision, allowWrite: body.allowWrite });
         return redirect ? json(200, { redirect }) : json(400, { error: 'invalid_request' });
     } catch (error) {
         return error instanceof SyntaxError ? json(400, { error: 'invalid_request' })
