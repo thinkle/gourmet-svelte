@@ -112,9 +112,12 @@
       and save new ones with <strong>Read and write</strong> access.</p>
     <details>
       <summary>MCP setup</summary>
-      <p>Add Gourmet as a Streamable HTTP server in your chatbot’s MCP settings.
-        Set <code>Authorization</code> to <code>Bearer YOUR_TOKEN</code>, or
-        use <code>X-API-Key</code> with your token. Your client needs to support custom headers.</p>
+      <p>In Claude, choose <strong>Add custom connector</strong>. Name it
+        <strong>Gourmet</strong> and paste the MCP server URL below.</p>
+      <p>In the connector’s custom headers, enter <code>X-API-Key</code> as the
+        header name and paste your Gourmet API token as the value.</p>
+      <p>If your client asks for a transport, choose <strong>Streamable HTTP</strong>.
+        The client must support custom headers.</p>
       <label for="gourmet-mcp-url">Gourmet MCP server URL</label>
       <Input id="gourmet-mcp-url" value={mcpUrl} readonly onclick={(event) => event.currentTarget.select()} />
       <label for="gourmet-api-url">Recipe API URL for a separate MCP server</label>

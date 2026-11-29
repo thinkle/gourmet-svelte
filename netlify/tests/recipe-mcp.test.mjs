@@ -13,8 +13,11 @@ const backends = {
     },
     callRecipeApi(token, path, body) {
         calls.push({ token, path, body });
-        if (path === '/summary/query') return { result: [recipe], count: 1 };
         return recipe;
+    },
+    searchRecipes(user, params) {
+        calls.push({ scopes: user.scopes, params });
+        return { result: [recipe], count: 1, page: params.page + 1 };
     },
 };
 
@@ -49,7 +52,8 @@ test('initializes stateless Streamable HTTP and advertises only tools the token 
 test('search results carry links and use the scoped summary API', async () => {
     const result = await (await rpc('tools/call', { name: 'search_recipes', arguments: { search: 'soup' } })).json();
     assert.equal(result.result.structuredContent.result[0].gourmetUrl, 'https://dev.gourmetrecipemanager.com/#recipes=123&tab=123');
-    assert.deepEqual(calls.at(-1), { token: 'reader', path: '/summary/query', body: { search: 'soup', limit: 20, page: 0 } });
+    assert.equal(result.result.structuredContent.nextOffset, null);
+    assert.deepEqual(calls.at(-1), { scopes: ['recipes:read'], params: { search: 'soup', category: undefined, limit: 20, page: 0 } });
 });
 
 test('keeps writes permission-scoped and delegates allowed fields to the recipe API', async () => {
@@ -61,4 +65,15 @@ test('keeps writes permission-scoped and delegates allowed fields to the recipe 
     const allowed = await (await rpc('tools/call', params, 'editor')).json();
     assert.equal(allowed.result.structuredContent._id, '123');
     assert.deepEqual(calls.at(-1), { token: 'editor', path: '/update', body: { id: '123', recipe: { title: 'New soup' } } });
+});
+
+
+test('maps query to search and rejects a missing search instead of returning the whole library', async () => {
+    const before = calls.length;
+    const empty = await (await rpc('tools/call', { name: 'search_recipes', arguments: {} })).json();
+    assert.ok(empty.result.isError);
+    assert.equal(calls.length, before);
+    const result = await (await rpc('tools/call', { name: 'search_recipes', arguments: { query: '  Lorna   soup ' } })).json();
+    assert.equal(result.result.isError, undefined);
+    assert.equal(calls.at(-1).params.search, 'Lorna soup');
 });
