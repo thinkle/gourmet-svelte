@@ -3,7 +3,16 @@ info:
   title: Gourmet Recipe API
   version: 1.0.0
   description: |
-    Manage a personal Gourmet recipe database. Authenticate with Bearer token.
+    Manage a personal Gourmet recipe database. Authenticate with a Gourmet API
+    token. Tokens have no built-in expiration and can be reused until revoked.
+
+    When presenting a recipe in chat, include an "Open in Gourmet" link built
+    from the recipe's server `_id` and the origin of the Gourmet web app you
+    use. For example:
+    `https://dev.gourmetrecipemanager.com/#recipes=RECIPE_ID&tab=RECIPE_ID`.
+    URL-encode the server ID in both parameters. The link opens the recipe for
+    a signed-in user who has access to it. Use an existing public share URL
+    when the recipient needs access without signing in.
 
     Ingredients: send `{amount, unit, ingredient}` when you know the parts
     (e.g. `{"amount": 1.5, "unit": "cups", "ingredient": "flour, sifted"}`).
