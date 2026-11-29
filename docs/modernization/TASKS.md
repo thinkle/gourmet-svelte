@@ -493,6 +493,19 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
   image tools in `specs/recipe-images-mcp.md`, then the trial steps there.
   Planned at the owner's request, not implemented.
 
+## SH — Public recipe sharing
+
+- [x] **SH-1 Harden the existing sharing commands.** The public read accepts
+  the legacy boolean `true` and numeric `1` flags on active recipes. It returns
+  recipe content without top-level account or sync metadata. Only the recipe
+  owner can change visibility, with no upsert or automatic publication of
+  linked recipes. The named recipe keeps the existing `0`/`1` write format.
+  No backfill. This narrows an existing write to the named record, with no
+  stored shape or field meaning change, so no dump is required.
+- [ ] **SH-2 Public page and share controls (later).** Restore existing
+  `/share/:id` URLs in the rebuild, load only recipes that have been shared,
+  and provide the owner a way to copy or revoke a public link.
+
 ## R6 — Cutover
 
 - [ ] **R6-1** A week of daily use on the `dev` deploy — Tom
