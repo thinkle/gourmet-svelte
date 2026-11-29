@@ -8,6 +8,7 @@
   import AccountNameDialog from "../screens/account/AccountNameDialog.svelte";
   import AccountIcon from "../components/AccountIcon.svelte";
   import ApiTokensDialog from "../screens/account/ApiTokensDialog.svelte";
+  import NewUserAgreement from "../screens/account/NewUserAgreement.svelte";
   import KeyIcon from "../components/KeyIcon.svelte";
   import BookmarkIcon from "../components/BookmarkIcon.svelte";
   import { search, categoriesOf, prepare } from "./lib.js";
@@ -195,7 +196,7 @@
       <Bar primary class="gourmet-topbar">
         <h1 class="brand"><img src="/images/cookie.png" alt="" />Gourmet</h1>
         <Inline>
-          {#if !usingFixtures}
+          {#if !usingFixtures && library.status !== "agreement"}
             <Button onclick={reload} disabled={library.syncing || library.status === "signing-in" || library.status === "loading"}
               aria-label="Sync recipes with the cloud" aria-busy={library.syncing} title="Sync recipes with the cloud">
               {#snippet icon()}<CloudSyncIcon />{/snippet}
@@ -208,7 +209,7 @@
               <span class="topbar-action-label">Bookmark link</span>
             </Button>
           {/if}
-          {#if !usingFixtures && $user?.remoteUser?.dbUser}
+          {#if !usingFixtures && library.account && $user?.remoteUser?.dbUser}
             <Button aria-label="Account" title="Account" onclick={() => (accountDialogOpen = true)}>
               {#snippet icon()}<AccountIcon />{/snippet}
               <span class="topbar-action-label">Account</span>
@@ -257,6 +258,10 @@
         <Inline><Button primary onclick={signIn}>Log in</Button><Button onclick={signUp}>Sign up</Button></Inline>
       </div>
     </Container>
+  {:else if library.status === "agreement"}
+    {#key $user}
+      <NewUserAgreement onaccept={() => user.markNotNew()} />
+    {/key}
   {:else if library.status === "signing-in" || library.status === "loading"}
     <Container maxWidth="32rem" height="auto">
       <div class="loading">
@@ -318,7 +323,7 @@
 
 <ConfirmHost />
 
-{#if tokenDialogOpen && !usingFixtures && $user?.remoteUser?.dbUser}
+{#if tokenDialogOpen && !usingFixtures && library.account && $user?.remoteUser?.dbUser}
   {#key $user}
     {#key library.account}
       <ApiTokensDialog profile={$user} onclose={() => (tokenDialogOpen = false)} />
