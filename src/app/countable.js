@@ -41,8 +41,8 @@ function flat(list, out = []) {
 export function countableOf(ing) {
   const a = ing?.amount;
   if (!a || !Number.isFinite(a.amount) || a.amount <= 0 || a.rangeAmount != null) return null;
-  const rawUnit = String(a.unit ?? "").trim().toLowerCase();
-  const unit = getStandardUnit(rawUnit) ?? rawUnit;
+  const rawUnit = String(a.unit ?? "").trim() || String(a.standardUnit ?? "").trim();
+  const unit = getStandardUnit(rawUnit.toLowerCase()) ?? rawUnit;
   const text = String(ing.text ?? "");
   for (const c of COUNTABLES) {
     if (!c.re.test(text)) continue;

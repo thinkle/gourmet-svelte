@@ -16,6 +16,7 @@ describe("countable ingredients", () => {
   it("still excludes actual ranges and measured ingredient amounts", () => {
     expect(countableOf({ text: "eggs", amount: { amount: 4, unit: "large", rangeAmount: 3 } })).toBeNull();
     expect(countableOf({ text: "eggs", amount: { amount: 3, unit: "oz." } })).toBeNull();
+    expect(countableOf({ text: "eggs", amount: { amount: 3, standardUnit: "g" } })).toBeNull();
   });
   it("yolks and whites are their own thing", () => {
     expect(countableOf(L("3 egg yolks"))?.key).toBe("egg yolk");
