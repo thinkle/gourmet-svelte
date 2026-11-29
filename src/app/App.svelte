@@ -19,7 +19,7 @@
   import ShoppingList from "../screens/shopping/ShoppingList.svelte";
   import { shopping, loadShopping, useLocalOnly } from "./shopping.svelte.js";
   import { buildList } from "./shoppingList.js";
-  import { readRecipeTabs, writeRecipeTabs, hasRecipeTabs, loadTabSession, saveTabSession, bookmarkHash, insertBeside } from "./recipeTabs.js";
+  import { readRecipeTabs, writeRecipeTabs, hasRecipeTabs, loadTabSession, saveTabSession, bookmarkHash, insertBeside, legacyBookmarkHash } from "./recipeTabs.js";
 
   let usingFixtures = $state(false);
   onMount(async () => {
@@ -71,6 +71,8 @@
     if (!tabsRestored && library.status === "ready" && !library.syncing && !library.error) {
       untrack(() => {
         tabAccount = library.account;
+        const legacyHash = legacyBookmarkHash(location.pathname, location.hash);
+        if (legacyHash !== null) history.replaceState(history.state, "", `/${location.search}${legacyHash}`);
         bookmarkMode = hasRecipeTabs(location.hash);
         restoreTabs(true);
         tabsRestored = true;

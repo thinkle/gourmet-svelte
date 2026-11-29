@@ -7,6 +7,37 @@ export function hasRecipeTabs(hash) {
   return params.has("recipes") || params.has("tab");
 }
 
+// The old app's path bookmarks predate the workspace hash. Numeric paths
+// were device-local IDs, even for recipes that had already synced.
+export function legacyBookmarkHash(pathname, hash) {
+  const path = pathname.replace(/\/+$/, "");
+  const recipe = path.match(/^\/rec\/([^/]+)$/i);
+  const workspace = path.match(/^\/main\/OpenRecipes(?:\/([^/]+))?$/i);
+  const shopping = /^\/(?:main\/ShoppingList|ShoppingList|shop)$/i.test(path);
+  const list = /^\/(?:main\/RecipeList|rl)$/i.test(path);
+  if (!recipe && !workspace && !shopping && !list) return null;
+  if (hasRecipeTabs(hash)) return hash;
+
+  function ref(part) {
+    try {
+      const id = decodeURIComponent(part);
+      if (!/^[a-z0-9_-]+$/i.test(id)) return null;
+      return /^\d+$/.test(id) ? `local:${id.replace(/^0+(?=\d)/, "")}` : id;
+    } catch {
+      return null;
+    }
+  }
+
+  const refs = recipe ? [ref(recipe[1])].filter(Boolean)
+    : workspace ? (workspace[1] ?? "").split(/,|%2c/i).map(ref).filter(Boolean) : [];
+  const selected = workspace ? ref(hash.slice(1)) : null;
+  const active = refs.includes(selected) ? selected : refs[0];
+  const params = new URLSearchParams();
+  if (refs.length) params.set("recipes", refs.join(","));
+  params.set("tab", shopping ? "shopping" : refs.includes(active) ? active : "search");
+  return `#${params}`;
+}
+
 // sessionStorage belongs to one browser tab. A duplicated tab starts with a
 // copy, then the two diverge; other windows never overwrite this tab's choices.
 const sessionKey = (account) => `gourmet.openRecipes:${account}`;
@@ -31,6 +62,7 @@ export function bookmarkHash(hash, ids, tab, recipes) {
 export function readRecipeTabs(hash, recipes) {
   const params = new URLSearchParams(hash.replace(/^#/, ""));
   const find = (ref) => recipes.find((r) => refFor(r) === ref
+    || (ref.startsWith("local:") && String(r.id) === ref.slice(6))
     || (!ref.includes(":") && String(r.id) === ref && /^\d+$/.test(ref)));
   const ids = [...new Set((params.get("recipes") ?? "").split(",")
     .map((ref) => find(ref)?.id).filter((id) => id != null))];

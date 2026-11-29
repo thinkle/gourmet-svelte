@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readRecipeTabs, writeRecipeTabs, hasRecipeTabs, loadTabSession, saveTabSession, bookmarkHash, insertBeside } from "./recipeTabs.js";
+import { readRecipeTabs, writeRecipeTabs, hasRecipeTabs, loadTabSession, saveTabSession, bookmarkHash, insertBeside, legacyBookmarkHash } from "./recipeTabs.js";
 
 const recipes = [{ id: 244, _id: "server-a" }, { id: 246, _id: "server-b" }, { id: 249 }];
 
@@ -99,5 +99,41 @@ describe("a linked recipe opens beside the one that referred to it", () => {
     const ids = ["a", "b"];
     insertBeside(ids, "d", "a");
     expect(ids).toEqual(["a", "b"]);
+  });
+});
+
+describe("legacy bookmarks", () => {
+  it("opens /rec links by server ID or by a synced recipe's legacy local ID", () => {
+    for (const path of ["/rec/server-a/", "/rec/0244/"]) {
+      expect(readRecipeTabs(legacyBookmarkHash(path, ""), recipes)).toEqual({ ids: [244], tab: 244 });
+    }
+  });
+
+  it("preserves a legacy workspace's order and active local recipe", () => {
+    expect(readRecipeTabs(legacyBookmarkHash("/main/OpenRecipes/246%2C244,249", "#244"), recipes))
+      .toEqual({ ids: [246, 244, 249], tab: 244 });
+    expect(readRecipeTabs(legacyBookmarkHash("/main/OpenRecipes/246,244", ""), recipes))
+      .toEqual({ ids: [246, 244], tab: 246 });
+    expect(legacyBookmarkHash("/main/OpenRecipes", "")).toBe("#tab=search");
+  });
+
+  it("preserves shopping and recipe list destinations", () => {
+    for (const path of ["/main/ShoppingList", "/ShoppingList", "/shop/"]) {
+      expect(readRecipeTabs(legacyBookmarkHash(path, ""), recipes)).toEqual({ ids: [], tab: "shopping" });
+    }
+    for (const path of ["/main/RecipeList", "/rl"]) {
+      expect(legacyBookmarkHash(path, "")).toBe("#tab=search");
+    }
+  });
+
+  it("prefers a current workspace hash and leaves public share paths alone", () => {
+    expect(legacyBookmarkHash("/rec/244", "#recipes=server-b&tab=server-b")).toBe("#recipes=server-b&tab=server-b");
+    expect(legacyBookmarkHash("/share/server-a", "")).toBeNull();
+    expect(legacyBookmarkHash("/main/something-else", "")).toBeNull();
+  });
+
+  it("ignores malformed legacy references", () => {
+    expect(legacyBookmarkHash("/rec/%ZZ", "")).toBe("#tab=search");
+    expect(legacyBookmarkHash("/rec/244%2c246", "")).toBe("#tab=search");
   });
 });
