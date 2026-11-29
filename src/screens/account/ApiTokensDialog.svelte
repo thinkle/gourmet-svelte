@@ -5,6 +5,7 @@
 
   let { profile, onclose } = $props();
   const recipeLinkExample = `${location.origin}/#recipes=RECIPE_ID&tab=RECIPE_ID`;
+  const mcpUrl = new URL("/mcp", location.origin).href;
   const apiUrl = new URL("/.netlify/functions/api", location.origin).href;
 
   let tokens = $state(null);
@@ -91,7 +92,7 @@
   {#if busy && !tokens}
     <p role="status">Loading API tokens…</p>
   {:else if newToken}
-    <p>Copy this token into the Gourmet API settings on your MCP server. Gourmet only shows it once. Keep it private, like a password.</p>
+    <p>Use this token when configuring your chatbot’s connection to Gourmet. Gourmet only shows it once. Keep it private, like a password.</p>
     <Input aria-label="New API token" value={newToken} readonly autocomplete="off" spellcheck={false}
       onclick={(event) => event.currentTarget.select()} />
     <Inline wrap>
@@ -111,12 +112,15 @@
       and save new ones with <strong>Read and write</strong> access.</p>
     <details>
       <summary>MCP setup</summary>
-      <p>Add your MCP server’s URL in your chatbot’s connector settings.
-        Gourmet provides the recipe API your MCP server connects to.</p>
-      <label for="gourmet-api-url">Gourmet recipe API URL</label>
+      <p>Add Gourmet as a Streamable HTTP server in your chatbot’s MCP settings.
+        Set <code>Authorization</code> to <code>Bearer YOUR_TOKEN</code>, or
+        use <code>X-API-Key</code> with your token. Your client needs to support custom headers.</p>
+      <label for="gourmet-mcp-url">Gourmet MCP server URL</label>
+      <Input id="gourmet-mcp-url" value={mcpUrl} readonly onclick={(event) => event.currentTarget.select()} />
+      <label for="gourmet-api-url">Recipe API URL for a separate MCP server</label>
       <Input id="gourmet-api-url" value={apiUrl} readonly onclick={(event) => event.currentTarget.select()} />
-      <p>Configure your MCP server to send the Gourmet token in the X-API-Key header.
-        You can keep using the same token until you revoke it.</p>
+      <p>A separate MCP server can call the recipe API using the same token in the X-API-Key header.
+        You can keep using the token until you revoke it.</p>
       <p>To open a recipe from chat, ask your chatbot for an “Open in Gourmet” link
         using this format. Replace both <code>RECIPE_ID</code> values with the
         recipe’s server ID (<code>_id</code>), URL-encoded.</p>
