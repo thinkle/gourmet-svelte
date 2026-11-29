@@ -114,7 +114,7 @@
         Gourmet provides the recipe API your MCP server connects to.</p>
       <label for="gourmet-api-url">Gourmet recipe API URL</label>
       <Input id="gourmet-api-url" value={apiUrl} readonly onclick={(event) => event.currentTarget.select()} />
-      <p>Configure your MCP server to send the Gourmet token as a bearer token when calling this API.</p>
+      <p>Configure your MCP server to send the Gourmet token in the X-API-Key header.</p>
     </details>
     {#if activeTokens.length}
       <ul class="api-token-list">
