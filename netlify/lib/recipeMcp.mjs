@@ -17,7 +17,7 @@ function withRecipeLink(recipe, origin) {
     return { ...recipe, gourmetUrl: url.href };
 }
 
-function addTools(server, { scopes, call, origin }) {
+function addTools(server, { scopes, call, findRecipes, origin }) {
     function add(name, description, inputSchema, annotations, action) {
         server.registerTool(name, { description, inputSchema, annotations }, async (args) => {
             const data = await action(args);
@@ -25,18 +25,26 @@ function addTools(server, { scopes, call, origin }) {
         });
     }
 
-    async function search(params) {
-        const { result, ...page } = await call('/summary/query', params);
-        return { ...page, result: result.map((recipe) => withRecipeLink(recipe, origin)) };
+    async function search({ search, query, category, limit, page }) {
+        const term = (search || query || "").trim().replace(/\s+/g, " ");
+        if (!term && !category) throw new Error("Enter a recipe name, search terms, or a category.");
+        const { result, count, page: nextOffset } = await findRecipes({ search: term, category, limit, page });
+        return {
+            result: result.map((recipe) => withRecipeLink(recipe, origin)),
+            count,
+            page: nextOffset,
+            nextOffset: nextOffset < count ? nextOffset : null,
+        };
     }
 
     const readOnly = { readOnlyHint: true, openWorldHint: false };
     if (scopes.includes('recipes:read')) {
-        add('search_recipes', 'Search your Gourmet library. Link each result using gourmetUrl as “Open in Gourmet”.', {
-            search: z.string().optional(),
-            category: z.string().optional(),
+        add('search_recipes', 'Find recipes in your library. Pass the recipe title or keywords in search. Exact title matches come first. Start with page 0 and use nextOffset for more results. Link results using gourmetUrl as “Open in Gourmet”.', {
+            search: z.string().trim().max(200).optional(),
+            query: z.string().trim().max(200).optional().describe("Alias for search"),
+            category: z.string().trim().max(120).optional(),
             limit: z.number().int().min(1).max(50).default(20),
-            page: z.number().int().min(0).default(0),
+            page: z.number().int().min(0).max(100000).default(0).describe("Result offset, starting at zero"),
         }, readOnly, search);
         add('get_recipe', 'Read a recipe by its server ID from search. Include the gourmetUrl when showing it to the user.', {
             id: z.string().min(1),
@@ -58,7 +66,7 @@ function response(message, status, headers = {}) {
     return new Response(message, { status, headers: { ...headers, 'Cache-Control': 'no-store' } });
 }
 
-export async function handleRecipeMcp(request, { authenticate, callRecipeApi }) {
+export async function handleRecipeMcp(request, { authenticate, callRecipeApi, searchRecipes }) {
     const origin = new URL(request.url).origin;
     const callerOrigin = request.headers.get('origin');
     if (callerOrigin && callerOrigin !== origin) return response('Origin not allowed.', 403);
@@ -77,6 +85,7 @@ export async function handleRecipeMcp(request, { authenticate, callRecipeApi }) 
             scopes: Array.isArray(user.scopes) ? user.scopes : [],
             origin,
             call: (path, body) => callRecipeApi(token, path, body),
+            findRecipes: (params) => searchRecipes(user, params),
         });
         const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
         await server.connect(transport);
