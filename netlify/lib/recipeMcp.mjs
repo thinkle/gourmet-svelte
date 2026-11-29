@@ -1,0 +1,94 @@
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
+import { z } from 'zod';
+
+const recipeFields = z.strictObject({
+    title: z.string().trim().min(1),
+    ingredients: z.array(z.union([z.string(), z.record(z.string(), z.unknown())])).optional(),
+    instructions: z.union([z.string(), z.array(z.string())]).optional(),
+    text: z.array(z.object({ header: z.string().optional(), body: z.string() })).optional(),
+    categories: z.array(z.union([z.string(), z.object({ name: z.string() })])).optional(),
+});
+
+function withRecipeLink(recipe, origin) {
+    if (!recipe?._id) return recipe;
+    const url = new URL('/', origin);
+    url.hash = new URLSearchParams({ recipes: recipe._id, tab: recipe._id }).toString();
+    return { ...recipe, gourmetUrl: url.href };
+}
+
+function addTools(server, { scopes, call, origin }) {
+    function add(name, description, inputSchema, annotations, action) {
+        server.registerTool(name, { description, inputSchema, annotations }, async (args) => {
+            const data = await action(args);
+            return { structuredContent: data, content: [{ type: 'text', text: JSON.stringify(data) }] };
+        });
+    }
+
+    async function search(params) {
+        const { result, ...page } = await call('/summary/query', params);
+        return { ...page, result: result.map((recipe) => withRecipeLink(recipe, origin)) };
+    }
+
+    const readOnly = { readOnlyHint: true, openWorldHint: false };
+    if (scopes.includes('recipes:read')) {
+        add('search_recipes', 'Search your Gourmet library. Link each result using gourmetUrl as “Open in Gourmet”.', {
+            search: z.string().optional(),
+            category: z.string().optional(),
+            limit: z.number().int().min(1).max(50).default(20),
+            page: z.number().int().min(0).default(0),
+        }, readOnly, search);
+        add('get_recipe', 'Read a recipe by its server ID from search. Include the gourmetUrl when showing it to the user.', {
+            id: z.string().min(1),
+        }, readOnly, async ({ id }) => withRecipeLink(await call('/get', { id }), origin));
+    }
+
+    if (scopes.includes('recipes:write')) {
+        add('create_recipe', 'Save a new recipe in your Gourmet library. Include the returned gourmetUrl as “Open in Gourmet”.', {
+            recipe: recipeFields,
+        }, { destructiveHint: false, openWorldHint: false }, async ({ recipe }) => withRecipeLink(await call('', { recipe }), origin));
+        add('update_recipe', 'Change fields on a saved recipe. Omitted fields stay as they were. Sending ingredients or recipe text replaces that entire field. Read the recipe first if adding to an existing list. Include the returned gourmetUrl.', {
+            id: z.string().min(1),
+            recipe: recipeFields.partial(),
+        }, { openWorldHint: false }, async ({ id, recipe }) => withRecipeLink(await call('/update', { id, recipe }), origin));
+    }
+}
+
+function response(message, status, headers = {}) {
+    return new Response(message, { status, headers: { ...headers, 'Cache-Control': 'no-store' } });
+}
+
+export async function handleRecipeMcp(request, { authenticate, callRecipeApi }) {
+    const origin = new URL(request.url).origin;
+    const callerOrigin = request.headers.get('origin');
+    if (callerOrigin && callerOrigin !== origin) return response('Origin not allowed.', 403);
+
+    const bearer = /^Bearer\s+(\S+)$/i.exec(request.headers.get('authorization') ?? '');
+    const token = bearer?.[1] ?? request.headers.get('x-api-key');
+    if (!token) return response('A Gourmet API token is required.', 401, { 'WWW-Authenticate': 'Bearer' });
+
+    try {
+        const user = await authenticate(token);
+        if (!user) return response('A Gourmet API token is required.', 401, { 'WWW-Authenticate': 'Bearer' });
+        if (request.method !== 'POST') return response('Use POST for this MCP endpoint.', 405, { Allow: 'POST' });
+
+        const server = new McpServer({ name: 'gourmet-recipes', version: '1.0.0' });
+        addTools(server, {
+            scopes: Array.isArray(user.scopes) ? user.scopes : [],
+            origin,
+            call: (path, body) => callRecipeApi(token, path, body),
+        });
+        const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
+        await server.connect(transport);
+        try {
+            const result = await transport.handleRequest(request);
+            const headers = new Headers(result.headers);
+            headers.set('Cache-Control', 'no-store');
+            return new Response(result.body, { status: result.status, headers });
+        } finally {
+            await server.close();
+        }
+    } catch {
+        return response('Gourmet could not serve this MCP request.', 500);
+    }
+}

@@ -520,6 +520,14 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
   from a saved recipe's title bar. New links contain a revocable token.
   Older links retain their existing behavior.
 
+## MCP — Gourmet connector
+
+- [x] **MCP-1** Serve stateless Streamable HTTP at `/mcp` through Netlify.
+  Use a Gourmet API token via `Authorization: Bearer` or `X-API-Key`.
+  Search and get require read scope. Create and update require write scope.
+  Recipe results include `gourmetUrl` for a signed-in recipe link.
+  OAuth and hosted clients that require OAuth are a follow-up.
+
 ## R6 — Cutover
 
 - [ ] **R6-1** A week of daily use on the `dev` deploy — Tom
