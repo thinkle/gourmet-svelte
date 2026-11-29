@@ -4,6 +4,7 @@
   import { createApiTokenRequest, listApiTokensRequest, revokeApiTokenRequest } from "../../data/requests/tokenRequests.js";
 
   let { profile, onclose } = $props();
+  const apiUrl = new URL("/.netlify/functions/api", location.origin).href;
 
   let tokens = $state(null);
   let busy = $state(false);
@@ -89,7 +90,7 @@
   {#if busy && !tokens}
     <p role="status">Loading API tokens…</p>
   {:else if newToken}
-    <p>Copy this token into your Gourmet MCP connection settings. Gourmet only shows it once. Keep it private, like a password.</p>
+    <p>Copy this token into the Gourmet API settings on your MCP server. Gourmet only shows it once. Keep it private, like a password.</p>
     <Input aria-label="New API token" value={newToken} readonly autocomplete="off" spellcheck={false}
       onclick={(event) => event.currentTarget.select()} />
     <Inline wrap>
@@ -105,9 +106,16 @@
       <Button disabled={busy} onclick={() => { revokeTarget = null; }}>Cancel</Button>
     </Inline>
   {:else if tokens}
-    <p>Connect Gourmet to a compatible chatbot through an MCP connection.
-      Use a token to let your chatbot find recipes in your library, or ask it
-      to save a new recipe with <strong>Read and write</strong> access.</p>
+    <p>A chatbot connected through an MCP server can find recipes in your library
+      and save new ones with <strong>Read and write</strong> access.</p>
+    <details>
+      <summary>MCP setup</summary>
+      <p>Add your MCP server’s URL in your chatbot’s connector settings.
+        Gourmet provides the recipe API your MCP server connects to.</p>
+      <label for="gourmet-api-url">Gourmet recipe API URL</label>
+      <Input id="gourmet-api-url" value={apiUrl} readonly onclick={(event) => event.currentTarget.select()} />
+      <p>Configure your MCP server to send the Gourmet token in the X-API-Key header.</p>
+    </details>
     {#if activeTokens.length}
       <ul class="api-token-list">
         {#each activeTokens as token (token._id)}
