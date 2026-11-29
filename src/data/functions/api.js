@@ -615,6 +615,13 @@ async function handleRecipeRestRequest(method, pathParts, user, jsonBody, query)
     throw makeError(405, 'Method not allowed');
 }
 
+// Server-only adapter for the MCP function. The caller supplies an already
+// authenticated account and scopes. OAuth credentials never enter REST auth.
+export async function callMcpRecipeApi(user, path, body) {
+    const result = await handleRecipeRestRequest('POST', ['recipes', ...path.split('/').filter(Boolean)], user, body, {});
+    return stripImagesFromResponse(result);
+}
+
 const handler = async (event, context) => {
     let params = event.queryStringParameters || {};
     let jsonBody = {}

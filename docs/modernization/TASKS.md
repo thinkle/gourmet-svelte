@@ -526,7 +526,13 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
   Use a Gourmet API token via `Authorization: Bearer` or `X-API-Key`.
   Search and get require read scope. Create and update require write scope.
   Recipe results include `gourmetUrl` for a signed-in recipe link.
-  OAuth and hosted clients that require OAuth are a follow-up.
+- [x] **MCP-2** ChatGPT OAuth on the same Netlify endpoint. Advertise protected
+  resource and authorization metadata. Use ChatGPT-scoped dynamic client
+  registration, a signed-in approval screen, and authorization code with
+  S256 PKCE. Rotate refresh tokens and let the account owner disconnect from
+  Settings. OAuth credentials are scoped to this MCP origin and the approved
+  library. Store grants separately from recipe and API token records. No
+  migration or changes to REST authentication are required.
 
 ## R6 — Cutover
 

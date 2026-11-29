@@ -1,1 +1,7 @@
+/.well-known/oauth-protected-resource/mcp /.netlify/functions/mcp-oauth/resource 200!
+/.well-known/oauth-protected-resource /.netlify/functions/mcp-oauth/resource 200!
+/.well-known/oauth-authorization-server /.netlify/functions/mcp-oauth/metadata 200!
+/oauth/register /.netlify/functions/mcp-oauth/register 200!
+/oauth/token /.netlify/functions/mcp-oauth/token 200!
+/oauth/revoke /.netlify/functions/mcp-oauth/revoke 200!
 /*      /index.html     200
