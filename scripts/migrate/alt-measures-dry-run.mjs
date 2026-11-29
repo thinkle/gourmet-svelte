@@ -9,8 +9,9 @@
 // (recipe id, position, text before, text after, the measure pulled out):
 // that file contains recipe text, so keep it out of the repository.
 //
-// Actually applying a change is a separate script that does not exist yet:
-// it needs a fresh dump first (AGENTS.md rule 2) and Tom to run it.
+// Applying the changes is alt-measures-apply.mjs, which reads the same dump
+// and refuses any recipe that has changed since. Both need a fresh dump first
+// (AGENTS.md rule 2) and Tom to run them.
 import fs from 'node:fs';
 import path from 'node:path';
 import { reparseAltAmounts } from '../../src/utils/ingredientParsing.js';

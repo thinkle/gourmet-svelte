@@ -207,9 +207,12 @@ paths:
       description: |
         Maintenance pass for recipes saved before the API parsed ingredients
         server-side, which stored a whole line in the name field with no
-        amount. Repairs what it can and skips anything ambiguous. Does not
-        change last_modified. Dry run unless `dryRun` is false; works in
-        batches, so page with `offset` until the reply says `done`.
+        amount. Repairs what it can and skips anything ambiguous. Leaves
+        last_modified alone, so sort-by-recently-modified is preserved; a
+        repaired recipe that has no last_modified is given one (reported as
+        `recipesDated`), since otherwise no client cache can see the repair.
+        Dry run unless `dryRun` is false; works in batches, so page with
+        `offset` until the reply says `done`.
       security:
         - BearerAuth: []
       requestBody:
@@ -250,6 +253,11 @@ paths:
                     type: boolean
                   recipesChanged:
                     type: integer
+                  recipesDated:
+                    type: integer
+                    description: >-
+                      Of the recipes written, how many had no last_modified
+                      and were given one so clients re-fetch them.
                   ingredientsChanged:
                     type: integer
                   stillUnparsedCount:

@@ -712,10 +712,35 @@ describe('POST /recipes/reparse-ingredients', () => {
         expect(after.ingredients[0].amount).toMatchObject({ amount: 250 });
         expect(after.last_modified).toBe(before);
     });
+    // A recipe with no last_modified is the case this pass is for, and the one
+    // where keeping the field alone would hide the repair from every client:
+    // the caches compare timestamps to decide what to re-fetch.
+    it('gives a repaired recipe a last_modified when it had none', async () => {
+        const r = await storeUnparsed();
+        const { loadDB } = require('./mongoConnect.js');
+        const { db } = await loadDB();
+        await db.collection('recipes').updateOne({ _id: r._id }, { $unset: { last_modified: '' } });
+        expect((await api.stored(r._id)).last_modified).toBeUndefined();
+
+        const before = Date.now();
+        const res = await api.call('POST', '/recipes/reparse-ingredients', { ...as(alice), body: { dryRun: false } });
+        expect(res.status).toBe(200);
+        expect(res.json.recipesDated).toBe(1);
+        const after = await api.stored(r._id);
+        expect(after.ingredients[0].text).toBe('all-purpose flour');
+        expect(typeof after.last_modified).toBe('number');
+        expect(after.last_modified).toBeGreaterThanOrEqual(before);
+    });
+    it('reports no dating when the recipes it repairs are already dated', async () => {
+        await storeUnparsed();
+        const res = await api.call('POST', '/recipes/reparse-ingredients', { ...as(alice), body: { dryRun: false } });
+        expect(res.json.recipesChanged).toBe(1);
+        expect(res.json.recipesDated).toBe(0);
+    });
     it('has the documented response keys', async () => {
         const res = await api.call('POST', '/recipes/reparse-ingredients', { ...as(alice) });
         expect(res.status).toBe(200);
-        ['dryRun', 'total', 'scanned', 'nextOffset', 'done', 'recipesChanged', 'ingredientsChanged', 'stillUnparsedCount', 'recipes']
+        ['dryRun', 'total', 'scanned', 'nextOffset', 'done', 'recipesChanged', 'recipesDated', 'ingredientsChanged', 'stillUnparsedCount', 'recipes']
             .forEach((k) => expect(res.json).toHaveProperty(k));
     });
 });
