@@ -4,6 +4,7 @@
   import { createApiTokenRequest, listApiTokensRequest, revokeApiTokenRequest } from "../../data/requests/tokenRequests.js";
 
   let { profile, onclose } = $props();
+  const recipeLinkExample = `${location.origin}/#recipes=RECIPE_ID&tab=RECIPE_ID`;
   const apiUrl = new URL("/.netlify/functions/api", location.origin).href;
 
   let tokens = $state(null);
@@ -114,7 +115,14 @@
         Gourmet provides the recipe API your MCP server connects to.</p>
       <label for="gourmet-api-url">Gourmet recipe API URL</label>
       <Input id="gourmet-api-url" value={apiUrl} readonly onclick={(event) => event.currentTarget.select()} />
-      <p>Configure your MCP server to send the Gourmet token in the X-API-Key header.</p>
+      <p>Configure your MCP server to send the Gourmet token in the X-API-Key header.
+        You can keep using the same token until you revoke it.</p>
+      <p>To open a recipe from chat, ask your chatbot for an “Open in Gourmet” link
+        using this format. Replace both <code>RECIPE_ID</code> values with the
+        recipe’s server ID (<code>_id</code>), URL-encoded.</p>
+      <Input aria-label="Recipe link format" value={recipeLinkExample} readonly
+        onclick={(event) => event.currentTarget.select()} />
+      <p>These links open for signed-in users who have access to the recipe.</p>
     </details>
     {#if activeTokens.length}
       <ul class="api-token-list">
