@@ -1,3 +1,5 @@
+import { getStandardUnit } from "../utils/unitAmounts.js";
+
 // "Integer" ingredients: things you count in whole pieces (eggs, bananas),
 // so a recipe can be scaled "for 4 eggs". Pure and simple on purpose: a list of
 // nouns, and a line only counts when its amount is a plain count (no cup, no
@@ -25,7 +27,7 @@ const COUNTABLES = [
 ];
 
 // Units that still mean "this many whole ones".
-const COUNT_UNITS = /^(large|medium|small|whole|each|ea\.?)$/i;
+const COUNT_UNITS = /^(?:(?:(?:extra|x)[ -]?)?(?:large|small)|medium|xl|jumbo|whole|each|ea\.?)$/i;
 
 function flat(list, out = []) {
   for (const i of list ?? []) {
@@ -38,8 +40,9 @@ function flat(list, out = []) {
 /** The countable noun of one ingredient line, or null. */
 export function countableOf(ing) {
   const a = ing?.amount;
-  if (!a || typeof a.amount !== "number" || !(a.amount > 0) || a.rangeAmount !== undefined) return null;
-  const unit = (a.unit ?? "").trim();
+  if (!a || !Number.isFinite(a.amount) || a.amount <= 0 || a.rangeAmount != null) return null;
+  const rawUnit = String(a.unit ?? "").trim().toLowerCase();
+  const unit = getStandardUnit(rawUnit) ?? rawUnit;
   const text = String(ing.text ?? "");
   for (const c of COUNTABLES) {
     if (!c.re.test(text)) continue;

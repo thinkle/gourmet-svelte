@@ -241,7 +241,7 @@
 
   /* ── Ingredients ──────────────────────────────────────────────────── */
   /* "Ingredients x 2" is worth printing; "x 1" is not. */
-  .pane-head .multiplier:not(.scaled) {
+  .pane-head :is(.multiplier, .scale-to):not(.scaled) {
     display: none;
   }
   .pane-head {
