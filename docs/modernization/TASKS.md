@@ -301,7 +301,7 @@ R1-3, R2-2, R2-3 and R2-4 with it:
 ## R4 — Account
 
 - [x] **R4-1** API tokens: list, create (shown once), revoke
-  The signed-in toolbar opens API tokens. New tokens default to read only,
+  The signed-in toolbar opens Settings, which contains API tokens. New tokens default to read only,
   with read/write available for integrations that change recipes or shopping.
   The dialog shows the new secret once, lists only active token metadata,
   and confirms revocation. It uses the existing authenticated token requests.
