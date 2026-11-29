@@ -73,18 +73,19 @@ export async function handleRecipeMcp(request, { authenticate, callRecipeApi, se
 
     const bearer = /^Bearer\s+(\S+)$/i.exec(request.headers.get('authorization') ?? '');
     const token = bearer?.[1] ?? request.headers.get('x-api-key');
-    if (!token) return response('A Gourmet API token is required.', 401, { 'WWW-Authenticate': 'Bearer' });
+    const challenge = { 'WWW-Authenticate': `Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource/mcp"` };
+    if (!token) return response('A Gourmet API token or OAuth connection is required.', 401, challenge);
 
     try {
         const user = await authenticate(token);
-        if (!user) return response('A Gourmet API token is required.', 401, { 'WWW-Authenticate': 'Bearer' });
+        if (!user) return response('A Gourmet API token or OAuth connection is required.', 401, challenge);
         if (request.method !== 'POST') return response('Use POST for this MCP endpoint.', 405, { Allow: 'POST' });
 
         const server = new McpServer({ name: 'gourmet-recipes', version: '1.0.0' });
         addTools(server, {
             scopes: Array.isArray(user.scopes) ? user.scopes : [],
             origin,
-            call: (path, body) => callRecipeApi(token, path, body),
+            call: (path, body) => callRecipeApi(token, path, body, user),
             findRecipes: (params) => searchRecipes(user, params),
         });
         const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });

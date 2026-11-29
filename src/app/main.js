@@ -16,7 +16,9 @@ import { initColorScheme } from "./colorScheme.js";
 initColorScheme();
 
 const target = document.getElementById("app");
-if (isSharedRecipePath(location.pathname)) {
+if (location.pathname === "/oauth/authorize") {
+  import("../screens/oauth/Authorize.svelte").then(({ default: Authorize }) => mount(Authorize, { target }));
+} else if (isSharedRecipePath(location.pathname)) {
   import("../screens/share/SharedRecipe.svelte").then(({ default: SharedRecipe }) => {
     mount(SharedRecipe, { target, props: sharedRecipeAddress(location.pathname) ?? {} });
   });

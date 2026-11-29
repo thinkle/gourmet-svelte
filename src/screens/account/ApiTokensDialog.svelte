@@ -112,6 +112,9 @@
       and save new ones with <strong>Read and write</strong> access.</p>
     <details>
       <summary>MCP setup</summary>
+      <p>In ChatGPT, add a custom MCP server with the URL below. Choose
+        <strong>OAuth</strong> and <strong>Dynamic client registration</strong>.
+        Gourmet will ask you to sign in and approve access.</p>
       <p>In Claude, choose <strong>Add custom connector</strong>. Name it
         <strong>Gourmet</strong> and paste the MCP server URL below.</p>
       <p>In the connector’s custom headers, enter <code>X-API-Key</code> as the
