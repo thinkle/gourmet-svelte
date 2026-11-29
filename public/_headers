@@ -1,0 +1,6 @@
+/share
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer
+/share/*
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer
