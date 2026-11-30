@@ -533,6 +533,12 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
   Settings. OAuth credentials are scoped to this MCP origin and the approved
   library. Store grants separately from recipe and API token records. No
   migration or changes to REST authentication are required.
+- [x] **MCP recipe links after sign-in** — return `/?recipe=SERVER_ID` from
+  the Gourmet MCP. Convert it to an open recipe tab after sign-in and the
+  initial sync. If the identity provider redirects to the app root, resume the
+  new link or an existing hash bookmark from the originating tab's session.
+  The recipe still needs to be in the signed-in account's library. No recipe
+  writes, data migration, or REST contract change.
 
 ## R6 — Cutover
 

@@ -4,7 +4,7 @@
   import { createApiTokenRequest, listApiTokensRequest, revokeApiTokenRequest } from "../../data/requests/tokenRequests.js";
 
   let { profile, onclose } = $props();
-  const recipeLinkExample = `${location.origin}/#recipes=RECIPE_ID&tab=RECIPE_ID`;
+  const recipeLinkExample = `${location.origin}/?recipe=RECIPE_ID`;
   const mcpUrl = new URL("/mcp", location.origin).href;
   const apiUrl = new URL("/.netlify/functions/api", location.origin).href;
 

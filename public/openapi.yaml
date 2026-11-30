@@ -9,8 +9,8 @@ info:
     When presenting a recipe in chat, include an "Open in Gourmet" link built
     from the recipe's server `_id` and the origin of the Gourmet web app you
     use. For example:
-    `https://dev.gourmetrecipemanager.com/#recipes=RECIPE_ID&tab=RECIPE_ID`.
-    URL-encode the server ID in both parameters. The link opens the recipe for
+    `https://dev.gourmetrecipemanager.com/?recipe=RECIPE_ID`.
+    URL-encode the server ID. The link opens the recipe for
     a signed-in user who has access to it. Use an existing public share URL
     when the recipient needs access without signing in.
 

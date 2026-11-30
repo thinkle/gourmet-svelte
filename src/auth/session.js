@@ -1,6 +1,7 @@
 // Netlify Identity owns the persisted session and refresh credentials.
 import netlifyIdentity from "netlify-identity-widget";
 import { user } from "../stores/userStore.js";
+import { rememberRecipeBookmark } from "../app/recipeTabs.js";
 
 let started = false;
 
@@ -13,8 +14,13 @@ export function startSession() {
   netlifyIdentity.init();
 }
 
-export const signIn = () => netlifyIdentity.open("login");
-export const signUp = () => netlifyIdentity.open("signup");
+function openIdentity(mode) {
+  rememberRecipeBookmark(location);
+  return netlifyIdentity.open(mode);
+}
+
+export const signIn = () => openIdentity("login");
+export const signUp = () => openIdentity("signup");
 export function signOut() {
   user.logout();
   return netlifyIdentity.logout();

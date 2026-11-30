@@ -51,7 +51,7 @@ test('initializes stateless Streamable HTTP and advertises only tools the token 
 
 test('search results carry links and use the scoped summary API', async () => {
     const result = await (await rpc('tools/call', { name: 'search_recipes', arguments: { search: 'soup' } })).json();
-    assert.equal(result.result.structuredContent.result[0].gourmetUrl, 'https://dev.gourmetrecipemanager.com/#recipes=123&tab=123');
+    assert.equal(result.result.structuredContent.result[0].gourmetUrl, 'https://dev.gourmetrecipemanager.com/?recipe=123');
     assert.equal(result.result.structuredContent.nextOffset, null);
     assert.deepEqual(calls.at(-1), { scopes: ['recipes:read'], params: { search: 'soup', category: undefined, limit: 20, page: 0 } });
 });
