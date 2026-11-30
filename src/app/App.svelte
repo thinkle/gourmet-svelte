@@ -20,7 +20,7 @@
   import { buildList } from "./shoppingList.js";
   import RecipeTimerTray from "../components/RecipeTimerTray.svelte";
   import { recipeTimers } from "./recipeTimers.svelte.js";
-  import { readRecipeTabs, writeRecipeTabs, hasRecipeTabs, loadTabSession, saveTabSession, bookmarkHash, insertBeside, legacyBookmarkHash } from "./recipeTabs.js";
+  import { readRecipeTabs, writeRecipeTabs, hasRecipeTabs, loadTabSession, saveTabSession, bookmarkHash, insertBeside, legacyBookmarkHash, recipeLinkHash, takeRecipeBookmark } from "./recipeTabs.js";
 
   let usingFixtures = $state(false);
   $effect(() => { if (library.status === "signed-out") recipeTimers.length = 0; });
@@ -70,8 +70,16 @@
     if (!tabsRestored && library.status === "ready" && !library.syncing && !library.error) {
       untrack(() => {
         tabAccount = library.account;
-        const legacyHash = legacyBookmarkHash(location.pathname, location.hash);
-        if (legacyHash !== null) history.replaceState(history.state, "", `/${location.search}${legacyHash}`);
+        const linkHash = recipeLinkHash(location);
+        const pendingHash = takeRecipeBookmark(location);
+        const hash = linkHash ?? legacyBookmarkHash(location.pathname, location.hash) ?? pendingHash;
+        if (hash !== null) {
+          const url = new URL(location.href);
+          url.pathname = "/";
+          if (linkHash) url.searchParams.delete("recipe");
+          url.hash = hash;
+          history.replaceState(history.state, "", url);
+        }
         bookmarkMode = hasRecipeTabs(location.hash);
         restoreTabs(true);
         tabsRestored = true;

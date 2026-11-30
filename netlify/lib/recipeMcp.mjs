@@ -13,7 +13,7 @@ const recipeFields = z.strictObject({
 function withRecipeLink(recipe, origin) {
     if (!recipe?._id) return recipe;
     const url = new URL('/', origin);
-    url.hash = new URLSearchParams({ recipes: recipe._id, tab: recipe._id }).toString();
+    url.searchParams.set('recipe', recipe._id);
     return { ...recipe, gourmetUrl: url.href };
 }
 
