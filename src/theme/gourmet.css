@@ -524,8 +524,11 @@
    when both can fit comfortably. */
 .shared-recipe { height: auto; padding-block: 1.25rem 3rem; }
 .shared-recipe-columns { display: grid; gap: clamp(1rem, 4cqi, 3rem); }
+.shared-recipe .fab, .shared-recipe .sheet { position: fixed; }
+.shared-recipe .fab { inset-block-end: max(1.25rem, env(safe-area-inset-bottom)); }
+.shared-recipe .sheet-surface { padding-block: 0.75rem max(1.25rem, env(safe-area-inset-bottom)); }
 .shared-recipe-ingredients { font-family: var(--recipe-font-family); }
-.shared-recipe-ingredients .ingredient { cursor: default; }
+.shared-recipe .ingredient { cursor: default; }
 .shared-recipe-ingredients h2 { margin: 0; }
 .shared-recipe .recipe-prose { min-width: 0; margin: 0; overflow-wrap: anywhere; }
 .shared-recipe .recipe-prose h2:first-child { margin-block-start: 0; }
