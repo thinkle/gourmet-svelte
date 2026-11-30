@@ -5,6 +5,7 @@
   import { prepare, recipeRole } from "../../app/lib.js";
   import { bodyHtml, scaleAmounts } from "../../app/recipeText.js";
   import { fetchSharedRecipe, publicSources } from "../../app/sharedRecipe.js";
+  import IngredientSheet from "../recipe/IngredientSheet.svelte";
   import Ingredients from "../recipe/Ingredients.svelte";
   import RecipeHero from "../recipe/RecipeHero.svelte";
 
@@ -13,6 +14,19 @@
   let status = $state(id ? "loading" : "unavailable");
   let mult = $state(1);
   let controller;
+  let listEl = $state();
+  let listOnScreen = $state(true);
+  let sheetOpen = $state(false);
+
+  $effect(() => {
+    if (!listEl) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      listOnScreen = entry.isIntersecting;
+      if (listOnScreen) sheetOpen = false;
+    }, { threshold: 0.05 });
+    observer.observe(listEl);
+    return () => observer.disconnect();
+  });
 
   async function load() {
     if (!id) return;
@@ -36,6 +50,15 @@
   });
 </script>
 
+{#snippet ingredientList(close)}
+  <Inline wrap>
+    <h2>Ingredients</h2>
+    <span class="multiplier"><AmountInput bind:value={mult} label="Multiply the recipe by" /></span>
+    {#if close}<button type="button" class="sheet-close" aria-label="Hide ingredients" onclick={close}>×</button>{/if}
+  </Inline>
+  <Ingredients list={recipe.ingredients} {mult} />
+{/snippet}
+
 <svelte:head>
   <title>{recipe ? `${recipe.title} — Gourmet` : "Shared recipe — Gourmet"}</title>
   <meta name="robots" content="noindex" />
@@ -49,12 +72,8 @@
           <RecipeHero {recipe} bind:mult />
           <div class="shared-recipe-columns">
             {#if recipe.flat.length}
-              <section aria-label="Ingredients" class="shared-recipe-ingredients">
-                <Inline wrap>
-                  <h2>Ingredients</h2>
-                  <span class="multiplier"><AmountInput bind:value={mult} label="Multiply the recipe by" /></span>
-                </Inline>
-                <Ingredients list={recipe.ingredients} {mult} />
+              <section aria-label="Ingredients" class="shared-recipe-ingredients" bind:this={listEl}>
+                {@render ingredientList()}
               </section>
             {/if}
             {#if recipe.text?.length}
@@ -67,6 +86,9 @@
             {/if}
           </div>
         </article>
+        {#if recipe.flat.length}
+          <IngredientSheet {listOnScreen} bind:sheetOpen children={ingredientList} />
+        {/if}
       </Surface>
     {:else if status === "loading"}
       <p role="status">Loading shared recipe…</p>
