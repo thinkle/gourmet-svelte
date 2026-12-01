@@ -1,6 +1,7 @@
 import { startApi } from '../../src/data/functions/testing/apiHarness.js';
 import { loadDB } from '../../src/data/functions/mongoConnect.js';
 import { handler } from '../functions/api.js';
+import { updateRecipe } from '../../src/data/functions/updateRecipe.js';
 
 const owner = 'owner@example.test';
 const other = 'other@example.test';
@@ -91,5 +92,62 @@ describe('public recipe sharing commands', () => {
         expect(await recipes.countDocuments()).toBe(7);
         expect((await recipes.findOne({ _id: 'deleted' })).share).toBe(1);
         expect((await recipes.findOne({ _id: 'shopping' })).share).toBe(1);
+    });
+});
+
+describe('public visibility across recipe saves', () => {
+    it.each([false, true])('keeps a revocation when an app draft is saved (forceMerge: %s)', async (forceMerge) => {
+        const saved = await rpc('updateRecipe', {
+            recipe: { ...(await api.stored('public')), title: 'Soup on the stove' },
+        }, owner);
+        expect(saved.status).toBe(200);
+        expect(saved.data.merged).toBe(false);
+        expect(saved.data.last_remote_save).toBeTruthy();
+        expect(await setSharing('public', false, owner)).toMatchObject({ status: 200, data: { share: 0 } });
+
+        const reopened = await rpc('updateRecipe', {
+            recipe: { ...saved.data, title: 'Finished soup' },
+            forceMerge,
+            // Only a trusted server caller can request an explicit share write.
+            preserveShare: false,
+        }, owner);
+        expect(reopened).toMatchObject({ status: 200, data: { title: 'Finished soup', share: 0, merged: forceMerge } });
+        expect((await read('public')).status).toBe(401);
+    });
+
+    it('keeps a newer grant when the app saves an older private draft', async () => {
+        const draft = await api.stored('private');
+        expect(await setSharing('private', true, owner)).toMatchObject({ status: 200 });
+        expect(await rpc('updateRecipe', {
+            recipe: { ...draft, title: 'Stock notes' },
+        }, owner)).toMatchObject({ status: 200, data: { share: 1 } });
+        expect(await read('private')).toMatchObject({ status: 200, data: { title: 'Stock notes' } });
+    });
+
+    it('preserves visibility when a replacement is based on a recipe read before revocation', async () => {
+        const stale = await api.stored('numeric');
+        expect(await setSharing('numeric', false, owner)).toMatchObject({ status: 200 });
+
+        const replacement = await updateRecipe({ email: owner, account: owner }, {
+            recipe: { ...stale, title: 'Replacement bread' },
+            replace: true,
+        });
+        expect(replacement).toMatchObject({ title: 'Replacement bread', share: 0 });
+        expect((await read('numeric')).status).toBe(401);
+    });
+
+    it('preserves visibility for REST content changes and honors explicit REST share writes', async () => {
+        const { token } = await api.makeToken(owner);
+        expect(await api.call('PATCH', '/recipes/public', {
+            token, body: { title: 'Soup for lunch' },
+        })).toMatchObject({ status: 200, json: { title: 'Soup for lunch', share: true } });
+        expect(await api.call('PATCH', '/recipes/public', {
+            token, body: { share: false },
+        })).toMatchObject({ status: 200, json: { share: 0 } });
+        expect((await read('public')).status).toBe(401);
+        expect(await api.call('PATCH', '/recipes/public', {
+            token, body: { share: true },
+        })).toMatchObject({ status: 200, json: { share: 1 } });
+        expect((await read('public')).status).toBe(200);
     });
 });

@@ -2,7 +2,7 @@ import deepcopy from 'deepcopy';
 import { updateOne } from './mongoConnect.js';
 import { prepRecRemote } from '../utils/validate.js';
 
-export async function updateRecipe(user, params) {
+export async function updateRecipe(user, params, { preserveShare = true } = {}) {
     let { recipe, forceMerge, replace, keepLastModified } = params;
     recipe = deepcopy(recipe);
     // keepLastModified is for maintenance passes that rewrite stored recipes
@@ -14,6 +14,12 @@ export async function updateRecipe(user, params) {
     let lastSave = recipe.last_remote_save;
     if (lastSave) { delete recipe.last_remote_save; }
     prepRecRemote(recipe, user);
+    // Read visibility from the document in the same atomic write. A cached
+    // draft can predate an owner sharing or withdrawing the recipe, even if
+    // the draft still matches the last save of the recipe's content.
+    const withStoredVisibility = (replacement) => preserveShare
+        ? { $mergeObjects: [replacement, { share: { $ifNull: ['$share', 0] } }] }
+        : replacement;
     if (replace) {
         // The caller has the whole recipe and means what it says: write it
         // over the stored document instead of trying to reconcile two
@@ -26,7 +32,7 @@ export async function updateRecipe(user, params) {
             [
                 // $literal so that a value which happens to start with '$'
                 // (an ingredient priced "$5", say) isn't read as a field path.
-                { $replaceWith: { $literal: { ...recipe, merged: false } } },
+                { $replaceWith: withStoredVisibility({ $literal: { ...recipe, merged: false } }) },
                 { $set: { last_remote_save: "$$NOW" } },
             ]
         );
@@ -39,8 +45,7 @@ export async function updateRecipe(user, params) {
         'recipes',
         { _id: recipe._id, 'owner.email': user.account },
         [{
-            $replaceWith: //recipe
-            {
+            $replaceWith: withStoredVisibility({
                 $cond: {
                     // If we are updating the last saved document...
                     if: {
@@ -127,7 +132,7 @@ export async function updateRecipe(user, params) {
                         ] // end merge recipes
                     } // end else
                 }
-            } // end conditional
+            }), // end conditional
         },
         {
             $set: { last_remote_save: "$$NOW" }
