@@ -99,6 +99,7 @@
   .recipe-view .sheet,
   .split-pane > .resizer,
   .pane-head button,
+  .pane-tools button,
   .amount-input .steps,
   .sheet-close,
   .shopping-screen button,
@@ -241,7 +242,7 @@
 
   /* ── Ingredients ──────────────────────────────────────────────────── */
   /* "Ingredients x 2" is worth printing; "x 1" is not. */
-  .pane-head :is(.multiplier, .scale-to):not(.scaled) {
+  .pane-head .multiplier:not(.scaled) {
     display: none;
   }
   .pane-head {

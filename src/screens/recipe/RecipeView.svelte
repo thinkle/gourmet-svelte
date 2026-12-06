@@ -75,8 +75,11 @@
     return { header: t.header, html: markRecipeTimes(html) };
   }));
   const count = $derived(recipe.flat.length);
-  // The whole-item counts can set the multiplier directly, even at ×1.
+  // The whole-item counts ("With 2 eggs") set the multiplier directly. They
+  // only show once the recipe is scaled, so at ×1 the list starts right away.
   const countRows = $derived(countables(recipe));
+  let countsFocused = $state(false);
+  const showCounts = $derived(countRows.length > 0 && (mult !== 1 || countsFocused));
 
   // Keep the marked-up mentions in the text in step with `active`.
   $effect(() => {
@@ -119,21 +122,32 @@
     <h2>Ingredients</h2>
     <!-- `scaled` marks a multiplier worth printing; x1 is not. -->
     <span class="multiplier" class:scaled={mult !== 1}><AmountInput bind:value={mult} label="Multiply the recipe by" /></span>
-    {#each countRows as c}
-      <span class="scale-to" class:scaled={mult !== 1}>With
-        <AmountInput times={false} whole unit={nounFor(c, c.base * mult)} label="Scale the recipe to this many {c.many}"
-          bind:value={() => c.base * mult, (v) => (mult = v / c.base)} />
-      </span>
-    {/each}
-    {#if !onclose}
-      <Button onclick={() => addRecipe(recipe, mult)}>
-        {#snippet icon()}<ShoppingIcon kind="cart" />{/snippet}
-        Add to shopping list
-      </Button>
-      {#if onList}<Text muted>On the list ×{floatToFrac(onList)}</Text>{/if}
-    {/if}
     {#if onclose}<button type="button" class="sheet-close" aria-label="Hide ingredients" onclick={onclose}>×</button>{/if}
   </Surface>
+  <!-- Only the heading and the multiplier stay pinned; the rest scrolls with
+       the list. "With 2 eggs" appears once the recipe is scaled (and stays
+       while you are typing in it, even if it lands back on ×1). -->
+  {#if showCounts || !onclose}
+    <div class="pane-tools" onfocusin={() => (countsFocused = true)} onfocusout={(e) => {
+      if (!e.currentTarget.contains(e.relatedTarget)) countsFocused = false;
+    }}>
+      {#if showCounts}
+        {#each countRows as c}
+          <span class="scale-to scaled">With
+            <AmountInput times={false} whole unit={nounFor(c, c.base * mult)} label="Scale the recipe to this many {c.many}"
+              bind:value={() => c.base * mult, (v) => (mult = v / c.base)} />
+          </span>
+        {/each}
+      {/if}
+      {#if !onclose}
+        <Button onclick={() => addRecipe(recipe, mult)}>
+          {#snippet icon()}<ShoppingIcon kind="cart" />{/snippet}
+          Add to shopping list
+        </Button>
+        {#if onList}<Text muted>On the list ×{floatToFrac(onList)}</Text>{/if}
+      {/if}
+    </div>
+  {/if}
 {/snippet}
 
 {#snippet list()}
