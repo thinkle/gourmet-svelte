@@ -7,7 +7,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:api": "jest -c jest.api.config.js --runInBand --forceExit",
-    "test:mcp": "node --test netlify/tests/recipe-mcp.test.mjs",
+    "test:mcp": "node --test netlify/tests/*.test.mjs",
     "test": "vitest"
   },
   "dependencies": {
