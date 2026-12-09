@@ -182,8 +182,8 @@
     putRecipe(row);
     forget(key);
   }
-  // The shopping list is read from the cache once recipes are ready and again after each sync.
-  $effect(() => { if (library.status === "ready" && !library.syncing) loadShopping(); });
+  // Resolve the shared shopping list once recipes are ready and again after each sync.
+  $effect(() => { if (library.status === "ready" && !library.syncing) loadShopping(true); });
   const shopCount = $derived(buildList(shopping.rec, library.recipes).buyCount);
   const shortTitle = (t) => (t.length > 26 ? t.slice(0, 25).trimEnd() + "…" : t);
 

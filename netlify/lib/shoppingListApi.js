@@ -34,6 +34,34 @@ async function choose(collection, account, listId, create = false) {
   return created;
 }
 
+// Keep the selected list stable when it gets cleared or a duplicate later
+// receives more items. Old lists stay in place for recovery.
+export async function currentShoppingList(account, create = false) {
+  const { db } = await loadDB();
+  const recipes = db.collection('recipes');
+  const selections = db.collection('shoppingListSelections');
+  const scope = { _id: account };
+  const filter = filterFor(account);
+
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const selection = await selections.findOne(scope);
+    if (selection) {
+      const list = await recipes.findOne({ ...filter, _id: selection.listId });
+      if (list) return list;
+      await selections.deleteOne({ ...scope, listId: selection.listId });
+      continue;
+    }
+    const candidate = await choose(recipes, account, undefined, create);
+    if (!candidate) return null;
+    try {
+      await selections.updateOne(scope, { $setOnInsert: { listId: candidate._id } }, { upsert: true });
+    } catch (error) {
+      if (error.code !== 11000) throw error;
+    }
+  }
+  throw shoppingError(409, 'Shopping list changed. Try again.');
+}
+
 async function sourceRecipes(collection, account) {
   // Give the traversal stable ids: stored numeric ids belong to the creating device.
   return (await collection.find({ 'owner.email': account, isShoppingList: { $ne: 1 }, deleted: alive },
@@ -127,7 +155,9 @@ export async function shoppingCommand(account, command, input) {
   if (command === 'recipes/add' && !recipes.some((r) => r._id === values.recipeId)) {
     throw shoppingError(404, 'Recipe not found in this account.');
   }
-  let rec = await choose(collection, account, input.listId, command === 'items/add' || command === 'recipes/add');
+  let rec = input.listId
+    ? await choose(collection, account, input.listId)
+    : await currentShoppingList(account, command === 'items/add' || command === 'recipes/add');
   if (command === 'read') return shoppingView(rec, recipes);
   if (!rec) throw shoppingError(404, 'No shopping list exists yet.');
   for (let attempt = 0; attempt < 8; attempt++) {
