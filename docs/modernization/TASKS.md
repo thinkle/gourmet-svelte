@@ -70,8 +70,8 @@ R1-3, R2-2, R2-3 and R2-4 with it:
   until then; use `/?fixtures` with a local `src/app/fixtures.local.json`.
 - `src/app/library.svelte.js` reads the kept local cache and runs the kept
   sync. The shell has signed-out, signing-in, loading, error and ready
-  states. Still to do from R0-8: routes (URL per recipe), the new-user
-  agreement, a proper sync indicator.
+  states. Still to do from R0-8: routes (URL per recipe) and a proper sync
+  indicator. The new-user agreement is tracked separately below.
 - The list, recipe view, highlighting and amounts came over as built in the
   spike. They have no tests and no specs yet: R1 and R2 cards now mean
   "bring this up to the card's done-when", not "build from nothing".
@@ -106,7 +106,12 @@ R1-3, R2-2, R2-3 and R2-4 with it:
 - [ ] **R0-6 Theme** — lead
   `src/theme/gourmet.css` from the variable map in `CONTAIN_NOTES.md`. Recipe
   accent as a role. Fonts. Light and dark if Contain gives it for free.
-- [ ] **R0-7 Auth module** — lead
+- [~] **R0-7 Auth module** — lead
+  Session refresh slice: let the existing Identity widget restore the session
+  and supply a JWT per request. Retry an authenticated 401 once after refresh.
+  End the app session if Identity refresh fails or the retry is rejected.
+  Keep ordinary profile-fetch failures retryable. The widget replacement and
+  server-side user-cache work remain separate.
   `src/auth/` per the plan's design note, on `@netlify/identity`.
   `userStore.js` keeps profile + `remoteUser`, no token fields.
   `remoteRequest.js` calls `getToken()` per request, retries once on 401.
@@ -119,11 +124,24 @@ R1-3, R2-2, R2-3 and R2-4 with it:
   status indicator wired to `statusStore`. Done when you can sign in on the
   `dev` deploy and see your recipe count.
 
+- [x] **R0-8a Legacy private bookmarks**
+  Translate `/rec/:id` and legacy `/main/...` workspace links to the new
+  workspace hash after sign-in and initial sync. Numeric IDs remain specific
+  to the original browser's cache. Public `/share/:id` is separate.
+- [x] **R0-8b New-user agreement**
+  After sign-in, a profile marked as new sees the agreement before recipes
+  load or sync. Acceptance uses the existing account RPC and refreshes the
+  profile. A failed save can be retried. Existing profiles go straight to
+  their library. The existing write still stores the same account document.
+  The handler now caches the saved account fields so that accepting the
+  agreement preserves linked-account scope on a warm function instance.
+  No recipe writes or data migration are involved.
+
 ## R1 — Recipe list
 
 - [ ] **R1-1 Spec** — `legacy-reader` on `legacy/src/recDisplay/RecipeList.svelte`
 - [ ] **R1-2 Two-view spike** — lead
-  Same data as a `DataList`/`Table` and as a `Card` grid with recipe colours.
+  Same data as a `DataList`/`Table` and as a `Card` grid with recipe colors.
   Tom picks one or both. Record the choice in `CONTAIN_NOTES.md`.
 - [ ] **R1-3 Build** — `screen-builder`
   Search, category filter, sort, load-more, open. Empty, loading, error states.
@@ -143,7 +161,7 @@ R1-3, R2-2, R2-3 and R2-4 with it:
 - [ ] **R2-4 Screen** — `screen-builder`
   Layout: ingredients beside text on wide containers, stacked on narrow,
   by container query. Groups, properties, images, sources with links. Print.
-- [ ] **R2-5 Timers** — spec by `legacy-reader` (`widgets/display/TimeLink.svelte`,
+- [x] **R2-5 Timers** — spec by `legacy-reader` (`widgets/display/TimeLink.svelte`,
   `widgets/controls/Timer.svelte`, the timer parts of `RecipeText.svelte` and
   `Toaster.svelte`), then `screen-builder`
   Times in recipe text and in the time properties are clickable and start a
@@ -151,6 +169,9 @@ R1-3, R2-2, R2-3 and R2-4 with it:
   which recipe they belong to. Uses `utils/timerDrawer.js` and `utils/times.js`
   unchanged. Done when: several timers run at once, one survives navigating
   to the list and back, and finishing is noticeable on a phone.
+  See `specs/recipe-timers.md`. The app footer keeps independent countdowns
+  visible across tabs, with pause/resume, restart and dismissal. Completion
+  stays visible and uses the existing alert sound when the browser allows it.
 - [ ] **R2-6 Tom starts using it** — read-only, alongside the old app.
 
 - [x] **R2-7 Cloud refresh and bookmarked recipe tabs** — owner request,
@@ -188,6 +209,32 @@ R1-3, R2-2, R2-3 and R2-4 with it:
   the dark phone sheet and desktop editor without saves. Build, 179 API tests
   (2 skipped), and 181 Vitest tests pass; no `check` script exists.
 
+- [x] **R2-9 Linked recipes** — owner requested 2026-11-26. Underlined
+  ingredient controls open/focus the target tab, including grouped ingredients
+  and the phone sheet. Shopping expands chains with path-local cycle detection
+  for both local and API-only recipe IDs; repeated independent branches count.
+  Document existing REST reference/batch semantics in OpenAPI and recipes/schema;
+  contract-test create/read/update preservation. Read-only live Thanksgiving
+  menu has IDs in prose and no linked ingredients. MCP source located in the
+  separate nutrition-tracker Cloudflare worker and explicitly documented/typed
+  there, with five mocked MCP handler tests. Worker deployed at owner request
+  on 2026-11-26; connected tool-schema refresh remains pending. Web fix committed
+  to local dev at owner request; pushing/deployment remains pending. No live
+  recipe writes. See `specs/linked-recipes.md`.
+
+- [x] **R2-10 Sign in from manual cloud sync** — owner reported 2026-11-26.
+  Sync stays available when signed out and opens sign-in before making a remote
+  request if the user/token is missing or expired. A server auth rejection
+  offers sign-in instead of a generic sync error, keeping cached recipes.
+  Startup auth rejection offers a sign-in action without opening a modal.
+  Ordinary network failures remain retryable. An old failed sync cannot restore
+  an error after logout. Kept request/store/sync code and API are unchanged.
+  Small fixes may commit directly to local dev per the owner's updated policy.
+  Verified: build passed, 223 app tests passed (baseline 216), 181 API tests
+  passed with 2 existing skips. Browser: signed-out Sync opens the login form,
+  makes zero recipe requests, and fits at 390 px. Independent verifier passed.
+  No check script exists; existing bundle-size warning remains.
+
 ## R3 — Recipe editor
 
 - [x] **R3-1 Spec** — `legacy-reader` on `Recipe.svelte` (edit mode),
@@ -212,7 +259,7 @@ R1-3, R2-2, R2-3 and R2-4 with it:
   saves unchanged when untouched.
 - [x] **R3-6 Screen + new recipe + delete** — `screen-builder`
   Done, first pass (`rb/r3-editor`): Edit in place, Save/Revert/Cancel, New recipe, soft Delete with confirm, dirty tabs.
-- [ ] **R3-7 Image upload** — spec by `legacy-reader`
+- [x] **R3-7 Image upload** — spec by `legacy-reader`
   (`widgets/inputs/ImageEntry.svelte`), lead decides resize approach,
   `screen-builder` builds
   Add (file picker, camera on a phone, paste), remove and reorder images in the
@@ -221,11 +268,47 @@ R1-3, R2-2, R2-3 and R2-4 with it:
   First, a contract test (new, additive): a REST update of a recipe that has
   images, sent without image data, leaves the stored images in place. If it
   fails, stop and report; that is an API decision, not part of this card.
+  Implemented 2026-11-26 at owner request: upload, clipboard paste and HTTPS
+  URL import, captions, removal and ordering. Browser resize retains the legacy
+  1200px longest edge and data-URL image objects. URL imports use a new signed-in,
+  read-only download function, bounded to 4 MB, with public-IP checks and pinned
+  DNS on each redirect; no database access. File uploads allow up to 10 MB.
+  Pending photo work cannot save late after Cancel/Revert. REST photo-preservation
+  prerequisite passed. Prepared image and aggregate photo budgets guard the
+  save payload size. Build, 234 app tests and 207 API tests pass (2 existing
+  skips); new function bundle and public-image download check pass.
+  Deployed browser checks passed for upload/paste/URL conversion, caption,
+  ordering/removal/save and 390px layout, with all recipe calls mocked.
+  No stored-shape or existing API write-path changes.
+
+- [x] **R3-8 Linked recipe ingredient picker** — owner requested 2026-11-26.
+  Add recipe ingredients at top level or inside a group, search by name/category,
+  choose a batch fraction, and store the existing reference shape. Current
+  recipe and deleted/list records are excluded. Existing linked rows show their
+  target with a custom display label, editable batches, Change recipe and Unlink.
+  Revert/Cancel and normal save apply; shopping uses the existing recursive
+  expansion. Build, 240 app tests and 207 API tests pass (2 existing skips).
+  No stored-shape or backend change. Direct dev iteration requested.
+
+- [x] **R3-9 Amount stepper buttons** — owner reported 2026-11-27. The −/+
+  buttons on `AmountInput` were plain `Button`s stretched to 2rem, so their
+  glyphs sat off-center. They are `CircleButton`s now, sized through
+  `--circle-button-size` (32px, glyph centered at 16,16 measured), a step that
+  cannot be taken is disabled, and each carries the field's own name ("Less:
+  Multiply the recipe by") instead of a bare "Less". Used by the recipe
+  multiplier, yields, batches and the shopping-list multiplier.
 
 ## R4 — Account
 
-- [ ] **R4-1** API tokens: list, create (shown once), revoke — `screen-builder`
-- [ ] **R4-2** Name — `screen-builder`
+- [x] **R4-1** API tokens: list, create (shown once), revoke
+  The signed-in toolbar opens Settings, which contains API tokens. New tokens default to read only,
+  with read/write available for integrations that change recipes or shopping.
+  The dialog shows the new secret once, lists only active token metadata,
+  and confirms revocation. It uses the existing authenticated token requests.
+- [x] **R4-2** Name
+  The Account dialog edits the signed-in user's display name. The existing
+  name request still returns the profile and updates only the name on the
+  user record. The recipe library and account links are preserved.
 - [ ] **R4-3 Linked accounts** — spec by `legacy-reader` (`legacy/src/account/`),
   then `screen-builder`
   See who is linked, invite by email, accept or decline an invite, unlink.
@@ -333,6 +416,19 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
   text. Links do not cross off items. Verified mouse/keyboard, tab reuse and
   phone layout with synthetic fixtures; build, 145 API tests and 166 Vitest
   tests pass. API, stored shape and recipe data are unchanged.
+- [x] **S-8 Clear the list** — owner requested 2026-11-27. One "Clear…" button
+  beside the screen's heading, shown only when the list holds anything. It
+  opens a confirmation naming what would go — "2 recipes", "3 items added by
+  hand" — as checkboxes, both ticked, so the confirm button reads "Clear 2
+  recipes and 3 items" and a narrower answer is a click away. Pantry items,
+  aisles, renames and exclusions are kept; the cart and this-trip marks are
+  dropped only when the list ends up empty. One new action (`clearList`) on
+  the existing save path; no API, stored shape or kept-logic change.
+  Verified: 5 action tests, 6 dialog tests, build, 284 app tests and 207 API
+  tests (2 existing skips). Browser (fixtures, no network): desktop and 390px,
+  clearing one group then the other, and the button disappearing when the list
+  empties.
+
 - [ ] **S-3 Tom checks it against real data**: dump first
   (`scripts/migrate/dump.mjs`); the fields above are new on list documents. Decide
   what to do about the spare empty shopping-list documents.
@@ -358,7 +454,7 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
   guard, Escape, checkbox keyboard activation and no live requests while off.
   Deployed two-phone trial remains for the owner. See `specs/live-shopping.md`.
 
-- [~] **S-7 Shopping-list MCP control** — owner requested 2026-11-25; separate
+- [x] **S-7 Shopping-list MCP control** — owner requested 2026-11-25; separate
   branch `rb/s-7-shopping-mcp`, from `dev`, independent of S-6 live sync. Owner's
   confirmed dump from this session precedes backend write changes. Additive
   `/shopping-list` reads and commands: add loose item, add recipe/multiplier,
@@ -368,13 +464,112 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
   `excludedItems` keeps removed recipe-derived items off this list without
   changing source recipes. The Netlify entrypoint routes new paths while
   existing recipe paths delegate unchanged. No edits to kept logic. OpenAPI,
-  API tests and app exclusion tests included. Actual MCP tool registration
-  requires the separate MCP server's source location, requested from the owner.
+  API tests and app exclusion tests included.
   API-side verification: build and standalone function bundle pass; 179 API
   tests pass (2 existing skips), 169 app tests pass; all OpenAPI references
-  resolve. No real-database test writes. Separate MCP tool registrations remain
-  pending their source location.
+  resolve. No real-database test writes.
+
+  MCP tools landed 2026-12-08 on `rb/s-7-shopping-mcp-tools`, finishing the
+  card. The earlier note that the registrations lived in a separate repository
+  was wrong: they are `netlify/lib/recipeMcp.mjs`, served by
+  `netlify/functions/mcp.js`, in this repository and this deployment. Six tools
+  added — `get_shopping_list` under `recipes:read`; `add_shopping_item`,
+  `add_recipe_to_shopping_list`, `remove_shopping_item`,
+  `remove_recipe_from_shopping_list`, `categorize_shopping_items` under
+  `recipes:write` — gated by the scope checks already in `addTools`, so no new
+  OAuth scope and no re-consent. `callShoppingApi` reaches `/shopping-list/*`
+  for API tokens (GET for the read, POST for commands, mapping in
+  `netlify/lib/mcpShopping.mjs`) and calls `shoppingCommand` directly for OAuth
+  users, whose scope it checks itself because that path skips the router.
+  Verification: 11 MCP tests and 255 API tests pass (2 existing skips), app
+  tests and build green. `npm run test:mcp` now covers every
+  `netlify/tests/*.test.mjs`. OpenAPI needed no change: it documents the REST
+  endpoints, which were already complete.
   See `specs/shopping-mcp.md` for the integration contract and trial steps.
+
+## C — Colors
+
+- [x] **C-1 A recipe may choose its palette** — owner asked 2026-11-27
+  ("consider whether custom color support is a horrible idea or a good one").
+  Verdict and reasoning in `docs/modernization/recipe-palettes.md`: name a
+  palette, never a color, because the app derives tints, highlights and link
+  tones from the pair and an arbitrary pair breaks all of them at once — while
+  choosing among the 71 designed palettes adds no clash the automatic matcher
+  cannot already produce. New optional `palette` field; names are derived from
+  each matcher in `src/common/colors.js` (kept, untouched), so a palette added
+  there gets a name for free. `prepare()` applies it, so list rows, tab chips,
+  swatches and the recipe view all follow. Editor control: a swatch and a
+  dropdown headed "Automatic (carrot)". API accepts and returns it, validates
+  against the names, and `GET /recipes/palettes` lists them with their colors
+  for agents choosing one. "" or null goes back to automatic.
+  The `/recipes/schema` key-set assertion was loosened to "must contain" at the
+  owner's explicit request, so the guide can describe new fields; everything it
+  pinned is still pinned.
+  Verified: 7 palette unit tests, 7 contract tests, 291 app tests, 228 API
+  tests (2 existing skips), build. Browser (fixtures, no network): the chooser,
+  saving, and the palette following through to the list row, tab chip and hero.
+
+## I — Photos for agents
+
+- [x] **I-1 Image interface for API/MCP clients** — owner asked 2026-11-27.
+  Additive, no existing shape or semantics changed. Reads: `imageCount` on
+  every recipe response, `GET /recipes/{id}/images` for captions and sizes,
+  `GET /recipes/{id}/images/{index}` for one picture, opt-in
+  `include=imageCount` on summaries (opt-in because an existing contract test
+  pins the summary field set — left pinned on purpose). Writes: `imageUrls` on
+  create and update, which ADDS photos by public HTTPS link rather than
+  replacing them, and POST/PATCH/DELETE on `/recipes/{id}/images` for adding
+  inline or by link, captioning, reordering and removing. Links are fetched
+  through the existing guarded downloader; budgets mirror the browser editor's
+  (≈3 MB a photo, ≈3.4 MB a recipe) so the app can still save what the API
+  accepted; a failed fetch writes nothing. OpenAPI, `/recipes/schema` and
+  `specs/recipe-images-mcp.md` all describe it. Verified: 15 new contract
+  tests, 222 API tests (2 existing skips), 284 app tests, build, and a
+  standalone function bundle. No real-database writes.
+  Rule 2 asked for a dump before any change to a `netlify/functions` write
+  path; the owner judged that too broad on 2026-11-27 and the rule now names
+  what actually risks stored data. This card writes the same shapes the app
+  already writes, through new paths, so no dump was taken.
+- [ ] **I-2 MCP worker tools** (separate repo, nutrition-tracker Cloudflare
+  worker): `imageUrls` on the existing create/update tools, plus the five
+  image tools in `specs/recipe-images-mcp.md`, then the trial steps there.
+  Planned at the owner's request, not implemented.
+
+## SH — Public recipe sharing
+
+- [x] **SH-1 Harden the existing sharing commands.** The public read accepts
+  the legacy boolean `true` and numeric `1` flags on active recipes. It returns
+  recipe content without top-level account or sync metadata. Only the recipe
+  owner can change visibility, with no upsert or automatic publication of
+  linked recipes. The named recipe keeps the existing `0`/`1` write format.
+  No backfill. This narrows an existing write to the named record, with no
+  stored shape or field meaning change, so no dump is required.
+- [x] **SH-2 Public reader.** Restore existing `/share/:id` links without
+  sign-in or the private library. The route uses the read-only sharing RPC
+  and sends a noindex directive.
+- [x] **SH-3 Owner controls.** Share, copy, and turn off a public link
+  from a saved recipe's title bar. New links contain a revocable token.
+  Older links retain their existing behavior.
+
+## MCP — Gourmet connector
+
+- [x] **MCP-1** Serve stateless Streamable HTTP at `/mcp` through Netlify.
+  Use a Gourmet API token via `Authorization: Bearer` or `X-API-Key`.
+  Search and get require read scope. Create and update require write scope.
+  Recipe results include `gourmetUrl` for a signed-in recipe link.
+- [x] **MCP-2** ChatGPT OAuth on the same Netlify endpoint. Advertise protected
+  resource and authorization metadata. Use ChatGPT-scoped dynamic client
+  registration, a signed-in approval screen, and authorization code with
+  S256 PKCE. Rotate refresh tokens and let the account owner disconnect from
+  Settings. OAuth credentials are scoped to this MCP origin and the approved
+  library. Store grants separately from recipe and API token records. No
+  migration or changes to REST authentication are required.
+- [x] **MCP recipe links after sign-in** — return `/?recipe=SERVER_ID` from
+  the Gourmet MCP. Convert it to an open recipe tab after sign-in and the
+  initial sync. If the identity provider redirects to the app root, resume the
+  new link or an existing hash bookmark from the originating tab's session.
+  The recipe still needs to be in the signed-in account's library. No recipe
+  writes, data migration, or REST contract change.
 
 ## R6 — Cutover
 
@@ -388,4 +583,4 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
 ## Later — each its own small project
 
 Shopping list with MCP endpoints and family sharing
-· sub-recipes · import/export UI · share links · extension (MV3)
+· import/export UI · share links · extension (MV3)

@@ -1,4 +1,5 @@
 // Sync must never let a server recipe choose its own slot in the local cache.
+import { vi, it, expect } from "vitest";
 import Dexie from "dexie";
 import indexedDB from "fake-indexeddb";
 import IDBKeyRange from "fake-indexeddb/lib/FDBKeyRange";
@@ -9,7 +10,7 @@ Dexie.dependencies.IDBKeyRange = IDBKeyRange;
 
 let mockServer = [];
 
-jest.mock("../stores/userStore.js", () => ({
+vi.mock("../stores/userStore.js", () => ({
   user: {
     subscribe(fn) {
       fn({ remoteUser: { dbUser: {} } });
@@ -18,7 +19,7 @@ jest.mock("../stores/userStore.js", () => ({
   },
 }));
 
-jest.mock("./remoteRecipeData.js", () => ({
+vi.mock("./remoteRecipeData.js", () => ({
   RecipeData: () => ({
     async getRecipes({ query } = {}) {
       let result = mockServer;
@@ -91,4 +92,37 @@ it("a second sync updates a changed recipe in place", async () => {
   expect(edited.title).toBe("old 1 EDITED");
   expect(edited.id).toBe(beforeIds["m4"]);
   after.forEach((r) => expect(r.id).toBe(beforeIds[r._id]));
+});
+
+// A recipe written through the API before it stamped last_modified sits in the
+// cache with no timestamp. Once the server does have one, the change has to
+// reach us: an undated cached copy must not read as up to date.
+it("picks up a change to a cached recipe that has no last_modified", async () => {
+  await localRecipeData.connect();
+  await localRecipeData.db.recipes.clear();
+  mockServer = [serverRec("m9", "undated")];
+  delete mockServer[0].last_modified;
+  await recipeData.sync(false, {});
+  let cached = await localRecipeData.getRecipe(undefined, { mongoId: "m9" });
+  expect(cached.last_modified).toBeUndefined();
+
+  mockServer = [{ ...mockServer[0], title: "undated EDITED", last_modified: 3000 }];
+  await recipeData.sync(false, {});
+  let edited = await localRecipeData.getRecipe(undefined, { mongoId: "m9" });
+  expect(edited.title).toBe("undated EDITED");
+  expect(edited.id).toBe(cached.id);
+});
+
+// The other way round there is nothing to compare, so the cache stands: those
+// recipes must not be re-fetched on every sync.
+it("leaves a dated cached copy alone when the server copy has no timestamp", async () => {
+  await localRecipeData.connect();
+  await localRecipeData.db.recipes.clear();
+  mockServer = [serverRec("m10", "dated")];
+  await recipeData.sync(false, {});
+  mockServer = [{ ...serverRec("m10", "server has no stamp") }];
+  delete mockServer[0].last_modified;
+  await recipeData.sync(false, {});
+  let cached = await localRecipeData.getRecipe(undefined, { mongoId: "m10" });
+  expect(cached.title).toBe("dated");
 });

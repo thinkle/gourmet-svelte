@@ -126,3 +126,60 @@ describe("moving lines through groups", () => {
     expect(names(l)).toBe("a g1 g2  b ");
   });
 });
+
+describe("second units in the editor", () => {
+  it("a line shows its second measure and reads it back", async () => {
+    const { parseLine, ingredientLine } = await import("./recipeEdit.js");
+    const ing = parseLine("285 g unsalted butter (2 1/2 sticks)");
+    expect(ing.altAmounts?.[0]).toMatchObject({ amount: 2.5, unit: "sticks" });
+    expect(ingredientLine(ing)).toBe("285 g (2 1/2 sticks) unsalted butter");
+    expect(parseLine(ingredientLine(ing), ing).altAmounts?.[0]).toMatchObject({ amount: 2.5, unit: "sticks" });
+  });
+  it("retyping a line without a second measure drops the old one", async () => {
+    const { parseLine } = await import("./recipeEdit.js");
+    const old = { text: "butter", amount: { amount: 285, unit: "g" }, altAmounts: [{ amount: 2.5, unit: "sticks" }] };
+    expect(parseLine("300 g butter", old).altAmounts).toBeUndefined();
+  });
+  it("findSecondUnits fixes stored lines with the measure still in the text, including in groups", async () => {
+    const { findSecondUnits } = await import("./recipeEdit.js");
+    const list = [
+      { text: "flour", amount: { amount: 240, unit: "g" } },
+      { text: "COFFEE BUTTER:", ingredients: [{ text: "unsalted butter (2 1/2 sticks)", amount: { amount: 285, unit: "g" } }] },
+    ];
+    const set = (p, v) => (p.length === 1 ? (list[p[0]] = v) : (list[p[0]].ingredients[p[1]] = v));
+    expect(findSecondUnits(list, set)).toBe(1);
+    expect(list[1].ingredients[0].text).toBe("unsalted butter");
+    expect(list[1].ingredients[0].altAmounts[0]).toMatchObject({ amount: 2.5, unit: "sticks" });
+    expect(findSecondUnits(list, set)).toBe(0);
+  });
+});
+
+describe("stick and square are units", () => {
+  it("read as the primary measure, with or without a second measure", async () => {
+    const { parseLine } = await import("./recipeEdit.js");
+    expect(parseLine("1 stick cinnamon").amount).toMatchObject({ amount: 1, unit: "stick", standardUnit: "stick" });
+    expect(parseLine("2 squares unsweetened chocolate").amount).toMatchObject({ amount: 2, standardUnit: "square" });
+    const b = parseLine("2 sticks (225 g) butter");
+    expect(b.text).toBe("butter");
+    expect(b.amount).toMatchObject({ amount: 2, standardUnit: "stick" });
+    expect(b.altAmounts[0]).toMatchObject({ amount: 225, unit: "g" });
+  });
+});
+
+describe("understood() shows second measures", () => {
+  it("lists them for the chip beside the line", async () => {
+    const { parseLine, understood } = await import("./recipeEdit.js");
+    expect(understood(parseLine("285g unsalted butter (2 1/2 sticks)"))).toMatchObject({ amount: "285", unit: "g", item: "unsalted butter", also: ["2 ½ sticks"] });
+    expect(understood(parseLine("1 cup flour")).also).toBeUndefined();
+  });
+});
+
+describe("withSecondUnit", () => {
+  it("re-reads an old line that holds a second measure, and leaves others alone", async () => {
+    const { withSecondUnit } = await import("./recipeEdit.js");
+    const old = { text: "unsalted butter (2 1/2 sticks)", amount: { amount: 285, unit: "g" } };
+    expect(withSecondUnit(old).altAmounts[0]).toMatchObject({ amount: 2.5, unit: "sticks" });
+    expect(withSecondUnit({ text: "flour", amount: { amount: 1, unit: "c" } })).toBeNull();
+    expect(withSecondUnit({ ...old, altAmounts: [{ amount: 2.5, unit: "sticks" }] })).toBeNull();
+  });
+});

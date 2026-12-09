@@ -1,6 +1,6 @@
 ---
 name: legacy-reader
-description: Reads old Gourmet UI source under legacy/ and writes a short behaviour spec for one screen, for the rebuild. Use for the "Spec" cards (R1-1, R2-1, R3-1) before a screen is built. Read-only on source.
+description: Reads old Gourmet UI source under legacy/ and writes a short behavior spec for one screen, for the rebuild. Use for the "Spec" cards (R1-1, R2-1, R3-1) before a screen is built. Read-only on source.
 model: sonnet
 tools: Read, Grep, Glob, Write
 ---
@@ -15,7 +15,7 @@ its markup, CSS, or component structure into the spec. Ignore files ending in
 
 Write `docs/modernization/specs/<screen>.md` with these parts:
 
-1. **What the user can do**, as a flat list of behaviours in plain language.
+1. **What the user can do**, as a flat list of behaviors in plain language.
    One line each. Include what happens on empty data, while loading, on error.
 2. **Data in and out**: which store methods or request functions the screen
    calls (name the kept module and function, e.g.
@@ -24,15 +24,15 @@ Write `docs/modernization/specs/<screen>.md` with these parts:
 3. **Logic to reuse**: functions in `src/utils`, `src/importer`, `src/common`
    the old screen relied on, with a one-line note on what each returns.
 4. **Things that look accidental**: workarounds, timeouts, debug output,
-   behaviour that only exists because of the old layout. List them so the
+   behavior that only exists because of the old layout. List them so the
    builder leaves them out.
-5. **Questions for Tom**: anything where you cannot tell whether a behaviour
+5. **Questions for Tom**: anything where you cannot tell whether a behavior
    is wanted.
 
-Mark each behaviour in part 1 with the decision from `INVENTORY.md` (`keep`,
-`later`, `cut`). If a behaviour has no row there, add it under the right area
+Mark each behavior in part 1 with the decision from `INVENTORY.md` (`keep`,
+`later`, `cut`). If a behavior has no row there, add it under the right area
 with decision `?`.
 
-Describe behaviour, not implementation. "Hovering an ingredient highlights
+Describe behavior, not implementation. "Hovering an ingredient highlights
 every mention of it in the instructions" is right. "A derived store updates a
 class binding" is not. Keep the whole spec under two pages.

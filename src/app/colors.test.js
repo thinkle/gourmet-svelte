@@ -23,7 +23,7 @@ describe("getColor: title, then categories, then ingredients", () => {
     expect(getColor(r("Supper", [], ["2 carrots"])).bg).toBe("#ed9121");
     expect(getColor(r("Supper", [], ["1 onion", "2 cloves garlic"])).bg).toBe("#7a4443"); // plain brown
   });
-  it("pineapple is not apple; salmon and crab have their own colours, not the ocean's", () => {
+  it("pineapple is not apple; salmon and crab have their own colors, not the ocean's", () => {
     expect(getColor(r("Pineapple Salsa")).bg).toBe("#f4c430");
     expect(getColor(r("Salmon Cakes")).bg).toBe("#fa8072");
     expect(getColor(r("Crab Cakes")).bg).toBe("#b8201a");
@@ -37,7 +37,7 @@ describe("getColor: title, then categories, then ingredients", () => {
 });
 
 describe("accent and the new fixes", () => {
-  it("an accent defaults to the text colour; a palette can set its own", () => {
+  it("an accent defaults to the text color; a palette can set its own", () => {
     expect(getColor(r("Beef Stew")).accent).toBe(getColor(r("Beef Stew")).fg);
     expect(getColor(r("Christmas Cookies")).accent).toBe("#c8102e");
     expect(getColor(r("Scrambled Eggs")).accent).toBe("#ffb800");
@@ -48,7 +48,11 @@ describe("accent and the new fixes", () => {
   });
   it("milk counts, Milk Street does not", () => {
     expect(getColor(r("Milk Toast")).bg).toBe("#eef2f7");
-    expect(getColor(r("Lomo Saltado | Milk Street")).bg).toBe("#7a4443");
+    // Not milk's #eef2f7. (It was the house brown until lomo saltado joined
+    // the Latin palette.)
+    expect(getColor(r("Lomo Saltado | Milk Street")).bg).not.toBe("#eef2f7");
+    expect(getColor(r("Lomo Saltado | Milk Street")).bg).toBe("#ff7f50");
+    expect(getColor(r("Supper | Milk Street")).bg).toBe("#7a4443");
   });
   it("birthday is bubblegum", () => expect(getColor(r("Birthday Cake")).bg).toBe("#ff9ecb"));
 });

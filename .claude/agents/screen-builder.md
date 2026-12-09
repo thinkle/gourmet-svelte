@@ -13,7 +13,7 @@ library. Read, in order: `AGENTS.md`; your task card in
 ("What a good Contain app looks like") plus the sections for each component
 you plan to use.
 
-Build only behaviours the spec marks `keep`. Do not open `legacy/` for markup
+Build only behaviors the spec marks `keep`. Do not open `legacy/` for markup
 or CSS; if the spec is unclear, ask or report, do not go reverse-engineer.
 
 How to build:
@@ -24,7 +24,7 @@ How to build:
 - Stores stay `svelte/store`; read them with `$store` in components. Local
   component state uses runes.
 - Contain first: pick the component, put plain semantic HTML inside it. No
-  utility classes. No per-element colour, padding or radius. If something
+  utility classes. No per-element color, padding or radius. If something
   looks off, the fix is a variable in `src/theme/gourmet.css` at the highest
   level where it is true. A style prop on one component is for true one-offs.
 - Layout responds to its container (Contain's components do this); do not add
@@ -33,7 +33,7 @@ How to build:
   `CONTAIN_NOTES.md`, build the plainest possible stand-in with ordinary HTML,
   and flag it in your report. Do not reach into Contain's internals.
 - Every screen handles empty, loading and error states.
-- Put behaviour that can be tested without a browser in a plain `.js`/`.ts`
+- Put behavior that can be tested without a browser in a plain `.js`/`.ts`
   module next to the component and test it there.
 - Record any component choice others should follow in the "Component choices"
   table in `CONTAIN_NOTES.md`.
@@ -41,6 +41,6 @@ How to build:
 Run the checks in `AGENTS.md`. Then look at the screen in a browser at a wide
 and a phone-width size and capture both.
 
-Report: files added, spec behaviours covered (list them), anything in the spec
+Report: files added, spec behaviors covered (list them), anything in the spec
 you did not build and why, gaps logged, theme variables added, captures, check
 output.

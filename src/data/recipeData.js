@@ -68,6 +68,22 @@ async function checkForReferences(recipe) {
   }
 }
 
+// Is the cached copy out of date next to the server's?
+//
+// Some stored recipes have no last_modified at all (recipes written through
+// the API before it stamped them). A cached copy with no timestamp used to
+// compare false both ways -- `undefined < 2000` is false -- so it counted as
+// neither new nor stale and no later server change could ever reach the
+// cache. Treat a cached copy we cannot date as stale, which fetches it once
+// and gives it the server's timestamp.
+//
+// When the SERVER copy has no timestamp there is nothing to compare, so leave
+// the cache alone rather than fetching those recipes on every sync.
+function staleLocally(localCopy, remoteRec) {
+  if (typeof remoteRec.last_modified !== "number") return false;
+  return !(localCopy.last_modified >= remoteRec.last_modified);
+}
+
 const recipeData = {
   ...localRecipeData,
   connectRemote: () => remoteRecipeData && true,
@@ -275,9 +291,7 @@ const recipeData = {
         let localCopy = await localRecipeData.getRecipe(undefined, {
           mongoId: remoteRec._id,
         });
-        if (localCopy && localCopy.last_modified < remoteRec.last_modified) {
-          recsToFetch.push(remoteRec);
-        } else if (!localCopy) {
+        if (!localCopy || staleLocally(localCopy, remoteRec)) {
           recsToFetch.push(remoteRec);
         }
       }

@@ -2,9 +2,12 @@
   import { onMount, untrack } from "svelte";
   import { Page, Bar, Container, Input, Select, Option, Text, Inline, TabBar, TabItem, Button, ButtonLink, Dialog } from "contain-css-svelte";
   import { library, reload, loadFixtures, storedRecipe, putRecipe, editorData } from "./library.svelte.js";
-  import { startSession, signIn, signUp, signOut } from "../auth/session.js";
+  import { startSession, signIn, signUp, signOut, user } from "../auth/session.js";
   import WhiskLogo from "../components/WhiskLogo.svelte";
   import CloudSyncIcon from "../components/CloudSyncIcon.svelte";
+  import SettingsDialog from "../screens/account/SettingsDialog.svelte";
+  import SettingsIcon from "../components/SettingsIcon.svelte";
+  import NewUserAgreement from "../screens/account/NewUserAgreement.svelte";
   import BookmarkIcon from "../components/BookmarkIcon.svelte";
   import { search, categoriesOf, prepare } from "./lib.js";
   import { blankRecipe } from "./recipeEdit.js";
@@ -15,9 +18,12 @@
   import ShoppingList from "../screens/shopping/ShoppingList.svelte";
   import { shopping, loadShopping, useLocalOnly } from "./shopping.svelte.js";
   import { buildList } from "./shoppingList.js";
-  import { readRecipeTabs, writeRecipeTabs, hasRecipeTabs, loadTabSession, saveTabSession, bookmarkHash } from "./recipeTabs.js";
+  import RecipeTimerTray from "../components/RecipeTimerTray.svelte";
+  import { recipeTimers } from "./recipeTimers.svelte.js";
+  import { readRecipeTabs, writeRecipeTabs, hasRecipeTabs, loadTabSession, saveTabSession, bookmarkHash, insertBeside, legacyBookmarkHash, recipeLinkHash, takeRecipeBookmark } from "./recipeTabs.js";
 
   let usingFixtures = $state(false);
+  $effect(() => { if (library.status === "signed-out") recipeTimers.length = 0; });
   onMount(async () => {
     if (new URLSearchParams(location.search).has("fixtures")) {
       useLocalOnly(); // fixtures mode never reaches the server, whatever else happens
@@ -30,7 +36,9 @@
   let cat = $state("");
   let sort = $state("modified");
   let viewport = $state(1000);
-  const phone = $derived(viewport < 720);
+  let viewportHeight = $state(1000);
+  // A phone on its side is wide but short: it needs the room just as much.
+  const phone = $derived(viewport < 720 || viewportHeight < 520);
 
   // Several recipes can be open at once, each in its own closeable tab. A
   // tab's key is the recipe's local id, or "new-N" for a recipe not yet saved.
@@ -43,6 +51,11 @@
   let tabAccount = $state(null);
   let bookmarkMode = $state(false);
   let bookmarkOpen = $state(false);
+  let settingsOpen = $state(false);
+  const canOpenSettings = $derived(!usingFixtures && library.account && $user?.remoteUser?.dbUser);
+  $effect(() => {
+    if (!canOpenSettings) settingsOpen = false;
+  });
   let bookmarkUrl = $state("");
   let bookmarkMessage = $state("");
   // Wait for the first sync, including recipes absent from this device's cache.
@@ -57,6 +70,16 @@
     if (!tabsRestored && library.status === "ready" && !library.syncing && !library.error) {
       untrack(() => {
         tabAccount = library.account;
+        const linkHash = recipeLinkHash(location);
+        const pendingHash = takeRecipeBookmark(location);
+        const hash = linkHash ?? legacyBookmarkHash(location.pathname, location.hash) ?? pendingHash;
+        if (hash !== null) {
+          const url = new URL(location.href);
+          url.pathname = "/";
+          if (linkHash) url.searchParams.delete("recipe");
+          url.hash = hash;
+          history.replaceState(history.state, "", url);
+        }
         bookmarkMode = hasRecipeTabs(location.hash);
         restoreTabs(true);
         tabsRestored = true;
@@ -105,8 +128,19 @@
   const hasLocalTabs = $derived(openTabs.some(({ recipe }) => recipe.id != null && !recipe._id));
   $effect(() => { if (tab !== "search" && tab !== "shopping" && !openTabs.some((t) => t.key === tab)) tab = "search"; });
 
+  // What you are looking at, in the browser's title bar. The browser prints
+  // the title at the head of every sheet and offers it as the file name for
+  // "Save as PDF", so an open recipe prints as its own name, not the app's.
+  const appTitle = document.title;
+  $effect(() => {
+    const open = openTabs.find((t) => t.key === tab)?.recipe?.title?.trim();
+    const what = open || (tab === "shopping" ? "Shopping list" : "");
+    document.title = what ? `${what} — ${appTitle}` : appTitle;
+  });
+
   function openRecipe(r) {
-    if (!openIds.includes(r.id)) openIds.push(r.id);
+    // Beside the recipe it was opened from, not at the end of the strip.
+    if (!openIds.includes(r.id)) openIds = insertBeside(openIds, r.id, tab);
     tab = r.id;
   }
   function newRecipe() {
@@ -159,45 +193,52 @@
   });
 </script>
 
-<svelte:window bind:innerWidth={viewport} onhashchange={hashChanged} />
+<svelte:window bind:innerWidth={viewport} bind:innerHeight={viewportHeight} onhashchange={hashChanged} />
 
-<Page>
+<Page hideFooter={!recipeTimers.length}>
+  {#snippet footer()}<RecipeTimerTray />{/snippet}
+
   {#snippet header()}
     <!-- On a phone an open recipe gets the whole screen: the brand bar steps aside. -->
     {#if !(phone && tab !== "search" && tab !== "shopping")}
       <Bar primary class="gourmet-topbar">
         <h1 class="brand"><img src="/images/cookie.png" alt="" />Gourmet</h1>
-        {#if library.status !== "signed-out"}
-          <Inline>
-            {#if !usingFixtures}
-              <Button onclick={reload} disabled={library.syncing || library.status !== "ready"}
-                aria-label="Sync recipes with the cloud" aria-busy={library.syncing} title="Sync recipes with the cloud">
-                {#snippet icon()}<CloudSyncIcon />{/snippet}
-                <span class="topbar-action-label">{library.syncing ? "Syncing…" : "Sync recipes"}</span>
-              </Button>
-            {/if}
-            {#if library.status === "ready"}
-              <Button onclick={showBookmark} aria-label="Bookmark open recipes" title="Bookmark open recipes">
-                {#snippet icon()}<BookmarkIcon />{/snippet}
-                <span class="topbar-action-label">Bookmark link</span>
-              </Button>
-            {/if}
-            {#if !usingFixtures}
-              <Button onclick={signOut}>Sign out</Button>
-            {/if}
-          </Inline>
-        {/if}
+        <Inline>
+          {#if !usingFixtures && library.status !== "agreement"}
+            <Button onclick={reload} disabled={library.syncing || library.status === "signing-in" || library.status === "loading"}
+              aria-label="Sync recipes with the cloud" aria-busy={library.syncing} title="Sync recipes with the cloud">
+              {#snippet icon()}<CloudSyncIcon />{/snippet}
+              <span class="topbar-action-label">{library.syncing ? "Syncing…" : "Sync recipes"}</span>
+            </Button>
+          {/if}
+          {#if library.status === "ready"}
+            <Button onclick={showBookmark} aria-label="Bookmark open recipes" title="Bookmark open recipes">
+              {#snippet icon()}<BookmarkIcon />{/snippet}
+              <span class="topbar-action-label">Bookmark link</span>
+            </Button>
+          {/if}
+          {#if canOpenSettings}
+            <Button aria-label="Settings" title="Settings" onclick={() => (settingsOpen = true)}>
+              {#snippet icon()}<SettingsIcon />{/snippet}
+              <span class="topbar-action-label">Settings</span>
+            </Button>
+          {:else if !usingFixtures && library.status !== "signed-out"}
+            <Button onclick={signOut}>Sign out</Button>
+          {/if}
+        </Inline>
       </Bar>
     {/if}
-    {#if library.status === "ready" && library.error}
+    {#if library.status === "ready" && library.needsSignIn}
+      <p role="status">Sign in to sync your recipes. <Button onclick={signIn}>Sign in</Button></p>
+    {:else if library.status === "ready" && library.error}
       <p role="status"><Text warning>Showing saved recipes. Sync failed: {library.error}</Text></p>
     {/if}
     {#if library.status === "ready"}
       <TabBar class="gourmet-tabs">
         <TabItem active={tab === "search"} onclick={() => (tab = "search")}
-          style="--tab-indicator-color: var(--primary-bg)">Recipes</TabItem>
+          style="--tab-indicator-color: var(--primary-color)">Recipes</TabItem>
         <TabItem active={tab === "shopping"} onclick={() => (tab = "shopping")}
-          style="--tab-indicator-color: var(--primary-bg)">Shopping list{shopCount ? ` (${shopCount})` : ""}</TabItem>
+          style="--tab-indicator-color: var(--primary-color)">Shopping list{shopCount ? ` (${shopCount})` : ""}</TabItem>
         {#each openTabs as { key, recipe: r } (key)}
           <TabItem active={tab === key} onclick={() => (tab = key)} onclose={() => closeRecipe(key)}
             closeLabel="Close {r.title}" title={dirty[key] ? `${r.title} (unsaved changes)` : r.title}
@@ -220,6 +261,10 @@
         <Inline><Button primary onclick={signIn}>Log in</Button><Button onclick={signUp}>Sign up</Button></Inline>
       </div>
     </Container>
+  {:else if library.status === "agreement"}
+    {#key $user}
+      <NewUserAgreement onaccept={() => user.markNotNew()} />
+    {/key}
   {:else if library.status === "signing-in" || library.status === "loading"}
     <Container maxWidth="32rem" height="auto">
       <div class="loading">
@@ -229,15 +274,20 @@
     </Container>
   {:else if library.status === "error"}
     <Container maxWidth="32rem" height="auto">
-      <h2>Could not load your recipes</h2>
-      <p>{library.error}</p>
-      <Inline><Button primary onclick={reload}>Try again</Button><Button onclick={signOut}>Sign out</Button></Inline>
+      {#if library.needsSignIn}
+        <h2>Sign in to sync your recipes</h2>
+        <Button primary onclick={signIn}>Sign in</Button>
+      {:else}
+        <h2>Could not load your recipes</h2>
+        <p>{library.error}</p>
+        <Inline><Button primary onclick={reload}>Try again</Button><Button onclick={signOut}>Sign out</Button></Inline>
+      {/if}
     </Container>
   {:else}
     <!-- Every open recipe stays mounted, so each keeps its scroll position and multiplier. -->
     {#each openTabs as { key, recipe: r } (key)}
       <div class="tab-panel" hidden={tab !== key}>
-        <RecipeView recipe={r}
+        <RecipeView recipes={library.recipes} profile={usingFixtures ? null : $user} onopen={openRecipe} recipe={r}
           stored={() => (key in drafts ? blankRecipe() : storedRecipe(key))}
           startEditing={key in drafts}
           suggestions={categories}
@@ -275,6 +325,15 @@
 </Page>
 
 <ConfirmHost />
+
+{#if settingsOpen && canOpenSettings}
+  {#key $user}
+    {#key library.account}
+      <SettingsDialog profile={$user} name={library.who} onsave={(name) => user.setName(name)}
+        onsignout={signOut} onclose={() => (settingsOpen = false)} />
+    {/key}
+  {/key}
+{/if}
 
 {#if bookmarkOpen}
   <Dialog open modal onclose={() => (bookmarkOpen = false)} aria-label="Bookmark open recipes" class="recipe-bookmark-dialog">

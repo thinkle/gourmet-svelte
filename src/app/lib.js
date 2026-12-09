@@ -1,12 +1,13 @@
 import { surfaceVars } from "contain-css-svelte";
 
-// Gourmet's own colour logic: chocolate is brown, lemon is yellow, Halloween is black and orange.
-import { getColor, wordColors } from "../common/colors.js";
+// Gourmet's own color logic: chocolate is brown, lemon is yellow, Halloween is black and orange.
+import { wordColors } from "../common/colors.js";
+import { paletteFor } from "./palettes.js";
 // Gourmet's own ingredient matcher: wraps mentions of an ingredient in the
 // text with <ing target="ingredient text">…</ing>.
 import { parseIngredients } from "../utils/ingredientUtils.js";
 
-/** A category's colour, from the same code as recipes: "Dessert" is always pink. */
+/** A category's color, from the same code as recipes: "Dessert" is always pink. */
 export function catColor(name = "") {
   const hit = wordColors.find((wc) => name.match(wc.matcher));
   return hit ? hit.color : null;
@@ -53,7 +54,8 @@ export function prepare(r) {
     flat,
     ingText: flat.map((i) => i.text ?? "").join(" ").toLowerCase(),
     bodyText: (r.text ?? []).map((t) => text(t?.body)).join(" ").toLowerCase(),
-    color: getColor(r),
+    // The palette the recipe names, else the one its own words choose.
+    color: paletteFor(r),
     image: (r.images ?? []).map((im) => im?.thumbnailUrl || im?.url).find((u) => typeof u === "string" && u.startsWith("data:image")) ?? null,
     photo: (r.images ?? []).map((im) => im?.url).find((u) => typeof u === "string" && u.startsWith("data:image")) ?? null,
   };
@@ -63,7 +65,7 @@ export const categoriesOf = (list) => [...new Set(list.flatMap((r) => r.cats))].
 export const stars = (n) => (n ? "★".repeat(Math.max(1, Math.round(n / 2))) : "");
 export { text };
 
-// The per-recipe colour as an app-defined Contain role: its pair and its pins,
+// The per-recipe color as an app-defined Contain role: its pair and its pins,
 // written where the role is applied (a pin at :root cannot see --recipe-fg).
 // recipe-color is a text mixing ingredient; recipe-bg/fg are the filled pair.
 // The theme maps these to local primary tokens before a Surface resolves them.
@@ -94,8 +96,14 @@ export function sourceItems(r) {
     if (n && !isLink(n)) named.push({ label: n.replace(/^www\./i, ""), url: u });
     else if (u) links.push({ label: site(u), url: u });
   }
-  const bare = named.filter((x) => !x.url);
-  if (bare.length === 1 && links.length) bare[0].url = links.shift().url;
+  // Give every name that has no link one of the leftovers, in order: the
+  // importer stores the page's link apart from the names on it, and two
+  // names (an author and a publication) used to leave the link unattached,
+  // showing a bare hostname next to names that were not clickable.
+  for (const name of named) {
+    if (name.url || !links.length) continue;
+    name.url = links.shift().url;
+  }
   const seen = new Set();
   return [...named, ...links].filter((x) => !seen.has(x.label) && seen.add(x.label));
 }

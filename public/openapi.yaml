@@ -3,7 +3,16 @@ info:
   title: Gourmet Recipe API
   version: 1.0.0
   description: |
-    Manage a personal Gourmet recipe database. Authenticate with Bearer token.
+    Manage a personal Gourmet recipe database. Authenticate with a Gourmet API
+    token. Tokens have no built-in expiration and can be reused until revoked.
+
+    When presenting a recipe in chat, include an "Open in Gourmet" link built
+    from the recipe's server `_id` and the origin of the Gourmet web app you
+    use. For example:
+    `https://dev.gourmetrecipemanager.com/?recipe=RECIPE_ID`.
+    URL-encode the server ID. The link opens the recipe for
+    a signed-in user who has access to it. Use an existing public share URL
+    when the recipient needs access without signing in.
 
     Ingredients: send `{amount, unit, ingredient}` when you know the parts
     (e.g. `{"amount": 1.5, "unit": "cups", "ingredient": "flour, sifted"}`).
@@ -27,6 +36,19 @@ info:
     body format, the HTML subset and scalable `<amount>` markup.
 
     GET /recipes/schema returns this in machine-readable form.
+
+    Colours: a recipe wears a palette Gourmet reads off its own words. Set
+    `palette` to one of the names from GET /recipes/palettes to choose
+    instead; there are no free colours, by design.
+
+    Photos: a recipe's pictures are stored with it, so they never travel in a
+    recipe response -- read `imageCount`, and GET /recipes/{id}/images for
+    captions and sizes. To give a recipe a photo, send `imageUrls` with a
+    public HTTPS link when you create or update it (the server fetches and
+    stores the picture, and these ADD rather than replace), or POST
+    /recipes/{id}/images with `url` or an inline `dataUrl`. The first photo is
+    the one the app shows. Ask for `include=imageCount` on a summary query to
+    find the recipes that have no photo yet.
 
     Shopping: GET /shopping-list first for the merged list and exact item keys.
     Use the shopping commands to change this list without replacing its stored
@@ -194,9 +216,12 @@ paths:
       description: |
         Maintenance pass for recipes saved before the API parsed ingredients
         server-side, which stored a whole line in the name field with no
-        amount. Repairs what it can and skips anything ambiguous. Does not
-        change last_modified. Dry run unless `dryRun` is false; works in
-        batches, so page with `offset` until the reply says `done`.
+        amount. Repairs what it can and skips anything ambiguous. Leaves
+        last_modified alone, so sort-by-recently-modified is preserved; a
+        repaired recipe that has no last_modified is given one (reported as
+        `recipesDated`), since otherwise no client cache can see the repair.
+        Dry run unless `dryRun` is false; works in batches, so page with
+        `offset` until the reply says `done`.
       security:
         - BearerAuth: []
       requestBody:
@@ -237,6 +262,11 @@ paths:
                     type: boolean
                   recipesChanged:
                     type: integer
+                  recipesDated:
+                    type: integer
+                    description: >-
+                      Of the recipes written, how many had no last_modified
+                      and were given one so clients re-fetch them.
                   ingredientsChanged:
                     type: integer
                   stillUnparsedCount:
@@ -264,6 +294,159 @@ paths:
             application/json:
               schema:
                 type: integer
+  /.netlify/functions/api/recipes/palettes:
+    get:
+      summary: The palettes a recipe can wear
+      operationId: listRecipePalettes
+      description: |
+        Every palette with its colours. A recipe's `palette` field is one of
+        these names; leave it out and Gourmet chooses from the recipe itself.
+        Colours cannot be given as hex: each palette is a designed,
+        contrast-checked pair the app derives its other tones from, and a page
+        of recipe cards stays calm because every palette on it was drawn by
+        the same hand. Scope recipes:read.
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Every palette, in the order the automatic matcher tries them.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  palettes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                          examples: ["chocolate"]
+                        bg:
+                          type: string
+                        fg:
+                          type: string
+                        accent:
+                          type: string
+  /.netlify/functions/api/recipes/{id}/images:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: The recipe's _id, as search or GET returned it.
+    get:
+      summary: List a recipe's photos (no image data)
+      operationId: listRecipeImages
+      description: |
+        What photos this recipe has: position, caption, type and size, without
+        the pictures themselves. Recipe responses never carry image data, so
+        this (or `imageCount` on a recipe) is how a client knows a recipe has
+        a photo. Scope recipes:read.
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          $ref: "#/components/responses/RecipeImageList"
+    post:
+      summary: Add a photo to a recipe
+      operationId: addRecipeImage
+      description: |
+        Give a recipe a picture. Send `url` -- a public HTTPS link -- and the
+        server fetches the picture and stores the bytes, so the recipe keeps
+        its photo when the link rots; or send `dataUrl` for a picture you
+        already hold. `caption` is optional; `index` says where it goes (0
+        makes it the recipe's main photo), otherwise it is added at the end.
+        `images: [...]` adds up to 4 at once. The first photo is the one the
+        app shows. Nothing is written if a picture cannot be fetched or is
+        too large. Scope recipes:write.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecipeImageAddRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/RecipeImageList"
+  /.netlify/functions/api/recipes/{id}/images/{index}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: index
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 0
+        description: The photo's position, as listRecipeImages reported it.
+    get:
+      summary: Get one photo, with its image data
+      operationId: getRecipeImage
+      description: |
+        This one call returns the picture itself, as `url` (a data URL). It
+        can be megabytes; list the images first and fetch one only when you
+        need to look at it. Scope recipes:read.
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: One photo, including its image data.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/RecipeImageInfo"
+                  - type: object
+                    properties:
+                      _id:
+                        type: string
+                      url:
+                        type: string
+                        description: The picture, as a data URL.
+    patch:
+      summary: Re-caption or move a photo
+      operationId: updateRecipeImage
+      description: |
+        `caption` replaces this photo's caption (an empty string clears it);
+        `index` moves it (0 makes it the main photo). Send either or both.
+        Scope recipes:write.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                caption:
+                  type: string
+                  maxLength: 500
+                index:
+                  type: integer
+                  minimum: 0
+      responses:
+        "200":
+          $ref: "#/components/responses/RecipeImageList"
+    delete:
+      summary: Remove a photo from a recipe
+      operationId: deleteRecipeImage
+      description: |
+        Takes this photo off the recipe and leaves the rest of it alone.
+        Scope recipes:write.
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          $ref: "#/components/responses/RecipeImageList"
   /.netlify/functions/api/shopping-list:
     get:
       summary: Read the merged shopping list
@@ -406,6 +589,21 @@ components:
             properties:
               error:
                 type: string
+    RecipeImageList:
+      description: The recipe's photos, without the pictures themselves.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              _id:
+                type: string
+              imageCount:
+                type: integer
+              images:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RecipeImageInfo"
   securitySchemes:
     BearerAuth:
       type: http
@@ -709,6 +907,45 @@ components:
           type: number
           minimum: 0
           maximum: 5
+        palette:
+          type: string
+          description: |
+            The name of the palette this recipe wears, from
+            GET /recipes/palettes ("chocolate", "christmas", "ocean"). Omit it
+            and Gourmet picks from the recipe's own words, which is right most
+            of the time; name one when that misses, or when you are writing a
+            recipe and want it to look like itself. "" or null goes back to the
+            automatic choice. A name that is not a palette is a 400.
+          examples: ["christmas"]
+        imageUrls:
+          description: |
+            Photos to put on this recipe, by public HTTPS link (or an inline
+            data URL). The server fetches each one and stores the picture, so
+            a recipe can be created with its photo in a single call. These are
+            ADDED: on an update they join the photos already there rather than
+            replacing them, which is the one place a field on this API does
+            not replace what is stored. Up to 4 per request, each about 3 MB
+            at most. Use the /images endpoints to caption, reorder or remove.
+            Nothing is written if a picture cannot be fetched.
+          oneOf:
+            - type: string
+            - type: array
+              maxItems: 4
+              items:
+                oneOf:
+                  - type: string
+                  - $ref: "#/components/schemas/RecipeImageAddRequest"
+        images:
+          type: array
+          description: |
+            Stored photo objects ({url, caption}), where url holds the picture
+            itself as a data URL. ALWAYS EMPTY in a response -- image data is
+            never sent back with a recipe -- so read `imageCount` and the
+            /recipes/{id}/images endpoints instead. Sending it replaces every
+            photo on the recipe; prefer `imageUrls` or POST .../images, which
+            add. An update that does not mention it keeps the photos.
+          items:
+            $ref: "#/components/schemas/Image"
     Recipe:
       allOf:
         - $ref: "#/components/schemas/RecipeInput"
@@ -716,6 +953,11 @@ components:
           properties:
             _id:
               type: string
+            imageCount:
+              type: integer
+              description: |
+                How many photos this recipe has. `images` comes back empty
+                whatever this says: ask /recipes/{id}/images about them.
             owner:
               type: object
               properties:
@@ -729,12 +971,43 @@ components:
           description: A whole ingredient line, e.g. "1 1/2 cups flour, sifted".
         - $ref: "#/components/schemas/StructuredIngredient"
         - $ref: "#/components/schemas/IngredientGroup"
+    LinkedRecipeIngredient:
+      type: object
+      description: |
+        Another recipe as an ingredient. Search or GET the target first and use
+        its exact _id in reference. text is a display label, not a lookup key.
+        amount.amount is a batch multiplier (1 = the whole target recipe,
+        0.5 = half), not a number of servings or a weight/volume conversion.
+        Omit amount for one batch. Shopping expands nested references and skips
+        circular edges. A name, URL or ID in instructions does not create a link.
+        On update, GET first and resend the entire ingredients array, preserving
+        reference on existing links. MCP tools must accept ingredient objects;
+        tools limited to string arrays cannot create these links.
+      required: [text, reference]
+      properties:
+        text:
+          type: string
+        reference:
+          type: string
+          description: Exact target recipe _id from the API, never a browser-local id.
+        amount:
+          $ref: "#/components/schemas/Amount"
+      example:
+        text: Apple filling
+        reference: recipe-id-from-search
+        amount: {amount: 1}
     StructuredIngredient:
       type: object
       description: |
         The preferred shape. `ingredient` is the name and prep only -- keep the
         amount and unit out of it.
       properties:
+        reference:
+          type: string
+          description: Linked recipe _id. See LinkedRecipeIngredient for batch semantics and examples.
+        text:
+          type: string
+          description: Canonical ingredient label; also accepted instead of ingredient.
         ingredient:
           type: string
           description: Ingredient name and prep, e.g. "flour, sifted".
@@ -745,6 +1018,7 @@ components:
           oneOf:
             - type: number
             - type: string
+            - $ref: "#/components/schemas/Amount"
         unit:
           type: string
           description: e.g. "cups", "tbsp", "cloves".
@@ -798,6 +1072,9 @@ components:
       type: object
       description: The canonical stored shape, as returned by GET requests.
       properties:
+        reference:
+          type: string
+          description: Optional target recipe _id; amount.amount is a batch multiplier. Preserve on update.
         text:
           type: string
           description: The ingredient name only, with amount and unit removed.
@@ -904,6 +1181,54 @@ components:
           type: number
         text:
           type: string
+    RecipeImageInfo:
+      type: object
+      description: One photo on a recipe, described rather than sent.
+      properties:
+        index:
+          type: integer
+          description: Its position; 0 is the recipe's main photo.
+        caption:
+          type: string
+        contentType:
+          type: string
+          nullable: true
+          examples: ["image/jpeg"]
+        bytes:
+          type: integer
+          description: Roughly how big the stored picture is.
+        width:
+          type: number
+        height:
+          type: number
+        link:
+          type: string
+          description: Present only for an old entry that holds a link instead of a picture.
+    RecipeImageAddRequest:
+      type: object
+      description: |
+        One photo (url or dataUrl, never both), or several under `images`.
+      properties:
+        url:
+          type: string
+          description: A public HTTPS link to a jpeg, png, webp, gif or avif. Fetched and stored.
+          examples: ["https://example.com/apple-pie.jpg"]
+        dataUrl:
+          type: string
+          description: The picture inline, e.g. "data:image/jpeg;base64,...".
+        caption:
+          type: string
+          maxLength: 500
+        index:
+          type: integer
+          minimum: 0
+          description: Where to put it; 0 makes it the main photo. Added at the end by default.
+        images:
+          type: array
+          maxItems: 4
+          description: Several photos in one call; each entry is a url/dataUrl object.
+          items:
+            type: object
     Image:
       type: object
       properties:

@@ -1,11 +1,7 @@
-// The session: the only place that talks to Netlify Identity.
-//
-// For now this is a thin bridge from the Identity widget to the kept user
-// store (`stores/userStore.js`), which is what the request layer reads. Card
-// R0-7 replaces it with a proper module (token refresh per request, 401
-// retry); nothing outside this file should need to change when it does.
+// Netlify Identity owns the persisted session and refresh credentials.
 import netlifyIdentity from "netlify-identity-widget";
 import { user } from "../stores/userStore.js";
+import { rememberRecipeBookmark } from "../app/recipeTabs.js";
 
 let started = false;
 
@@ -18,9 +14,18 @@ export function startSession() {
   netlifyIdentity.init();
 }
 
-export const signIn = () => netlifyIdentity.open("login");
-export const signUp = () => netlifyIdentity.open("signup");
-export const signOut = () => netlifyIdentity.logout();
+function openIdentity(mode) {
+  rememberRecipeBookmark(location);
+  return netlifyIdentity.open(mode);
+}
+
+export const signIn = () => openIdentity("login");
+export const signUp = () => openIdentity("signup");
+export function signOut() {
+  user.logout();
+  return netlifyIdentity.logout();
+}
+
 /** Live shopping refreshes the Identity JWT for each request without copying auth state. */
 export async function getToken() {
   const identityUser = netlifyIdentity.currentUser();

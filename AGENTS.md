@@ -20,21 +20,43 @@ scratch on Svelte 5 + Contain while the logic and API are kept. Read
    Mongo only). Do not run scripts, migrations or bulk writes against it; write
    the script, Tom runs it. Do not create, edit or delete recipes in a deployed
    or local app except a scratch recipe you made for the check and remove
-   afterwards. Any change to stored recipe shape or to
-   `netlify/functions` write paths needs a dump first
-   (`scripts/migrate/dump.mjs`). Do not print or commit `MONGO_*` values or
-   API tokens.
-3. **Branches.** `dev` is the rebuild (dev.gourmetrecipemanager.com); `master`
-   is the old app in production. Never commit to either. Task work goes on
-   `rb/<task-id>-short-name`, branched from `dev`, and merges by pull request
-   into `dev`. The MCP in daily use talks to the `dev` deploy, so `dev` must
-   always build and its REST API must always work (rule 1). Do not push, merge
-   or deploy unless asked.
-4. **One task, one PR.** Stay inside what the card names. If the task needs a
-   change elsewhere, stop and report it.
+   afterwards. Do not print or commit `MONGO_*` values or API tokens.
+
+   **When to dump first** (`scripts/migrate/dump.mjs`, run by Tom; clarified
+   2026-11-27). A dump is insurance against losing or mangling what is already
+   stored, so ask for one when a change could reach recipes nobody is looking
+   at:
+   - a migration, backfill, repair pass or any bulk write;
+   - a change to what a stored field means, or to its shape, where existing
+     documents would have to be read or rewritten differently;
+   - a change to how an existing write path merges or replaces
+     (`updateRecipe`, `applyRecipeUpdate`, the sync reconciliation): a recipe
+     the caller did not mean to touch could change;
+   - deleting or renaming a stored field.
+
+   A dump is **not** needed to add a new way to write the same shapes the app
+   already writes: a new endpoint, a new optional field, a new validation that
+   can only refuse a write. Those can only affect the recipe the caller named,
+   and only in the way the caller asked for. Say in the task card which of
+   these it was.
+3. **Branches and delivery.** `dev` is the rebuild
+   (dev.gourmetrecipemanager.com); `master` is the old app in production.
+   Never commit directly to `master`. For small fixes, commit directly to
+   `dev`; no PR is required (owner preference, 2026-11-26). Larger task work
+   goes on `rb/<task-id>-short-name`, branched from `dev`, and merges by PR.
+   All completed changes must be committed and pushed; do not leave work
+   only on this laptop. Use the deployed dev site for manual testing, not a
+   local dev server. Local build and automated test commands remain required.
+   A push to `dev` triggers its Netlify deployment: wait for it and verify
+   the deployed version before reporting the fix as available. The MCP in
+   daily use talks to dev, so it must always build and its REST API must
+   always work (rule 1). Do not merge larger task branches or deploy to
+   production without an explicit request.
+4. **One task, one PR (or one commit for a small fix).** Stay inside what the
+   card names. If the task needs a change elsewhere, stop and report it.
 5. **`legacy/` is reference only.** It is the old UI. Never edit it, never
    import from it, never copy its markup or CSS into new code. Only the
-   `legacy-reader` agent reads it, to write behaviour specs.
+   `legacy-reader` agent reads it, to write behavior specs.
 6. **Kept logic is not yours to change.** `src/utils`, `src/importer`,
    `src/stores`, `src/data`, `src/common` are reused as they are. Import them.
    If one looks wrong, report it; do not patch or reimplement it.

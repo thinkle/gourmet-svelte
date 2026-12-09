@@ -181,6 +181,8 @@ const UNIT_SYNONYMS = {
     "package":["pkg.",   "package",  "Package", "packages", "Packages", "pkg", "Pkg.", "pack"],
     "slice": ["slice",  "slices"],
     "bunch": ["bunch",  "bunches"],
+    "stick": ["stick",  "sticks"],   // butter, cinnamon
+    "square":["square", "squares"],  // chocolate
 }
 
 // Python defaults/defaults_en.py:687–719. JavaScript needs arrays, not

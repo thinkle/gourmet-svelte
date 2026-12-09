@@ -17,17 +17,18 @@ editing it. Use conditional writes of the specific shopping fields rather than
 replacing the whole recipe document. Preserve cart, pantry, image and live-sync
 metadata. Update `last_modified` and `last_remote_save` for browser cache sync.
 
-The actual MCP tool registrations live outside this repository; their location
-has been requested from the owner. API/OpenAPI and contract tests can proceed
-independently; do not report the connected MCP as updated until registrations
-are implemented and verified there.
+The MCP tool registrations are in this repository, not a separate one: an
+earlier note here said otherwise and was wrong, which is why the tools lagged
+the API by one card. The server is `netlify/functions/mcp.js` (route `/mcp`)
+with its tools in `netlify/lib/recipeMcp.mjs`, and it is the same deployment as
+the REST API it calls. Both halves now ship together.
 
 ## HTTP and MCP integration
 
 All paths are below `/.netlify/functions/api`, use the existing Bearer token,
 and return the current `ShoppingListResponse` after each successful command.
 
-| Suggested MCP tool | Method and path | Arguments |
+| MCP tool | Method and path | Arguments |
 | --- | --- | --- |
 | `get_shopping_list` | `GET /shopping-list` | optional `listId` query |
 | `add_shopping_item` | `POST /shopping-list/items/add` | `text`, optional `listId` |

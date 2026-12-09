@@ -1,12 +1,16 @@
 <script>
   // The head of the recipe page. A photo, if there is one, is shown at its own
   // shape: a wide one runs across the top of the page, a tall one stands beside
-  // the title. The recipe's colour is the title band; below it the facts are
-  // labelled (Prep, Cook, Makes ...) and the categories get a row of their own.
-  import { Surface, Text } from "contain-css-svelte";
+  // the title. The recipe's color is the title band; below it the facts are
+  // labeled (Prep, Cook, Makes ...) and the categories get a row of their own.
+  import { Button, Surface, Text } from "contain-css-svelte";
+  import AmountInput from "../../components/AmountInput.svelte";
   import CategoryTag from "../../components/CategoryTag.svelte";
   import { fmtTime, stars, recipeRole, sourceItems } from "../../app/lib.js";
-  let { recipe } = $props();
+  import { floatToFrac } from "../../utils/numbers.js";
+  // A yield scaled by the multiplier: "24 cookies" x 2 -> "48 cookies".
+  const scaled = (n) => (Number(n) > 0 ? floatToFrac(Number(n) * mult) : (n ?? ""));
+  let { recipe, mult = $bindable(1), onedit, onshare, onstarttimer } = $props();
 
   // "preptime", "Cook time", "total" -> "Prep", "Cook", "Total"
   const label = (n) => {
@@ -15,7 +19,14 @@
   };
   const times = $derived(
     (recipe.times ?? [])
-      .map((t) => ({ label: label(t.name), value: t.seconds ? fmtTime(t.seconds) : (t.text ?? "") }))
+      .map((t) => {
+        const seconds = Number(t.seconds);
+        const timed = Number.isFinite(seconds) && seconds > 0;
+        return {
+          label: label(t.name), seconds: timed ? seconds : null,
+          value: timed ? (seconds < 60 ? `${seconds} sec` : fmtTime(seconds)) : (t.text ?? ""),
+        };
+      })
       .filter((t) => t.value),
   );
   const yields = $derived((recipe.yields ?? []).filter((y) => y?.amount || y?.unit));
@@ -36,20 +47,44 @@
     <figure><img src={recipe.photo} alt="" {onload} /></figure>
   {/if}
   <div class="info">
-    <Surface colorRole="recipe" class="band"><h1>{recipe.title}</h1></Surface>
+    <Surface colorRole="recipe" class="band">
+      <h1>{recipe.title}</h1>
+      {#if onedit || onshare}
+        <div class="band-actions">
+          {#if onshare}<Button class="band-action" onclick={onshare}>Share</Button>{/if}
+          {#if onedit}<Button class="band-action" onclick={onedit}>Edit</Button>{/if}
+        </div>
+      {/if}
+    </Surface>
     {#if cats.length}
       <ul class="cats" aria-label="Categories">{#each cats as c}<li><CategoryTag name={c} /></li>{/each}</ul>
     {/if}
     {#if hasFacts}
       <dl class="facts">
         {#if recipe.rating}<div><dt>Rating</dt><dd class="stars"><Text primary>{stars(recipe.rating)}</Text></dd></div>{/if}
-        {#each times as t}<div><dt>{t.label}</dt><dd>{t.value}</dd></div>{/each}
-        {#each yields as y}<div><dt>Makes</dt><dd>{y.amount ?? ""} {y.unit ?? ""}</dd></div>{/each}
+        {#each times as t}
+          <div><dt>{t.label}</dt><dd>
+            {#if t.seconds && onstarttimer}
+              <button type="button" class="recipe-time" aria-label="Start {t.label} timer for {t.value}"
+                onclick={() => onstarttimer(`${t.label} · ${t.value}`, t.seconds)}>{t.value}</button>
+            {:else}{t.value}{/if}
+          </dd></div>
+        {/each}
+        {#each yields as y}
+          <div><dt>Makes</dt>
+            <!-- A yield with a number scales the recipe: "for 30 empanadas" is x 1 1/4. -->
+            <dd>{#if Number(y.amount) > 0}
+              <AmountInput times={false} unit={y.unit ?? ""} label="Scale the recipe to this many {y.unit || 'servings'}"
+                bind:value={() => Number(y.amount) * mult, (v) => (mult = v / Number(y.amount))} />
+            {:else}{scaled(y.amount)} {y.unit ?? ""}{/if}</dd></div>
+        {/each}
       </dl>
     {/if}
     {#if sources.length}
       <p class="sources"><Text muted>From</Text>
-        {#each sources as s, i}{#if i}, {/if}{#if s.url}<a href={s.url}>{s.label}</a>{:else}{s.label}{/if}{/each}
+        <!-- The separator is an expression: a literal ", " here loses its
+             trailing space to whitespace trimming at the block boundary. -->
+        {#each sources as s, i}{#if i}{", "}{/if}{#if s.url}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>{:else}{s.label}{/if}{/each}
       </p>
     {/if}
   </div>
@@ -73,10 +108,28 @@
     box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.18);
   }
   .info { display: grid; gap: 0.9rem; align-content: start; }
+  /* Edit belongs to the recipe, so it rides in the title band, at the end of
+     the title's own line, the way the app's own actions ride in the top bar. */
   .info :global(.band) {
+    display: flex;
+    align-items: start;
+    gap: 1rem;
     padding: 0.9rem 1.25rem 1rem;
     border-radius: 0.75rem;
     border-inline-start: 0.5rem solid var(--recipe-accent);
+  }
+  h1 { flex: 1; min-width: 0; }
+  .band-actions { display: flex; flex-wrap: wrap; justify-content: end; }
+  /* Quiet until you point at it: the band's own color, not a slab on top. */
+  .info :global(.band-action) {
+    flex: none;
+    --button-bg: transparent;
+    --button-fg: color-mix(in oklab, currentColor 72%, transparent);
+    --button-border-color: transparent;
+    --button-box-shadow: none;
+    --button-hover-bg: color-mix(in oklab, currentColor 18%, transparent);
+    --button-hover-fg: currentColor;
+    --button-hover-filter: none;
   }
   h1 {
     margin: 0;

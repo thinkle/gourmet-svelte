@@ -1,19 +1,13 @@
-/* Spike theme: the app-level look. Everything else is Contain's defaults. */
+/* The app-level look: how Gourmet is shaped. Everything else is Contain's
+   defaults -- and every color the app names is in scheme.css, which writes
+   each one for daylight and for the dark. Keep raw colors out of this file
+   and out of components: name them there, so a theme can replace the scheme
+   without touching any of this, and the typography below without touching
+   the colors. */
 :root {
-  /* Old Gourmet: warm paper, Noto Sans for the interface, Lora for recipes. */
-  --bg: #fefffa;
-  --fg: #2b2622;
+  /* Old Gourmet: Noto Sans for the interface, Lora for recipes. */
   --font-family: "Noto Sans", system-ui, sans-serif;
   --recipe-font-family: Lora, Georgia, "Times New Roman", serif;
-  /* The brand pair is Gourmet's default recipe colour. */
-  --primary-bg: #6b411d;
-  --primary-fg: #fff0a3;
-  --primary-color: #6b411d;
-  --on-primary-heading-fg: var(--primary-fg);
-  --on-primary-link-text-fg: var(--primary-fg);
-  /* The highlighter, from old Gourmet. */
-  --note-bg: #ffffad;
-  --note-fg: #333;
 }
 
 /* ── App shell ─────────────────────────────────────────── */
@@ -36,7 +30,27 @@
   .gourmet-topbar .topbar-action-label { display: none; }
 }
 .recipe-bookmark-dialog { --input-width: 100%; }
+.api-tokens-dialog { --input-width: 100%; }
+.account-name-dialog { --input-width: 100%; }
+.api-tokens-dialog[aria-busy="true"] .close-bar,
+.account-name-dialog[aria-busy="true"] .close-bar { visibility: hidden; }
+.api-token-list { list-style: none; margin: 0; padding: 0; }
+.api-token-list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.api-token-list li + li { margin-block-start: 0.75rem; }
+.api-token-list li > div { min-width: 0; overflow-wrap: anywhere; }
+.api-token-list p { margin: 0; }
+.api-token-form { display: grid; justify-items: start; gap: 0.75rem; margin-block-start: 1rem; }
+.api-token-form h3 { margin: 0; }
 /* The cookie has been Gourmet's mark since the PyGTK days. */
+/* A button that blends into its bar until you point at it (Sign out). */
+.bar button.quiet {
+  --button-bg: transparent;
+  --button-fg: color-mix(in oklab, currentColor 70%, transparent);
+  --button-border-color: transparent;
+  --button-hover-bg: color-mix(in oklab, currentColor 18%, transparent);
+  --button-hover-fg: currentColor;
+  box-shadow: none;
+}
 .brand { display: flex; align-items: center; gap: 0.5rem; margin: 0; }
 .brand img { height: 1.6em; width: auto; }
 .welcome, .loading { display: grid; justify-items: center; text-align: center; gap: 0.75rem; padding-block: 2rem; }
@@ -48,11 +62,19 @@
 .gourmet-tabs {
   --tab-bar-border-bottom: none;
   --tab-border-bottom: 1px solid color-mix(in oklab, var(--fg) 30%, transparent);
-  /* Old Gourmet: a thin rule under every tab, a thicker coloured one under
+  /* Old Gourmet: a thin rule under every tab, a thicker colored one under
      the open tab that glides over (the old one took 600ms; a little quicker
-     feels crisper) and takes that recipe's colour on the way. */
+     feels crisper) and takes that recipe's color on the way. */
   --tab-indicator-height: 3px;
   --tab-indicator-transition: 450ms cubic-bezier(0.25, 0.8, 0.35, 1);
+  /* Each tab hands over its own color -- the brand's, or the recipe's. Taken
+     exactly, a palette is only as readable as it happens to be: a pale
+     pistachio measured 1.2:1 against the page in the light, a near-black
+     chocolate the same in the dark. The amount makes the color a target
+     instead, mixed into the bar's own ink the way Contain tints headings and
+     links, so the palette still shows and the bar stays visible: 3.4:1 at
+     worst, either scheme. */
+  --tab-indicator-tint-amount: 50%;
 }
 .gourmet-tabs.tab-indicator-live {
   --tab-active-border-bottom: var(--tab-border-bottom);
@@ -82,7 +104,7 @@
   color: var(--muted-fg, color-mix(in oklab, currentColor 60%, transparent));
 }
 .recipe-list .facts { display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
-.stars { color: #b7791f; letter-spacing: 0.05em; white-space: nowrap; }
+.stars { color: var(--star-color); letter-spacing: 0.05em; white-space: nowrap; }
 
 /* ── One recipe: two panes that scroll on their own ────── */
 /* Set ingredients before the recipe Surface computes its text tones. Each
@@ -98,6 +120,10 @@
   --on-primary-link-text-fg: var(--primary-fg);
   /* A highlighted amount uses the highlighter's checked ink pair. */
   --on-note-primary-text-fg: var(--note-fg);
+  /* Both of these are targets, not colors: Contain mixes them into the
+     foreground the heading or link inherits (--heading-tint-amount,
+     --link-text-amount), so they follow whatever surface they land on and
+     need nothing said here about light or dark. */
   --link-color: var(--primary-color);
   --heading-tint: var(--primary-color);
 }
@@ -143,6 +169,14 @@
   margin-block-end: 0.25rem;
   border-block-end: 1px solid color-mix(in oklab, currentColor 12%, transparent);
 }
+/* Scale-by-count rows and the shopping button: under the pinned head, scrolling with the list. */
+.pane-tools {
+  display: flex; align-items: center; gap: 0.5rem 0.75rem; flex-wrap: wrap;
+  padding: 0.25rem 0.25rem 0.6rem;
+  margin-block-end: 0.25rem;
+  border-block-end: 1px solid color-mix(in oklab, currentColor 12%, transparent);
+}
+.pane-tools .scale-to { display: inline-flex; align-items: center; gap: 0.4rem; }
 .pane-head h2 {
   margin: 0;
   font-family: var(--font-family);
@@ -201,7 +235,7 @@
 .recipe-prose p { margin: 0 0 1em; text-wrap: pretty; }
 .recipe-prose ul { padding-inline-start: 1.2em; }
 .recipe-prose li { margin-block-end: 0.5em; }
-/* Steps: numbered in the recipe's own colour pair. */
+/* Steps: numbered in the recipe's own color pair. */
 .recipe-prose ol { list-style: none; counter-reset: step; margin: 0; padding: 0; }
 .recipe-prose ol > li {
   counter-increment: step;
@@ -229,8 +263,7 @@
 }
 .recipe-prose ing:hover { background: var(--note-bg); color: var(--note-fg); }
 .recipe-prose ing.active { background: var(--note-bg); color: var(--note-fg); text-decoration: none; box-shadow: 0 0 0 0.15em var(--note-bg); }
-/* An amount marked in the text (<amount>): it scales with the recipe and,
-   once scaled, takes the recipe's colour like the ingredient list does. */
+/* An amount marked in the text (<amount>): it scales with the recipe. */
 .recipe-prose amount { white-space: nowrap; }
 .recipe-prose amount.scaled { color: var(--primary-text-fg); font-weight: 700; }
 /* Raw instruction HTML cannot contain a Svelte Surface. Highlighted mentions
@@ -241,13 +274,75 @@
 .hero .bottom .tag, .hero .bottom span { white-space: nowrap; }
 .recipe-prose h3 { font-family: var(--recipe-font-family); font-size: 1.15em; font-weight: 700; margin: 1.6em 0 0.6em; }
 .recipe-prose a { overflow-wrap: anywhere; }
+
+/* Durations are prose or property values until activated. */
+.recipe-time {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link-text-fg, currentColor);
+  font: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.16em;
+  cursor: pointer;
+}
+.recipe-timer-tray {
+  border-block-start: 1px solid color-mix(in oklab, currentColor 20%, transparent);
+  --button-padding: 0.25em 0.55em;
+}
+.recipe-timer-status:not(:empty) {
+  padding: 0.25rem 0.75rem;
+  color: var(--danger-text-fg, currentColor);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recipe-timer-list {
+  display: flex;
+  margin: 0;
+  padding: 0.35rem 0.75rem;
+  gap: 0.75rem;
+  list-style: none;
+  overflow-x: auto;
+}
+.recipe-timer-list li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex: 0 0 auto;
+  max-inline-size: min(22rem, 85vw);
+}
+.recipe-timer-list li + li { padding-inline-start: 0.75rem; border-inline-start: 1px solid color-mix(in oklab, currentColor 20%, transparent); }
+.recipe-timer-list li > div { min-inline-size: 0; overflow-wrap: anywhere; }
+.recipe-timer-list .finished { color: var(--danger-text-fg, currentColor); }
+.recipe-timer-list li > .recipe-timer-clock {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
+}
+.recipe-timer-clock canvas { inline-size: 100%; block-size: 100%; }
+@media (max-height: 519px) and (orientation: landscape) {
+  .recipe-timer-list li > .recipe-timer-clock { inline-size: 3.25rem; block-size: 3.25rem; }
+  .recipe-timer-list { padding-block: 0.2rem; }
+}
+
+
+/* Pictures pasted into a body: never wider than the column they sit in. */
+.recipe-prose img { max-inline-size: 100%; block-size: auto; border-radius: 0.3rem; display: block; margin: 0.75em 0; }
+.recipe-prose img[data-localizing], .recipe-prose img[data-pending] { opacity: 0.55; }
 .hero .sources { overflow-wrap: anywhere; font-size: 0.9rem; }
 
 /* ── Recipe editor ─────────────────────────────────────── */
 .tab-dirty { margin-inline-start: 0.35em; font-weight: 700; }
-.recipe-actions { display: flex; justify-content: flex-end; margin: 0 0 0.5rem; }
 .recipe-editor .text-pane, .recipe-editor .column { display: grid; align-content: start; gap: 1rem; }
 .recipe-editor .bar { position: sticky; top: 0; z-index: 2; }
+/* Sticky stops at the pane's padding edge; pull it up over the padding so
+   text does not scroll through the gap above the bar. */
+.recipe-editor .column > .bar { top: -0.75rem; }
+.recipe-editor .text-pane > .bar { top: -1rem; }
 .details-editor { display: grid; gap: 0.75rem; }
 .ingredients-editor ul { list-style: none; margin: 0; padding: 0; }
 .ingredients-editor .edit-line, .ingredients-editor .group-head { display: flex; align-items: flex-start; gap: 0.35rem; margin-block: 0.3rem; }
@@ -258,14 +353,14 @@
 .line-tools { display: inline-flex; gap: 0.1rem; flex: none; }
 /* What the parser understood: the amount and unit, set apart from the name. */
 .understood { font-size: 0.85rem; opacity: 0.85; font-family: var(--font-family); }
-.understood .amount, .understood .unit {
+.understood .amount, .understood .unit, .understood .also {
   display: inline-block; margin-inline-end: 0.3em; padding: 0 0.35em; border-radius: 0.3em;
   background: var(--note-bg); color: var(--note-fg); font-weight: 700;
 }
-.understood .unit { font-weight: 400; }
+.understood .unit, .understood .also { font-weight: 400; }
 .star-input { display: inline-flex; gap: 0.1rem; border-radius: 0.3rem; }
 .star-input .star { border: 0; background: none; padding: 0 0.1rem; font-size: 1.6rem; line-height: 1; cursor: pointer; color: color-mix(in oklab, currentColor 25%, transparent); }
-.star-input .star.lit { color: #b7791f; }
+.star-input .star.lit { color: var(--star-color); }
 .star-input:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .text-block-editor { display: grid; gap: 0.4rem; margin-block-end: 1rem; }
 .text-block-editor .rich-text { display: grid; gap: 0.4rem; }
@@ -297,38 +392,20 @@
   --shopping-icon-fill: var(--aisle-icon-fill);
 }
 .aisle-label svg { flex-shrink: 0; }
-.aisle-produce { --aisle-bg: #edf5e8; --aisle-fg: #295c38; }
-.aisle-meat { --aisle-bg: #faeee9; --aisle-fg: #8f4037; }
-.aisle-seafood { --aisle-bg: #eaf4f8; --aisle-fg: #285d78; }
-.aisle-deli { --aisle-bg: #fbf2dc; --aisle-fg: #765319; }
-.aisle-canned { --aisle-bg: #f8ecea; --aisle-fg: #8b453b; }
-.aisle-grains { --aisle-bg: #f5efde; --aisle-fg: #72551f; }
-.aisle-international { --aisle-bg: #f2ecf7; --aisle-fg: #674886; }
-.aisle-condiments { --aisle-bg: #eef3df; --aisle-fg: #50601f; }
-.aisle-dairy { --aisle-bg: #edf3f8; --aisle-fg: #355d7b; }
-.aisle-bakery { --aisle-bg: #fbf0dd; --aisle-fg: #82511e; }
-.aisle-baking { --aisle-bg: #f5edf3; --aisle-fg: #78516c; }
-.aisle-spices { --aisle-bg: #fbefdf; --aisle-fg: #8b4d23; }
-.aisle-pantry { --aisle-bg: #f4eee4; --aisle-fg: #6b411d; }
-.aisle-frozen { --aisle-bg: #eaf6f7; --aisle-fg: #286774; }
-.aisle-coffee { --aisle-bg: #f3eae4; --aisle-fg: #70462e; }
-.aisle-breakfast { --aisle-bg: #f8f0dd; --aisle-fg: #795820; }
-.aisle-soda { --aisle-bg: #e9f3f4; --aisle-fg: #2b6268; }
-.aisle-juice { --aisle-bg: #fff0df; --aisle-fg: #92501e; }
-.aisle-alcohol { --aisle-bg: #f5edf6; --aisle-fg: #6a436b; }
+/* The aisle pairs themselves are color: see scheme.css. */
 .pantry-summary {
   display: inline-flex; align-items: center; gap: 0.5rem;
   /* Contain publishes the current surface pair as the summary inverts. */
   --shopping-icon-fill: var(--current-bg, var(--bg));
 }
-.shopping-item-dialog {
+.shopping-item-dialog, .shopping-clear-dialog {
   --dialog-max-width: 30rem;
   --dialog-min-height: 0;
   --dialog-padding: 1rem;
   --circle-button-size: 2rem;
   --button-margin: 0;
 }
-.shopping-item-dialog .close-bar {
+.shopping-item-dialog .close-bar, .shopping-clear-dialog .close-bar {
   position: absolute; inset-block-start: 0.75rem; inset-inline-end: 0.75rem;
   height: auto;
 }
@@ -346,6 +423,36 @@
 .shopping-edit-originals small, .shopping-editor-hint { font-size: 0.8125rem; }
 .shopping-custom-category > summary { cursor: pointer; font-size: 0.875rem; }
 .shopping-custom-category > label { margin-block-start: 0.75rem; }
+/* Choosing a recipe's palette: each choice shows its pair as a circle
+   beside its name, in the menu and on the button that opens it. */
+.palette-swatch {
+  flex: 0 0 auto;
+  inline-size: var(--swatch-size, 1.5rem); block-size: var(--swatch-size, 1.5rem); border-radius: 50%;
+  background: linear-gradient(to bottom, var(--swatch-bg) 0 61.8%, var(--swatch-accent) 61.8% 100%);
+}
+.palette-choice { display: flex; align-items: center; gap: 0.6rem; inline-size: 100%; }
+.palette-choice[aria-checked="true"] { font-weight: 600; }
+.palette-chooser { --dropdown-menu-width: 15rem; }
+/* Between the palettes the recipe matches and all the rest. */
+.palette-divider { border-block-start: 1px solid color-mix(in oklab, currentColor 25%, transparent); margin-block: 0.25rem; }
+.palette-chooser .trigger-label .palette-swatch { --swatch-size: 2rem; }
+/* Seventy-odd palettes: the list scrolls in a window short enough to open
+   below the button instead of covering it (DropdownMenu has no height knob). */
+.palette-chooser .dropdown-content .menu { max-block-size: min(22rem, 55vh); overflow-y: auto; }
+.palette-note { margin-block: 0.35rem 0; font-size: 0.8125rem; }
+
+/* The screen's heading keeps the list-wide action beside it. */
+.shopping-heading {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 1rem; flex-wrap: wrap;
+  --button-margin: 0;
+}
+.shopping-heading h2 { margin-block-end: 0; }
+.shopping-clear fieldset { display: grid; gap: 1rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+.shopping-clear h3 { margin: 0; padding-inline-end: 2.5rem; }
+.shopping-clear p { margin: 0; }
+.shopping-clear-group > p { margin-inline-start: 1.9rem; }
+.shopping-clear-group small, .shopping-clear-hint { font-size: 0.8125rem; }
 .shopping-row { --data-list-item-icon-width: 1.75rem; }
 .shopping-item-name {
   --data-list-item-paragraph-font-size: 1rem;
@@ -368,10 +475,12 @@
   --circle-button-size: 2.25rem;
   --button-margin: 0;
   --circle-button-bg: transparent;
-  --circle-button-fg: var(--aisle-fg, var(--primary-bg));
+  /* With no aisle to follow, the brand tint -- which reads against the
+     page in either scheme, where the filled pair does not. */
+  --circle-button-fg: var(--aisle-fg, var(--primary-color));
   --circle-button-border: none;
-  --circle-button-hover-bg: var(--aisle-bg, var(--primary-fg));
-  --circle-button-hover-fg: var(--aisle-fg, var(--primary-bg));
+  --circle-button-hover-bg: var(--aisle-bg, var(--brand-wash));
+  --circle-button-hover-fg: var(--aisle-fg, var(--primary-color));
 }
 /* A recipe on the list: its title on its own line, then multiplier and a remove button. */
 .shopping-recipe-link {
@@ -385,9 +494,57 @@
   --button-font-weight: inherit;
   --button-text-decoration: underline;
   --button-hover-bg: transparent;
-  --button-hover-fg: var(--primary-bg);
+  --button-hover-fg: var(--primary-color);
   --button-box-shadow: none;
 }
 .on-list { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.35rem 0.75rem; padding-block: 0.6rem; border-block-end: 1px solid color-mix(in oklab, currentColor 12%, transparent); }
 .on-list > :not(.title) { grid-row: 2; }
 .on-list .title { grid-row: 1; grid-column: 1 / -1; font-family: var(--recipe-font-family); font-weight: 600; text-wrap: balance; }
+
+/* A recipe ingredient opens the referenced recipe in the tab strip. */
+.ingredients .linked-recipe .item { text-decoration: underline; text-underline-offset: 0.2em; }
+.ingredients div.ingredient { cursor: default; }
+
+/* Photo editing uses the recipe's existing form surface. */
+.photos-editor { display: grid; gap: 0.75rem; }
+.photos-editor input[type="file"] { max-inline-size: 100%; }
+.photos-editor .inline input { min-inline-size: 0; }
+.photo-list { display: grid; gap: 1.25rem; margin: 0; padding-inline-start: 1.5rem; }
+.photo-list li { display: grid; gap: 0.5rem; }
+.photo-list img { max-inline-size: 100%; max-block-size: 15rem; object-fit: contain; justify-self: start; }
+
+/* Recipe search in the ingredient picker stays contained on a phone. */
+.recipe-link-choices { list-style: none; padding: 0; max-block-size: 15rem; overflow-y: auto; display: grid; gap: 0.35rem; }
+.recipe-link-choices button { inline-size: 100%; text-align: start; display: grid; gap: 0.2rem; white-space: normal; overflow-wrap: anywhere; }
+.linked-ingredient-entry { flex: 1; min-inline-size: 0; display: grid; gap: 0.35rem; }
+.linked-ingredient-entry > input { inline-size: 100%; }
+
+.linked-ingredient-entry .amount-input { flex-wrap: wrap; max-inline-size: 100%; }
+
+/* The add-a-photo dialog: one labeled column, not three indents. */
+.photo-picker { display: grid; gap: 0.9rem; min-inline-size: min(26rem, 80vw); }
+.photo-picker h2 { margin: 0; }
+.photo-picker p { margin: 0; }
+.file-trigger { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Public recipes scroll as one page, with ingredients beside the directions
+   when both can fit comfortably. */
+.shared-recipe { height: auto; padding-block: 1.25rem 3rem; }
+.shared-recipe-columns { display: grid; gap: clamp(1rem, 4cqi, 3rem); }
+.shared-recipe .fab, .shared-recipe .sheet { position: fixed; }
+.shared-recipe .fab { inset-block-end: max(1.25rem, env(safe-area-inset-bottom)); }
+.shared-recipe .sheet-surface { padding-block: 0.75rem max(1.25rem, env(safe-area-inset-bottom)); }
+.shared-recipe-ingredients { font-family: var(--recipe-font-family); }
+.shared-recipe .ingredient { cursor: default; }
+.shared-recipe-ingredients h2 { margin: 0; }
+.shared-recipe .recipe-prose { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.shared-recipe .recipe-prose h2:first-child { margin-block-start: 0; }
+.shared-recipe .recipe-prose img { max-width: 100%; height: auto; }
+@container (min-width: 46rem) {
+  .shared-recipe-columns:has(.shared-recipe-ingredients):has(.recipe-prose) {
+    grid-template-columns: minmax(13rem, 1fr) minmax(0, 1.8fr);
+  }
+}
+
+.recipe-share-dialog { --input-width: 100%; }
+.recipe-share-dialog[aria-busy="true"] .close-bar { visibility: hidden; }

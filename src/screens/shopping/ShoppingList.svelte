@@ -7,13 +7,15 @@
   // saving goes through app/shopping.svelte.js.
   import { Container, Inline, Input, Button, CircleButton, Checkbox, DataList, DataListItem, Dialog, Accordion, Text, Tooltip } from "contain-css-svelte";
   import { library } from "../../app/library.svelte.js";
-  import { buildList } from "../../app/shoppingList.js";
+  import { buildList, isRef } from "../../app/shoppingList.js";
+  import { formatAmount } from "../../utils/numbers.js";
   import {
     shopping, addItem, removeItem, removeRecipe, setRecipeMultiplier,
-    setCart, setAlreadyHave, wantThisTrip, doneShopping, setCategory, setCategoryOrder, renameItem,
+    setCart, setAlreadyHave, wantThisTrip, doneShopping, setCategory, setCategoryOrder, renameItem, clearList,
     live, setLiveShoppingVisible, toggleLiveShopping, retryLiveShopping,
   } from "../../app/shopping.svelte.js";
   import RecipeOnList from "./RecipeOnList.svelte";
+  import ClearListDialog from "./ClearListDialog.svelte";
   import ShoppingIcon from "../../components/ShoppingIcon.svelte";
   import ShoppingItemEditor from "./ShoppingItemEditor.svelte";
   import AisleSection from "./AisleSection.svelte";
@@ -44,6 +46,28 @@
   const shoppingGroups = $derived([...list.categoryNames, null]
     .map((name) => ({ name, items: list.items.filter((item) => item.state !== "have" && item.aisle === name) }))
     .filter((group) => group.items.length));
+
+  // The items typed in by hand, as they were written: what "Clear" removes,
+  // one entry each, before any merging with the recipes' ingredients.
+  const looseItems = $derived((shopping.rec?.ingredients ?? [])
+    .filter((entry) => !isRef(entry) && entry?.text)
+    .map((entry) => ({
+      id: entry.id,
+      text: entry.originalText || [formatAmount(entry.amount), entry.amount?.unit, entry.text].filter(Boolean).join(" "),
+    })));
+
+  let clearingList = $state(false);
+  let clearBusy = $state(false);
+  async function clear(groups) {
+    if (clearBusy) return;
+    clearBusy = true;
+    try {
+      await clearList(groups);
+      if (!shopping.error) clearingList = false;
+    } finally {
+      clearBusy = false;
+    }
+  }
 
   let draft = $state("");
   async function add(e) {
@@ -155,8 +179,8 @@
   </DataListItem>
 {/snippet}
 
-<Container maxWidth="40rem" height="auto">
-  <Inline>
+<Container maxWidth="40rem" height="auto" class="shopping-screen">
+  <div class="shopping-heading">
     <h2>Shopping list</h2>
     <Tooltip tooltipText={live.enabled ? 'Live shopping is on' : 'Shop together: live mode'}>
       <CircleButton primary={live.enabled} aria-label="Live shopping settings" aria-haspopup="dialog"
@@ -164,7 +188,10 @@
         <ShoppingIcon kind="live" />
       </CircleButton>
     </Tooltip>
-  </Inline>
+    {#if !editingPaused && (list.recipes.length || looseItems.length)}
+      <Button onclick={() => (clearingList = true)} aria-haspopup="dialog" aria-expanded={clearingList}>Clear…</Button>
+    {/if}
+  </div>
   {#if live.enabled}
     <p role="status"><Text muted>Live shopping · {live.pending ? `${live.pending} change${live.pending === 1 ? '' : 's'} saved on this phone` : live.status === 'synced' ? 'Up to date' : live.status === 'syncing' ? 'Syncing…' : 'Paused — changes stay on this phone'}</Text></p>
     <p><Text muted>Check items together. Turn live mode off to edit the list.</Text></p>
@@ -247,6 +274,15 @@
       </Accordion>
     {/if}
   {/if}
+
+  <Dialog open={clearingList} modal class="shopping-clear-dialog" aria-label="Clear the shopping list"
+    onclose={() => { if (!clearBusy) clearingList = false; }}
+    oncancel={(event) => { if (clearBusy) event.preventDefault(); }}>
+    {#if clearingList}
+      <ClearListDialog recipes={list.recipes} items={looseItems} clearing={clearBusy} error={shopping.error}
+        onclear={clear} oncancel={() => { if (!clearBusy) clearingList = false; }} />
+    {/if}
+  </Dialog>
 
   <Dialog open={!!picking} modal class="shopping-item-dialog" aria-label="Edit shopping item" onclose={closeItemEditor}
     oncancel={(event) => { if (savingItem) event.preventDefault(); }}>

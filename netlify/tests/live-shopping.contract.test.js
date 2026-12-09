@@ -47,10 +47,18 @@ it('initializes one trip for concurrent joiners, hides images and prevents cachi
   expect(joins[0].headers['Cache-Control']).toBe('no-store');
   expect((await db.collection('recipes').findOne({ _id: base._id })).images).toEqual(base.images);
 });
-it('keeps both shoppers’ simultaneous checks and leaves other recipe fields untouched', async () => {
-  const { recipe } = await call();
-  const trip = recipe.liveShopping.tripId;
-  await Promise.all([send(action(trip, 'phone-a', 1, 'milk')), send(action(trip, 'phone-b', 1, 'eggs'))]);
+it('keeps simultaneous checks from the owner and linked shopper on both devices', async () => {
+  await db.collection('users').updateOne({ email: bob }, { $set: { linked: alice } });
+  const [owner, linked] = await Promise.all([call(), call(undefined, bob)]);
+  const trip = owner.recipe.liveShopping.tripId;
+  expect(linked.recipe.liveShopping.tripId).toBe(trip);
+  const edits = await Promise.all([
+    send(action(trip, 'phone-a', 1, 'milk')),
+    call({ listId: base._id, action: action(trip, 'phone-b', 1, 'eggs') }, bob),
+  ]);
+  expect(edits.map((edit) => edit.status)).toEqual([200, 200]);
+  const views = await Promise.all([call(), call(undefined, bob)]);
+  for (const view of views) expect(view.recipe.cart.sort()).toEqual(['eggs', 'milk']);
   const stored = await db.collection('recipes').findOne({ _id: base._id });
   expect(stored.cart.sort()).toEqual(['eggs', 'milk']);
   expect(stored.ingredients).toEqual(base.ingredients);
