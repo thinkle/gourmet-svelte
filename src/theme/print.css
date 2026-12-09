@@ -339,6 +339,14 @@
     border-radius: 0 !important;
     break-after: avoid;
   }
+  .aisle-heading::after { display: none; }
+  .aisle-disclosure::details-content {
+    content-visibility: visible !important;
+    block-size: auto !important;
+    opacity: 1 !important;
+    overflow: visible !important;
+    transition: none !important;
+  }
   /* A line of the list is never split down the middle by a page break. */
   .shopping-screen .data-list {
     display: block !important;

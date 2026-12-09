@@ -376,14 +376,30 @@
   --checkbox-checked-border: 1px solid var(--aisle-fg);
   --shopping-icon-fill: var(--aisle-bg);
 }
+.aisle-accordion {
+  --accordion-bg: transparent;
+  --accordion-wrapper-border: none;
+  --accordion-wrapper-padding: 0;
+  margin-block-start: 1rem;
+}
 .aisle-heading {
-  display: flex; align-items: center; gap: 0.6rem;
-  padding: 0.5rem 0.75rem; margin-block-start: 1rem;
-  border-radius: 0.5rem 0.5rem 0 0;
+  --accordion-summary-bg: var(--aisle-bg, var(--surface-bg, var(--bg)));
+  --accordion-summary-fg: var(--aisle-fg, var(--fg));
+  --accordion-summary-open-bg: var(--accordion-summary-bg);
+  --accordion-summary-open-fg: var(--accordion-summary-fg);
+  --accordion-summary-padding: 0.5rem 0.75rem;
+  --accordion-summary-border: none;
+  --accordion-summary-square-radius: 0.5rem;
+  --accordion-icon-gap: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
   --aisle-icon-fill: color-mix(in oklab, var(--current-fg) 12%, var(--current-bg));
   --shopping-icon-fill: var(--aisle-icon-fill);
 }
-.aisle-heading h4 { margin: 0; color: inherit; }
+.aisle-disclosure[open] > .aisle-heading { --accordion-summary-square-radius: 0.5rem 0.5rem 0 0; }
+.aisle-heading h4 { display: flex; align-items: center; gap: 0.6rem; margin: 0; color: inherit; }
 .aisle-heading svg { flex-shrink: 0; }
 .aisle-label {
   display: inline-flex; align-items: center; gap: 0.45rem;

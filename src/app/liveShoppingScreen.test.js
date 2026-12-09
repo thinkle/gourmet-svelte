@@ -54,3 +54,20 @@ it('preserves recipe navigation while live mode pauses list editing', () => {
   expect(shopping.rec.cart).toEqual([]);
   expect(fetch).not.toHaveBeenCalled();
 });
+
+it('starts aisles open and lets each category collapse independently', () => {
+  shopping.rec = {
+    ingredients: [{ id: 1, text: 'apples' }, { id: 2, text: 'milk' }],
+    aisles: { apples: 'Produce', milk: 'Dairy & eggs' },
+  };
+  show();
+  const [produce, dairy] = document.querySelectorAll('.shopping-aisle details.aisle-disclosure');
+  expect(produce.querySelector('summary').textContent.trim()).toBe('Produce');
+  expect(dairy.querySelector('summary').textContent.trim()).toBe('Dairy & Eggs');
+  expect(produce.open && dairy.open).toBe(true);
+  produce.querySelector('summary').click();
+  expect(produce.open).toBe(false);
+  expect(dairy.open).toBe(true);
+  produce.querySelector('summary').click();
+  expect(produce.open && dairy.open).toBe(true);
+});
