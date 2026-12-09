@@ -535,7 +535,7 @@
 /* The recipe's own wording first, in ink; where it is from after it. */
 .shopping-source-line { color: var(--current-fg, var(--fg)); }
 .shopping-source-from { white-space: nowrap; }
-.shopping-source-from .shopping-recipe-link { --button-font-size: 0.8125rem; font-size: 0.8125rem; --button-line-height: inherit; }
+.shopping-item-source .shopping-recipe-link { --button-font-size: 0.8125rem; font-size: 0.8125rem; --button-line-height: inherit; }
 .shopping-source-from::before { content: " · "; }
 /* An aisle's tally sits at the right of its heading. */
 .aisle-count { margin-inline-start: auto; font-size: 0.8125rem; font-weight: 500; opacity: 0.85; white-space: nowrap; }

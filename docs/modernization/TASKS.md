@@ -421,11 +421,13 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
   a small muted line with a ▸ disclosure. Items from more than one recipe show
   a "2 recipes" badge before the titles (one line, ellipsis). Expanded, each
   recipe line is shown in full in ink ("1 stalk celery, cut lengthwise and
-  trimmed"), then its recipe link. Aisle summaries tally "3 of 8 left" /
+  trimmed"), then its recipe link. No expander when the only line just
+  restates the row past its amount and unit ("1 cup Blah" beside "1 c Blah"):
+  the caption is the recipe link alone. Aisle summaries tally "3 of 8 left" /
   "All 8 crossed off". Crossed-off rows shrink to one faded line without the
   caption; rows to buy are larger and heavier. Rows still cross off in place.
   Screen-only change: no API, stored shape or kept-logic change. Verified with
-  local fixtures at desktop and 390px; 4 new screen tests; the aisle test now
+  local fixtures at desktop and 390px; 5 new screen tests; the aisle test now
   reads the heading, not the whole summary.
 
 - [x] **S-8 Clear the list** — owner requested 2026-11-27. One "Clear…" button

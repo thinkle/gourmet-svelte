@@ -66,3 +66,14 @@ it('shrinks a crossed-off item to its name, without the source caption', () => {
   expect(eggs.querySelector('.shopping-item-source')).toBeNull();
   expect(row('Celery').classList.contains('in-cart')).toBe(false);
 });
+
+it('drops the expander when the only recipe line just restates the row', () => {
+  shopping.rec = { ...shopping.rec, cart: [] };
+  flushSync();
+  const eggs = row('Eggs');
+  expect(eggs.querySelector('details')).toBeNull();
+  expect(eggs.querySelector('.shopping-source-plain').textContent.trim()).toBe('Soup');
+  shopping.rec = { ...shopping.rec, ingredients: [ref(2, 'salad')] };
+  flushSync();
+  expect(row('Celery').querySelector('details.shopping-item-source')).not.toBeNull();
+});

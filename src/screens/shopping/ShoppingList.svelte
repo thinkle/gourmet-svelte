@@ -129,33 +129,52 @@
     }
     return [...groups.values()];
   }
+
+  // Is the recipe's own line worth opening? Not when it is the only one and,
+  // past its amount and unit, says no more than the row ("1 cup Blah" beside
+  // "1 c Blah"). Several lines always are: they break the total down.
+  const plain = (s) => String(s ?? "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim().replace(/s$/, "");
+  function hasMoreToSay(item, groups) {
+    if (groups.length !== 1 || groups[0].lines.length !== 1) return true;
+    const rest = String(groups[0].lines[0]).replace(/^[\s\d\/.,\u00BC-\u00BE\u2150-\u215E–-]+/, "");
+    const name = plain(item.name);
+    const words = plain(rest).split(" ");
+    return !(words.join(" ") === name || words.slice(1).join(" ") === name);
+  }
   const amountText = (item) => item.amounts.map((a) => a.text).join(" + ");
 </script>
+
+{#snippet sourceLabel(group)}
+  {@const recipe = group.recipeId == null ? null : library.recipes.find((r) => r.id === group.recipeId)}
+  {#if recipe && onopen}
+    <Button class="shopping-recipe-link" onclick={() => onopen(recipe)} aria-label="Open recipe {group.title}">{group.label}</Button>
+  {:else}{group.label}{/if}
+{/snippet}
 
 {#snippet sourceDetails(item)}
   {@const groups = sourceGroups(item)}
   {@const recipeCount = groups.filter((g) => g.title).length}
-  <details class="shopping-item-source">
-    <summary>
-      {#if recipeCount > 1}<span class="shopping-source-count">{recipeCount} recipes</span>{/if}
-      <span class="shopping-source-names">{groups.map((g) => g.label).join(" · ")}</span>
-    </summary>
-    <ul class="shopping-source-details">
-      {#each groups as group}
-        {@const recipe = group.recipeId == null ? null : library.recipes.find((r) => r.id === group.recipeId)}
-        {#each group.lines as line}
-          <li>
-            <span class="shopping-source-line">{line}</span>
-            <span class="shopping-source-from">
-              {#if recipe && onopen}
-                <Button class="shopping-recipe-link" onclick={() => onopen(recipe)} aria-label="Open recipe {group.title}">{group.label}</Button>
-              {:else}{group.label}{/if}
-            </span>
-          </li>
+  {#if hasMoreToSay(item, groups)}
+    <details class="shopping-item-source">
+      <summary>
+        {#if recipeCount > 1}<span class="shopping-source-count">{recipeCount} recipes</span>{/if}
+        <span class="shopping-source-names">{groups.map((g) => g.label).join(" · ")}</span>
+      </summary>
+      <ul class="shopping-source-details">
+        {#each groups as group}
+          {#each group.lines as line}
+            <li>
+              <span class="shopping-source-line">{line}</span>
+              <span class="shopping-source-from">{@render sourceLabel(group)}</span>
+            </li>
+          {/each}
         {/each}
-      {/each}
-    </ul>
-  </details>
+      </ul>
+    </details>
+  {:else}
+    <!-- One line that only restates the row: just say where it is from. -->
+    <div class="shopping-item-source shopping-source-plain">{@render sourceLabel(groups[0])}</div>
+  {/if}
 {/snippet}
 
 {#snippet detail(item)}
