@@ -7,7 +7,7 @@ export default defineConfig(({ mode }) => ({
   define: {
     DEV: JSON.stringify(mode !== "production"),
     BUILD_MS: JSON.stringify(String(Date.now())),
-    BUILD_TIME: JSON.stringify(new Date().toString()),
+    BUILD_TIME: JSON.stringify(new Date().toISOString()),
     global: "globalThis",
   },
   build: { outDir: "dist", sourcemap: true },

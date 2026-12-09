@@ -22,6 +22,12 @@
   import { recipeTimers } from "./recipeTimers.svelte.js";
   import { readRecipeTabs, writeRecipeTabs, hasRecipeTabs, loadTabSession, saveTabSession, bookmarkHash, insertBeside, legacyBookmarkHash, recipeLinkHash, takeRecipeBookmark } from "./recipeTabs.js";
 
+  const buildDate = new Date(BUILD_TIME);
+  const buildLabel = new Intl.DateTimeFormat(undefined, {
+    month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
+  }).format(buildDate);
+  const showBuild = document.title.startsWith("(DEV) ");
+
   let usingFixtures = $state(false);
   $effect(() => { if (library.status === "signed-out") recipeTimers.length = 0; });
   onMount(async () => {
@@ -202,7 +208,12 @@
     <!-- On a phone an open recipe gets the whole screen: the brand bar steps aside. -->
     {#if !(phone && tab !== "search" && tab !== "shopping")}
       <Bar primary class="gourmet-topbar">
-        <h1 class="brand"><img src="/images/cookie.png" alt="" />Gourmet</h1>
+        <div>
+          <h1 class="brand"><img src="/images/cookie.png" alt="" />Gourmet</h1>
+          {#if showBuild}
+            <small>Last build <time datetime={buildDate.toISOString()}>{buildLabel}</time></small>
+          {/if}
+        </div>
         <Inline>
           {#if !usingFixtures && library.status !== "agreement"}
             <Button onclick={reload} disabled={library.syncing || library.status === "signing-in" || library.status === "loading"}
