@@ -12,7 +12,7 @@ import { get } from "svelte/store";
 import { user } from "../stores/userStore.js";
 import recipeData from "../data/recipeData.js";
 import localRecipeData from "../data/local/dexieApi.js";
-import { chooseList, refFor, isRef, itemKey, baseKey } from "./shoppingList.js";
+import { buildList, chooseList, refFor, isRef, itemKey, baseKey } from "./shoppingList.js";
 import { parseIngredientText } from "../utils/ingredientParsing.js";
 import { getToken } from "../auth/session.js";
 import { createLiveShopping } from "./liveShopping.js";
@@ -188,8 +188,16 @@ export const setRecipeMultiplier = (ref, mult) => change((rec) => {
   if (e && mult > 0) e.amount = { ...e.amount, amount: mult, unit: "recipe" };
 });
 
-export const removeRecipe = (ref) => change((rec) => {
+function pruneTripMarks(rec, recipes) {
+  if (!rec.cart?.length && !rec.trip?.length) return;
+  const { keys } = buildList(rec, recipes);
+  rec.cart = (rec.cart ?? []).filter((key) => keys.has(key));
+  rec.trip = (rec.trip ?? []).filter((key) => keys.has(key));
+}
+
+export const removeRecipe = (ref, recipes) => change((rec) => {
   rec.ingredients = rec.ingredients.filter((i) => !(isRef(i) && i.reference === ref));
+  pruneTripMarks(rec, recipes);
 });
 
 /** A loose item, typed the way a cook writes it: "2 lb onions". */
@@ -202,8 +210,9 @@ export const addItem = (text) => change((rec) => {
   rec.ingredients.push(entry);
 });
 
-export const removeItem = (ids) => change((rec) => {
+export const removeItem = (ids, recipes) => change((rec) => {
   rec.ingredients = rec.ingredients.filter((i) => !(i.id !== undefined && !isRef(i) && ids.includes(i.id)));
+  pruneTripMarks(rec, recipes);
 });
 
 /**
@@ -213,14 +222,14 @@ export const removeItem = (ids) => change((rec) => {
    undo months of tidying.
 
    The per-trip marks (cart, this-trip) are keyed by item, and an item only
-   exists while something on the list contributes to it; they are dropped only
-   when the list ends up empty, so that a half-cleared list keeps the items
-   still on it crossed off.
+   exists while something on the list contributes to it. A half-cleared list
+   keeps the items still on it crossed off.
 */
-export const clearList = ({ recipes = false, items = false } = {}) => change((rec) => {
+export const clearList = ({ recipes = false, items = false } = {}, sourceRecipes = []) => change((rec) => {
   if (!recipes && !items) return;
   rec.ingredients = rec.ingredients.filter((i) => (isRef(i) ? !recipes : !items));
-  if (!rec.ingredients.length) { rec.cart = []; rec.trip = []; rec.excludedItems = []; }
+  pruneTripMarks(rec, sourceRecipes);
+  if (!rec.ingredients.length) rec.excludedItems = [];
 });
 
 const without = (arr, k) => (arr ?? []).filter((x) => x !== k);

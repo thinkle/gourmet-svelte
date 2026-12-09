@@ -62,7 +62,7 @@
     if (clearBusy) return;
     clearBusy = true;
     try {
-      await clearList(groups);
+      await clearList(groups, library.recipes);
       if (!shopping.error) clearingList = false;
     } finally {
       clearBusy = false;
@@ -172,7 +172,7 @@
       </Tooltip>
       {#if item.looseIds.length}
         <Tooltip tooltipText="Remove item" horizontal="left">
-          <CircleButton disabled={editingPaused} class="shopping-action" aria-label="Remove {item.name}" onclick={() => removeItem(item.looseIds)}>×</CircleButton>
+          <CircleButton disabled={editingPaused} class="shopping-action" aria-label="Remove {item.name}" onclick={() => removeItem(item.looseIds, library.recipes)}>×</CircleButton>
         </Tooltip>
       {/if}
     {/snippet}
@@ -215,7 +215,7 @@
       {#if editingPaused}
         <p>{#if r.found && onopen}<Button class="shopping-recipe-link" onclick={() => onopen(r.recipe)} aria-label="Open recipe {r.title}">{r.title}</Button>{:else}{r.title}{/if}{r.mult !== 1 ? ` ×${r.mult}` : ''}</p>
       {:else}
-        <RecipeOnList entry={r} onchange={(m) => setRecipeMultiplier(r.id, m)} onremove={() => removeRecipe(r.id)}
+        <RecipeOnList entry={r} onchange={(m) => setRecipeMultiplier(r.id, m)} onremove={() => removeRecipe(r.id, library.recipes)}
           onopen={r.found && onopen ? () => onopen(r.recipe) : undefined} />
       {/if}
     {/each}

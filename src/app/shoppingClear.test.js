@@ -13,7 +13,7 @@ vi.mock("./../data/local/dexieApi.js", () => ({
 }));
 vi.mock("./../data/recipeData.js", () => ({ default: { updateRecipe: async () => {}, addRecipe: async () => {} } }));
 
-const { shopping, clearList, loadShopping, useLocalOnly } = await import("./shopping.svelte.js");
+const { shopping, addItem, clearList, loadShopping, removeRecipe, useLocalOnly } = await import("./shopping.svelte.js");
 useLocalOnly();
 
 const list = () => ({
@@ -31,6 +31,11 @@ const list = () => ({
 
 beforeEach(async () => { row = list(); await loadShopping(); });
 
+const recipes = [
+  { _id: "soup", ingredients: [{ text: "parsley" }, { text: "onions" }, { text: "salt" }] },
+  { _id: "stew", ingredients: [{ text: "onions" }] },
+];
+
 const kinds = () => shopping.rec.ingredients.map((i) => (i.reference ? `recipe:${i.text}` : `item:${i.text}`));
 
 describe("clearing the shopping list", () => {
@@ -43,8 +48,11 @@ describe("clearing the shopping list", () => {
   });
 
   it("takes off only the hand-added items when only items are chosen", async () => {
-    await clearList({ recipes: false, items: true });
+    row.cart.push("ice cream");
+    await clearList({ recipes: false, items: true }, recipes);
     expect(kinds()).toEqual(["recipe:Soup", "recipe:Stew"]);
+    expect(shopping.rec.cart).toEqual(["onions"]);
+    expect(shopping.rec.trip).toEqual(["salt"]);
   });
 
   it("empties the list when both are chosen, and forgets this trip's marks with it", async () => {
@@ -69,4 +77,17 @@ describe("clearing the shopping list", () => {
     await clearList({ recipes: false, items: false });
     expect(shopping.rec.ingredients).toEqual(before.ingredients);
   });
+});
+
+it("drops marks for ingredients that disappear when a recipe is removed", async () => {
+  row.cart.push("parsley");
+  row.excludedItems = [];
+  await removeRecipe("soup", recipes);
+  expect(shopping.rec.cart).toEqual(["onions"]);
+  expect(shopping.rec.trip).toEqual([]);
+  expect(shopping.rec.alreadyHave).toEqual(["salt"]);
+
+  await addItem("parsley");
+  expect(kinds()).toContain("item:parsley");
+  expect(shopping.rec.cart).not.toContain("parsley");
 });
