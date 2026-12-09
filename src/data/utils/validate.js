@@ -93,10 +93,13 @@ export function prepRecRemote(r, user, isImport=false) {
         **/
 
   validateRec(r);
-  r.owner = {
-    email: user.email,
-    full_name: user.metadata && user.metadata.full_name,
-  };
+  // The signed-in person can be a co-editor of a different library.
+  // Reads and writes are scoped to that library's account.
+  const ownerEmail = user.account || user.email;
+  const ownerName = ownerEmail === user.email
+    ? user.metadata?.full_name
+    : r.owner?.email === ownerEmail ? r.owner.full_name : undefined;
+  r.owner = { email: ownerEmail, full_name: ownerName };
   if (isImport) {
     r.localid = r._id
     delete r._id

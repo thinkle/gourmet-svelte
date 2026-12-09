@@ -109,3 +109,28 @@ it('does not recreate an account when a pending invitation write has an old cach
     expect((await request(owner, 'addLinkedAccounts', { accounts: [guest] })).status).toBe(400);
     expect(await users.findOne({ email: owner })).toBeNull();
 });
+
+it('keeps a linked shopper’s edits visible to both accounts through sync', async () => {
+    await users.updateOne({ email: guest }, { $set: { linked: owner } });
+    const added = await request(owner, 'addRecipe', {
+        recipe: { title: 'Shopping List', isShoppingList: 1, ingredients: [], images: [] },
+    });
+    expect(added).toMatchObject({ status: 200, body: { owner: { email: owner } } });
+    const recipe = { ...added.body, ingredients: [{ id: 1, text: 'parsley' }] };
+    const saved = await request(guest, 'updateRecipe', { recipe });
+    expect(saved).toMatchObject({ status: 200, body: { owner: { email: owner } } });
+    for (const email of [owner, guest]) {
+        const synced = await request(email, 'getRecipes', { query: { isShoppingList: 1 } });
+        expect(synced.body.result).toContainEqual(expect.objectContaining({
+            _id: recipe._id, ingredients: [expect.objectContaining({ text: 'parsley' })],
+        }));
+    }
+});
+
+it('creates shopping lists in the active shared library', async () => {
+    await users.updateOne({ email: guest }, { $set: { linked: owner } });
+    const added = await request(guest, 'addRecipe', {
+        recipe: { title: 'Shopping List', isShoppingList: 1, ingredients: [], images: [] },
+    });
+    expect(added).toMatchObject({ status: 200, body: { owner: { email: owner } } });
+});
