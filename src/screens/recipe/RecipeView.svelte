@@ -128,7 +128,9 @@
        the list. "With 2 eggs" appears once the recipe is scaled (and stays
        while you are typing in it, even if it lands back on ×1). -->
   {#if showCounts || !onclose}
-    <div class="pane-tools" onfocusin={() => (countsFocused = true)} onfocusout={(e) => {
+    <div class="pane-tools" onfocusin={(e) => {
+      if (e.target.closest(".scale-to")) countsFocused = true;
+    }} onfocusout={(e) => {
       if (!e.currentTarget.contains(e.relatedTarget)) countsFocused = false;
     }}>
       {#if showCounts}
