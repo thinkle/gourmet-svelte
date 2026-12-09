@@ -183,6 +183,11 @@ const UNIT_SYNONYMS = {
     "bunch": ["bunch",  "bunches"],
     "stick": ["stick",  "sticks"],   // butter, cinnamon
     "square":["square", "squares"],  // chocolate
+    "dozen": ["dozen",  "dozens",   "doz",    "doz."],   // eggs, cookies
+    "sprig": ["sprig",  "sprigs"],   // herbs
+    "stalk": ["stalk",  "stalks"],   // celery
+    "pinch": ["pinch",  "pinches"],
+    "dash":  ["dash",   "dashes"],
 }
 
 // Python defaults/defaults_en.py:687–719. JavaScript needs arrays, not
