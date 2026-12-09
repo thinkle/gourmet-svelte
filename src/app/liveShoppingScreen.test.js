@@ -62,8 +62,8 @@ it('starts aisles open and lets each category collapse independently', () => {
   };
   show();
   const [produce, dairy] = document.querySelectorAll('.shopping-aisle details.aisle-disclosure');
-  expect(produce.querySelector('summary').textContent.trim()).toBe('Produce');
-  expect(dairy.querySelector('summary').textContent.trim()).toBe('Dairy & Eggs');
+  expect(produce.querySelector('summary h4').textContent.trim()).toBe('Produce');
+  expect(dairy.querySelector('summary h4').textContent.trim()).toBe('Dairy & Eggs');
   expect(produce.open && dairy.open).toBe(true);
   produce.querySelector('summary').click();
   expect(produce.open).toBe(false);
