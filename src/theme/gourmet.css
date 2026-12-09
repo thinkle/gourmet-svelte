@@ -470,22 +470,75 @@
 .shopping-clear-group > p { margin-inline-start: 1.9rem; }
 .shopping-clear-group small, .shopping-clear-hint { font-size: 0.8125rem; }
 .shopping-row { --data-list-item-icon-width: 1.75rem; }
+/* Items still to buy carry the weight; the amount leads. */
 .shopping-item-name {
-  --data-list-item-paragraph-font-size: 1rem;
+  --data-list-item-paragraph-font-size: 1.0625rem;
   --data-list-item-body-opacity: 1;
+  font-weight: 500;
 }
-.shopping-item-source {
-  font-size: 0.8125rem;
-  color: var(--muted-text-fg);
+/* Crossed off: one small, faded line, easy to skim past. Its tools shrink with it. */
+.shopping-row.in-cart {
+  --data-list-item-padding: 0.15rem 0.75rem;
+  --data-list-item-min-height: 0;
+  --checkbox-size: 1rem;
+  --circle-button-size: 1.6rem;
+}
+.shopping-row.in-cart .shopping-action { --circle-button-size: 1.6rem; opacity: 0.6; }
+.shopping-item-name.crossed-off {
   --data-list-item-paragraph-font-size: 0.8125rem;
-  --data-list-item-paragraph-line-height: 1.45;
-  --data-list-item-body-opacity: 1;
-  --muted-text-fg: color-mix(in srgb, var(--current-fg), var(--current-bg) 30%);
+  font-weight: 400;
+  text-decoration: line-through;
+  color: color-mix(in oklab, var(--fg) 50%, var(--bg));
 }
-.shopping-item-source > summary { cursor: pointer; }
-.shopping-source-details { margin: 0.4rem 0 0; padding-inline-start: 1rem; color: var(--current-fg); }
-.shopping-source-details li + li { margin-block-start: 0.4rem; }
-.shopping-item-name.crossed-off { text-decoration: line-through; color: color-mix(in oklab, var(--fg) 55%, var(--bg)); }
+.shopping-item-name.crossed-off strong { font-weight: inherit; }
+/* Where an item comes from: a quiet caption under it, not a second accordion.
+   It sits inside the aisle's Accordion, so its summary opts out of that look. */
+.shopping-item-source {
+  --shopping-source-fg: color-mix(in oklab, var(--current-fg, var(--fg)) 65%, var(--current-bg, var(--bg)));
+  --accordion-summary-bg: transparent;
+  --accordion-summary-open-bg: transparent;
+  --accordion-summary-fg: var(--shopping-source-fg);
+  --accordion-summary-open-fg: var(--shopping-source-fg);
+  --accordion-summary-padding: 0.1rem 0;
+  --accordion-summary-border: none;
+  --accordion-summary-font-size: 0.8125rem;
+  --accordion-summary-font-weight: 400;
+  --accordion-hover-bg: transparent;
+  --accordion-hover-filter: none;
+  --accordion-active-filter: none;
+  --accordion-icon: "▸";
+  --accordion-open-icon: "▸";
+  --accordion-icon-transform: rotate(90deg);
+  --accordion-icon-gap: 0.35rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--shopping-source-fg);
+}
+.shopping-item-source > summary {
+  display: flex; align-items: baseline;
+  gap: 0.4rem; cursor: pointer; inline-size: fit-content; max-inline-size: 100%;
+}
+.shopping-item-source > summary::after { order: -1; }
+.shopping-item-source > summary:hover .shopping-source-names { text-decoration: underline; }
+/* "2 recipes" reads at a glance before the titles. */
+.shopping-source-count {
+  flex: 0 0 auto;
+  padding: 0 0.4rem; border-radius: 1rem;
+  font-weight: 600; font-size: 0.75rem;
+  color: var(--aisle-fg, var(--primary-color));
+  background: var(--aisle-bg, var(--brand-wash));
+}
+.shopping-source-names { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shopping-item-source[open] .shopping-source-names { white-space: normal; }
+.shopping-source-details { list-style: none; margin: 0.25rem 0 0.15rem; padding-inline-start: 0.9rem; border-inline-start: 2px solid color-mix(in oklab, var(--shopping-source-fg) 35%, transparent); }
+.shopping-source-details li + li { margin-block-start: 0.3rem; }
+/* The recipe's own wording first, in ink; where it is from after it. */
+.shopping-source-line { color: var(--current-fg, var(--fg)); }
+.shopping-source-from { white-space: nowrap; }
+.shopping-source-from .shopping-recipe-link { --button-font-size: 0.8125rem; font-size: 0.8125rem; --button-line-height: inherit; }
+.shopping-source-from::before { content: " · "; }
+/* An aisle's tally sits at the right of its heading. */
+.aisle-count { margin-inline-start: auto; font-size: 0.8125rem; font-weight: 500; opacity: 0.85; white-space: nowrap; }
 /* Row tools inherit their aisle pair, with the cookie palette as the default. */
 .shopping-action {
   --circle-button-size: 2.25rem;

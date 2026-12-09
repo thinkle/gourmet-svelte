@@ -115,23 +115,44 @@
     setCategoryOrder(names);
   }
 
-  const sources = (item) => item.from.map((f) => (f.title ? (f.mult !== 1 ? `${f.title} ×${+f.mult.toFixed(2)}` : f.title) : "added by hand"));
-  const unique = (xs) => [...new Set(xs)];
+  // Where an item comes from, one entry per recipe (or "added by hand"), each
+  // with the full ingredient lines as the recipe wrote them.
+  function sourceGroups(item) {
+    const groups = new Map();
+    for (const f of item.from) {
+      const id = f.title ? `${f.recipeId ?? ""}|${f.title}|${f.mult}` : "hand";
+      if (!groups.has(id)) {
+        const label = f.title ? (f.mult !== 1 ? `${f.title} ×${+f.mult.toFixed(2)}` : f.title) : "added by hand";
+        groups.set(id, { title: f.title, recipeId: f.recipeId, label, lines: [] });
+      }
+      groups.get(id).lines.push(f.text);
+    }
+    return [...groups.values()];
+  }
   const amountText = (item) => item.amounts.map((a) => a.text).join(" + ");
 </script>
 
 {#snippet sourceDetails(item)}
+  {@const groups = sourceGroups(item)}
+  {@const recipeCount = groups.filter((g) => g.title).length}
   <details class="shopping-item-source">
-    <summary>{unique(sources(item)).join(", ")}</summary>
+    <summary>
+      {#if recipeCount > 1}<span class="shopping-source-count">{recipeCount} recipes</span>{/if}
+      <span class="shopping-source-names">{groups.map((g) => g.label).join(" · ")}</span>
+    </summary>
     <ul class="shopping-source-details">
-      {#each item.from as source}
-        {@const recipe = source.recipeId == null ? null : library.recipes.find((r) => r.id === source.recipeId)}
-        <li>
-          {#if recipe && onopen}
-            <Button class="shopping-recipe-link" onclick={() => onopen(recipe)} aria-label="Open recipe {source.title}">{source.title}</Button>
-          {:else if item.from.length > 1}<strong>{source.title ?? "Added by hand"}</strong>{/if}
-          <p>{source.text}</p>
-        </li>
+      {#each groups as group}
+        {@const recipe = group.recipeId == null ? null : library.recipes.find((r) => r.id === group.recipeId)}
+        {#each group.lines as line}
+          <li>
+            <span class="shopping-source-line">{line}</span>
+            <span class="shopping-source-from">
+              {#if recipe && onopen}
+                <Button class="shopping-recipe-link" onclick={() => onopen(recipe)} aria-label="Open recipe {group.title}">{group.label}</Button>
+              {:else}{group.label}{/if}
+            </span>
+          </li>
+        {/each}
       {/each}
     </ul>
   </details>
@@ -141,11 +162,11 @@
   <p class={item.state === "cart" ? "shopping-item-name crossed-off" : "shopping-item-name"}>
     {#if amountText(item)}<strong>{amountText(item)}</strong>{" "}{/if}{item.name}
   </p>
-  {@render sourceDetails(item)}
+  {#if item.state !== "cart"}{@render sourceDetails(item)}{/if}
 {/snippet}
 
 {#snippet buyRow(item)}
-  <DataListItem interactive class="shopping-row" aria-pressed={item.state === "cart"}
+  <DataListItem interactive class={item.state === "cart" ? "shopping-row in-cart" : "shopping-row"} aria-pressed={item.state === "cart"}
     onclick={(event) => {
       if (event.target instanceof Element && event.target.closest(".shopping-row-check, .shopping-item-source")) return;
       setCart(item.key, item.state !== "cart");
@@ -230,7 +251,7 @@
   {:else}
     <h3>To buy</h3>
     {#each shoppingGroups as g (g.name ?? "")}
-      <AisleSection name={g.name} showHeading={!!g.name || list.categoryNames.length > 0}>
+      <AisleSection name={g.name} total={g.items.length} left={g.items.filter((item) => item.state === "buy").length} showHeading={!!g.name || list.categoryNames.length > 0}>
         <DataList stackable={false}>{#each g.items as item (item.key)}{@render buyRow(item)}{/each}</DataList>
       </AisleSection>
     {:else}
