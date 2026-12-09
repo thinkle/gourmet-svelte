@@ -537,6 +537,13 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
 
 ## SH — Public recipe sharing
 
+- [x] **SH-3a Preserve visibility across ordinary recipe saves.** App sync
+  keeps the stored visibility flag atomically, even when saving an older
+  draft. REST content and photo updates preserve it unless the REST caller
+  explicitly includes a visibility change. Existing share commands still
+  control publication. No data migration or stored flag change. Take a dump
+  before merging because the existing merge and replace write path changes.
+
 - [x] **SH-1 Harden the existing sharing commands.** The public read accepts
   the legacy boolean `true` and numeric `1` flags on active recipes. It returns
   recipe content without top-level account or sync metadata. Only the recipe
