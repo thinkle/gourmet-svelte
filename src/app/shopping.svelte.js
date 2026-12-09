@@ -109,7 +109,12 @@ const canReachServer = () => !localOnly && !!get(user)?.remoteUser?.dbUser;
 
 async function readRows() {
   if (!localRecipeData.db) await localRecipeData.connect();
-  return localRecipeData.db.recipes.filter((r) => !!r.isShoppingList).toArray();
+  const profile = get(user);
+  const account = !localOnly && profile?.remoteUser?.dbUser
+    ? profile.remoteUser.account || profile.remoteUser.dbUser.linked || profile.email
+    : null;
+  return localRecipeData.db.recipes.filter((r) => r.isShoppingList
+    && (!account || !r.owner?.email || r.owner.email === account)).toArray();
 }
 
 /** Read the list from the local cache. Call again after a sync. */

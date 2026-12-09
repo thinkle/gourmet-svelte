@@ -73,3 +73,22 @@ it('stops live mode on signout without sending queued changes under another iden
   expect(live.pending).toBe(0);
   expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+it('uses the shared library’s list after sync even when an older local list has more items', async () => {
+  const profile = get(user);
+  const owner = 'shared-library@example.test';
+  await local.updateServerRecipe({
+    ...structuredClone(rec), owner: { email: profile.email },
+    ingredients: [{ id: 1, text: 'milk' }, { id: 2, text: 'parsley' }],
+  });
+  await local.updateServerRecipe({
+    ...structuredClone(rec), _id: 'shared-list', owner: { email: owner },
+  });
+  user.set({ ...profile, remoteUser: { account: owner, dbUser: { linked: owner } } });
+
+  await loadShopping();
+
+  expect(shopping.rec._id).toBe('shared-list');
+  const previous = await local.getRecipe(undefined, { mongoId: rec._id });
+  expect(previous.ingredients.map(({ text }) => text)).toEqual(['milk', 'parsley']);
+});
