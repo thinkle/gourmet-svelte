@@ -200,7 +200,11 @@
   {#if live.error}
     <p role="status"><Text warning>{live.error}</Text> {#if live.enabled}<Button onclick={retryLiveShopping}>Retry sync</Button>{/if}</p>
   {/if}
-  {#if shopping.error}<p><Text warning>Could not save the list: {shopping.error}</Text></p>{/if}
+  {#if shopping.error}
+    <p><Text warning>Could not save the list: {shopping.error}</Text></p>
+  {:else if !editingPaused && !shopping.saving && shopping.rec?.savedRemote === 0 && library.account !== "fixtures"}
+    <p role="status"><Text warning>Saved on this browser. Use Sync recipes to retry uploading the list.</Text></p>
+  {/if}
 
   <form onsubmit={add}>
     <Inline>

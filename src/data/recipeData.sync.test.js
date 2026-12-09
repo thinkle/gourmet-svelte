@@ -9,6 +9,7 @@ Dexie.dependencies.indexedDB = indexedDB;
 Dexie.dependencies.IDBKeyRange = IDBKeyRange;
 
 let mockServer = [];
+let failAdd = false;
 
 vi.mock("../stores/userStore.js", () => ({
   user: {
@@ -21,6 +22,12 @@ vi.mock("../stores/userStore.js", () => ({
 
 vi.mock("./remoteRecipeData.js", () => ({
   RecipeData: () => ({
+    async addRecipe(recipe) {
+      if (failAdd) throw new Error("Network unavailable");
+      const saved = { ...recipe, _id: "new-shopping-list" };
+      mockServer.push(saved);
+      return saved;
+    },
     async getRecipes({ query } = {}) {
       let result = mockServer;
       if (query && query._id && query._id.$in) {
@@ -125,4 +132,25 @@ it("leaves a dated cached copy alone when the server copy has no timestamp", asy
   await recipeData.sync(false, {});
   let cached = await localRecipeData.getRecipe(undefined, { mongoId: "m10" });
   expect(cached.title).toBe("dated");
+});
+
+it("retries a shopping list whose first upload failed", async () => {
+  await localRecipeData.db.recipes.clear();
+  mockServer = [];
+  failAdd = true;
+  const list = { title: "Shopping List", isShoppingList: 1, ingredients: [{ id: 1, text: "apples" }] };
+  try {
+    await recipeData.addRecipe(list);
+    const pending = await localRecipeData.getRecipe(list.id);
+    expect(pending.savedRemote).toBe(0);
+  } finally {
+    failAdd = false;
+  }
+
+  await recipeData.sync(false, {});
+  expect(mockServer).toHaveLength(1);
+  expect(mockServer[0].ingredients).toEqual([{ id: 1, text: "apples" }]);
+  const cached = await localRecipeData.getRecipe(list.id);
+  expect(cached._id).toBe("new-shopping-list");
+  expect(cached.savedRemote).toBe(1);
 });

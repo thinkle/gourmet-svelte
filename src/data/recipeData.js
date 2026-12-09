@@ -90,6 +90,7 @@ const recipeData = {
 
   async addRecipe(recipe) {
     recipe.last_modified = new Date().getTime();
+    recipe.savedRemote = 0;
     let recid = await localRecipeData.addRecipe(recipe);
     recipe.id = recid;
     // Remove any alternatives stuck on from importer...
