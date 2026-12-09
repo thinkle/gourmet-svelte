@@ -46,7 +46,7 @@ export const acceptLinkedAccountRequest = Request(
 
 export const setLinkedAccountsRequest = Request ({
     name:'setLinkedAccounts',
-    requestDef: {account:[]},
+    requestDef: {accounts:[]},
     responseDef : user,
 })
 

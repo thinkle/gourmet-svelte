@@ -1,0 +1,12 @@
+/share
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer
+/share/*
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer
+
+/oauth/authorize
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex
+  X-Frame-Options: DENY

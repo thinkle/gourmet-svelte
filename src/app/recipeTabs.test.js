@@ -1,7 +1,41 @@
 import { describe, it, expect } from "vitest";
-import { readRecipeTabs, writeRecipeTabs, hasRecipeTabs, loadTabSession, saveTabSession, bookmarkHash, insertBeside, legacyBookmarkHash } from "./recipeTabs.js";
+import { readRecipeTabs, writeRecipeTabs, hasRecipeTabs, loadTabSession, saveTabSession, bookmarkHash, insertBeside, legacyBookmarkHash, recipeLinkHash, rememberRecipeBookmark, takeRecipeBookmark } from "./recipeTabs.js";
 
 const recipes = [{ id: 244, _id: "server-a" }, { id: 246, _id: "server-b" }, { id: 249 }];
+
+describe("recipe links through sign-in", () => {
+  const root = { pathname: "/", search: "", hash: "" };
+  const currentLink = { ...root, search: "?recipe=server-a" };
+  const oldLink = { ...root, hash: "#recipes=server-b&tab=server-b" };
+  function storage() {
+    const values = new Map();
+    return { setItem: (key, val) => values.set(key, val), getItem: (key) => values.get(key), removeItem: (key) => values.delete(key) };
+  }
+
+  it("opens a query link by server ID even when an Identity fragment is present", () => {
+    const hash = recipeLinkHash({ ...currentLink, hash: "#access_token=callback" });
+    expect(readRecipeTabs(hash, recipes)).toEqual({ ids: [244], tab: 244 });
+    const numericLink = recipeLinkHash({ ...root, search: "?recipe=244" });
+    expect(readRecipeTabs(numericLink, recipes)).toEqual({ ids: [], tab: "search" });
+    expect(readRecipeTabs(numericLink, [...recipes, { id: 7, _id: "244" }])).toEqual({ ids: [7], tab: 7 });
+  });
+
+  it.each([[currentLink, 244], [oldLink, 246]])("restores the intended recipe once after a redirect to the app root", (link, id) => {
+    const session = storage();
+    rememberRecipeBookmark(link, session, 1000);
+    expect(readRecipeTabs(takeRecipeBookmark(root, session, 2000), recipes)).toEqual({ ids: [id], tab: id });
+    expect(takeRecipeBookmark(root, session, 2000)).toBeNull();
+  });
+
+  it("does not replace a newer bookmark or restore an expired one", () => {
+    const session = storage();
+    rememberRecipeBookmark(currentLink, session, 1000);
+    expect(takeRecipeBookmark(oldLink, session, 2000)).toBeNull();
+    expect(takeRecipeBookmark(root, session, 2000)).toBeNull();
+    rememberRecipeBookmark(oldLink, session, 1000);
+    expect(takeRecipeBookmark(root, session, 16 * 60 * 1000)).toBeNull();
+  });
+});
 
 describe("open recipe bookmarks", () => {
   it("round trips tab order and active recipe using stable server IDs", () => {

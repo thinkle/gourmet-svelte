@@ -9,10 +9,22 @@ import "../theme/scheme.css";
 import "../theme/gourmet.css";
 // Ctrl+P: the open recipe or the shopping list, on paper.
 import "../theme/print.css";
-import App from "./App.svelte";
+import { isSharedRecipePath, sharedRecipeAddress } from "./sharedRecipe.js";
+import { oauthReturnPath } from "./oauthReturn.js";
 import { initColorScheme } from "./colorScheme.js";
 
 // Before the first paint: the browser's preference, or a pinned scheme.
 initColorScheme();
 
-mount(App, { target: document.getElementById("app") });
+const target = document.getElementById("app");
+const resumeOAuth = oauthReturnPath(location);
+if (resumeOAuth) history.replaceState(history.state, "", resumeOAuth);
+if (location.pathname === "/oauth/authorize") {
+  import("../screens/oauth/Authorize.svelte").then(({ default: Authorize }) => mount(Authorize, { target }));
+} else if (isSharedRecipePath(location.pathname)) {
+  import("../screens/share/SharedRecipe.svelte").then(({ default: SharedRecipe }) => {
+    mount(SharedRecipe, { target, props: sharedRecipeAddress(location.pathname) ?? {} });
+  });
+} else {
+  import("./App.svelte").then(({ default: App }) => mount(App, { target }));
+}

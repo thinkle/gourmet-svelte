@@ -301,7 +301,7 @@ R1-3, R2-2, R2-3 and R2-4 with it:
 ## R4 — Account
 
 - [x] **R4-1** API tokens: list, create (shown once), revoke
-  The signed-in toolbar opens API tokens. New tokens default to read only,
+  The signed-in toolbar opens Settings, which contains API tokens. New tokens default to read only,
   with read/write available for integrations that change recipes or shopping.
   The dialog shows the new secret once, lists only active token metadata,
   and confirms revocation. It uses the existing authenticated token requests.
@@ -438,7 +438,23 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
   family sharing; item names from `getShopItem` can read oddly ("Purpose Flour"
   for "all-purpose flour": kept logic, reported, not patched).
 
-- [~] **S-7 Shopping-list MCP control** — owner requested 2026-11-25; separate
+- [x] **S-6 Opt-in live shopping** — owner requested 2026-11-25; branch
+  `rb/s-6-live-shopping`. Owner confirmed database dump complete before backend
+  write changes. Icon opens explanation and explicit on/off control; default
+  off makes no live requests. Share checkmarks and Done shopping through the
+  same/existing linked account. Durable offline outbox, per-item atomic writes,
+  retry deduplication and trip boundaries; poll only on the visible shopping
+  screen while online, with failure backoff. Pause list editing in live mode.
+  Existing REST contract and kept logic unchanged. After integration with dev
+  on 2026-11-26: build and both function bundles pass, 194 API tests (in-memory
+  Mongo; 2 existing skips), 203 app tests (fake IndexedDB/mounted components).
+  Includes cache-failure trip completion, disable/checkbox races, recipe links
+  while editing is paused, and focused MCP shopping compatibility. Earlier
+  local fixture browser checks at desktop/phone size covered explanation, sign-in
+  guard, Escape, checkbox keyboard activation and no live requests while off.
+  Deployed two-phone trial remains for the owner. See `specs/live-shopping.md`.
+
+- [x] **S-7 Shopping-list MCP control** — owner requested 2026-11-25; separate
   branch `rb/s-7-shopping-mcp`, from `dev`, independent of S-6 live sync. Owner's
   confirmed dump from this session precedes backend write changes. Additive
   `/shopping-list` reads and commands: add loose item, add recipe/multiplier,
@@ -448,12 +464,27 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
   `excludedItems` keeps removed recipe-derived items off this list without
   changing source recipes. The Netlify entrypoint routes new paths while
   existing recipe paths delegate unchanged. No edits to kept logic. OpenAPI,
-  API tests and app exclusion tests included. Actual MCP tool registration
-  requires the separate MCP server's source location, requested from the owner.
+  API tests and app exclusion tests included.
   API-side verification: build and standalone function bundle pass; 179 API
   tests pass (2 existing skips), 169 app tests pass; all OpenAPI references
-  resolve. No real-database test writes. Separate MCP tool registrations remain
-  pending their source location.
+  resolve. No real-database test writes.
+
+  MCP tools landed 2026-12-08 on `rb/s-7-shopping-mcp-tools`, finishing the
+  card. The earlier note that the registrations lived in a separate repository
+  was wrong: they are `netlify/lib/recipeMcp.mjs`, served by
+  `netlify/functions/mcp.js`, in this repository and this deployment. Six tools
+  added — `get_shopping_list` under `recipes:read`; `add_shopping_item`,
+  `add_recipe_to_shopping_list`, `remove_shopping_item`,
+  `remove_recipe_from_shopping_list`, `categorize_shopping_items` under
+  `recipes:write` — gated by the scope checks already in `addTools`, so no new
+  OAuth scope and no re-consent. `callShoppingApi` reaches `/shopping-list/*`
+  for API tokens (GET for the read, POST for commands, mapping in
+  `netlify/lib/mcpShopping.mjs`) and calls `shoppingCommand` directly for OAuth
+  users, whose scope it checks itself because that path skips the router.
+  Verification: 11 MCP tests and 255 API tests pass (2 existing skips), app
+  tests and build green. `npm run test:mcp` now covers every
+  `netlify/tests/*.test.mjs`. OpenAPI needed no change: it documents the REST
+  endpoints, which were already complete.
   See `specs/shopping-mcp.md` for the integration contract and trial steps.
 
 ## C — Colors
@@ -520,9 +551,32 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
   linked recipes. The named recipe keeps the existing `0`/`1` write format.
   No backfill. This narrows an existing write to the named record, with no
   stored shape or field meaning change, so no dump is required.
-- [ ] **SH-2 Public page and share controls (later).** Restore existing
-  `/share/:id` URLs in the rebuild, load only recipes that have been shared,
-  and provide the owner a way to copy or revoke a public link.
+- [x] **SH-2 Public reader.** Restore existing `/share/:id` links without
+  sign-in or the private library. The route uses the read-only sharing RPC
+  and sends a noindex directive.
+- [x] **SH-3 Owner controls.** Share, copy, and turn off a public link
+  from a saved recipe's title bar. New links contain a revocable token.
+  Older links retain their existing behavior.
+
+## MCP — Gourmet connector
+
+- [x] **MCP-1** Serve stateless Streamable HTTP at `/mcp` through Netlify.
+  Use a Gourmet API token via `Authorization: Bearer` or `X-API-Key`.
+  Search and get require read scope. Create and update require write scope.
+  Recipe results include `gourmetUrl` for a signed-in recipe link.
+- [x] **MCP-2** ChatGPT OAuth on the same Netlify endpoint. Advertise protected
+  resource and authorization metadata. Use ChatGPT-scoped dynamic client
+  registration, a signed-in approval screen, and authorization code with
+  S256 PKCE. Rotate refresh tokens and let the account owner disconnect from
+  Settings. OAuth credentials are scoped to this MCP origin and the approved
+  library. Store grants separately from recipe and API token records. No
+  migration or changes to REST authentication are required.
+- [x] **MCP recipe links after sign-in** — return `/?recipe=SERVER_ID` from
+  the Gourmet MCP. Convert it to an open recipe tab after sign-in and the
+  initial sync. If the identity provider redirects to the app root, resume the
+  new link or an existing hash bookmark from the originating tab's session.
+  The recipe still needs to be in the signed-in account's library. No recipe
+  writes, data migration, or REST contract change.
 
 ## R6 — Cutover
 
