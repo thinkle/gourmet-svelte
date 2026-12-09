@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import units, { addAmounts, adjustAmountUnit, readabilityScore, getMultiplierConversion } from "../utils/unitAmounts.js";
+import units, { addAmounts, adjustAmountUnit, readabilityScore, getMultiplierConversion, parseUnit, UNIT_NAMES } from "../utils/unitAmounts.js";
 import { buildList } from "./shoppingList.js";
 import { formatAmount } from "../utils/numbers.js";
 
@@ -107,5 +107,19 @@ describe("shopping unit migration regressions", () => {
     const adjusted = adjustAmountUnit(a(3, "tsp"), { favorCurrentUnit: false });
     expect(adjusted.unit).toBe("Tbs");
     expect(adjusted.amount).toBeCloseTo(1, 12);
+  });
+});
+
+describe("dozen and similar count units", () => {
+  it("parses 'dozen' as a unit with the item left as the key", () => {
+    for (const t of ["1 dozen eggs", "1 doz eggs", "1 doz. eggs"]) {
+      const p = parseUnit(t.replace(/^1 /, ""), true);
+      expect(p.unit).toMatch(/^doz/);
+      expect(p.text).toBe("eggs");
+    }
+  });
+  it("keeps 'dozen' as a unit so it sits beside other eggs amounts", () => {
+    expect(UNIT_NAMES).toContain("dozen");
+    expect(parseUnit("dozen cookies", true).text).toBe("cookies");
   });
 });
