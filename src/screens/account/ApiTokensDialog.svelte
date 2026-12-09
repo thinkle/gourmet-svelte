@@ -4,6 +4,9 @@
   import { createApiTokenRequest, listApiTokensRequest, revokeApiTokenRequest } from "../../data/requests/tokenRequests.js";
 
   let { profile, onclose } = $props();
+  const recipeLinkExample = `${location.origin}/?recipe=RECIPE_ID`;
+  const mcpUrl = new URL("/mcp", location.origin).href;
+  const apiUrl = new URL("/.netlify/functions/api", location.origin).href;
 
   let tokens = $state(null);
   let busy = $state(false);
@@ -89,7 +92,7 @@
   {#if busy && !tokens}
     <p role="status">Loading API tokens…</p>
   {:else if newToken}
-    <p>Copy your new token now. Gourmet only shows it once.</p>
+    <p>Use this token when configuring your chatbot’s connection to Gourmet. Gourmet only shows it once. Keep it private, like a password.</p>
     <Input aria-label="New API token" value={newToken} readonly autocomplete="off" spellcheck={false}
       onclick={(event) => event.currentTarget.select()} />
     <Inline wrap>
@@ -105,6 +108,32 @@
       <Button disabled={busy} onclick={() => { revokeTarget = null; }}>Cancel</Button>
     </Inline>
   {:else if tokens}
+    <p>A chatbot connected through an MCP server can find recipes in your library
+      and save new ones with <strong>Read and write</strong> access.</p>
+    <details>
+      <summary>MCP setup</summary>
+      <p>In ChatGPT, add a custom MCP server with the URL below. Choose
+        <strong>OAuth</strong> and <strong>Dynamic client registration</strong>.
+        Gourmet will ask you to sign in and approve access.</p>
+      <p>In Claude, choose <strong>Add custom connector</strong>. Name it
+        <strong>Gourmet</strong> and paste the MCP server URL below.</p>
+      <p>In the connector’s custom headers, enter <code>X-API-Key</code> as the
+        header name and paste your Gourmet API token as the value.</p>
+      <p>If your client asks for a transport, choose <strong>Streamable HTTP</strong>.
+        The client must support custom headers.</p>
+      <label for="gourmet-mcp-url">Gourmet MCP server URL</label>
+      <Input id="gourmet-mcp-url" value={mcpUrl} readonly onclick={(event) => event.currentTarget.select()} />
+      <label for="gourmet-api-url">Recipe API URL for a separate MCP server</label>
+      <Input id="gourmet-api-url" value={apiUrl} readonly onclick={(event) => event.currentTarget.select()} />
+      <p>A separate MCP server can call the recipe API using the same token in the X-API-Key header.
+        You can keep using the token until you revoke it.</p>
+      <p>To open a recipe from chat, ask your chatbot for an “Open in Gourmet” link
+        using this format. Replace both <code>RECIPE_ID</code> values with the
+        recipe’s server ID (<code>_id</code>), URL-encoded.</p>
+      <Input aria-label="Recipe link format" value={recipeLinkExample} readonly
+        onclick={(event) => event.currentTarget.select()} />
+      <p>These links open for signed-in users who have access to the recipe.</p>
+    </details>
     {#if activeTokens.length}
       <ul class="api-token-list">
         {#each activeTokens as token (token._id)}

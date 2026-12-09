@@ -615,6 +615,13 @@ async function handleRecipeRestRequest(method, pathParts, user, jsonBody, query)
     throw makeError(405, 'Method not allowed');
 }
 
+// Server-only adapter for the MCP function. The caller supplies an already
+// authenticated account and scopes. OAuth credentials never enter REST auth.
+export async function callMcpRecipeApi(user, path, body) {
+    const result = await handleRecipeRestRequest('POST', ['recipes', ...path.split('/').filter(Boolean)], user, body, {});
+    return stripImagesFromResponse(result);
+}
+
 const handler = async (event, context) => {
     let params = event.queryStringParameters || {};
     let jsonBody = {}
@@ -694,6 +701,9 @@ const handler = async (event, context) => {
             });
         }
     }
+    // Share responses must be fetched again after a link is revoked.
+    const shareModes = ['getSharedRecipe', 'getRecipeShareGrant', 'setRecipeShareGrant'];
+    const shareCache = shareModes.includes(params.mode) ? { headers: { 'Cache-Control': 'no-store' } } : {};
     // new way
     if (requestHandlers[params.mode]) {
         let handler = requestHandlers[params.mode]
@@ -709,6 +719,7 @@ const handler = async (event, context) => {
         //console.log('Return response');
         return {
             statusCode: 200,
+            ...shareCache,
             body: JSON.stringify(body || 'No return value')
         }
     } else { // error
@@ -720,6 +731,7 @@ const handler = async (event, context) => {
         // record back handed session details to whoever asked.
         return {
             statusCode: user ? 400 : 401,
+            ...shareCache,
             body: JSON.stringify({
                 error: user ? error.toString() : 'Not signed in',
             })

@@ -87,7 +87,7 @@ export const exportRecipesRequest = Request(
 
 export const getSharedRecipeRequest = Request(
     {name:'getSharedRecipe',
-     requestDef:{_id:''},
+     requestDef:{_id:'',token:optional('')},
      responseDef:validRec,
      chatty:true
     });

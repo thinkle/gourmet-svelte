@@ -73,6 +73,21 @@ describe("Identity session requests", () => {
     expect(get(user)).toMatchObject({ signInError: null, remoteUser: { dbUser } });
   });
 
+  it("applies the saved display name to the current profile without replacing its account", async () => {
+    const linked = "cookbook@example.invalid";
+    fetcher
+      .mockResolvedValueOnce(Response.json({ email: dbUser.email, account: linked, dbUser: { ...dbUser, linked } }))
+      .mockResolvedValueOnce(Response.json({ email: dbUser.email, dbUser: { ...dbUser, name: "New name" } }));
+    await user.login(identity(vi.fn().mockResolvedValue("valid")));
+    const profile = get(user);
+    await user.setName("New name");
+    expect(get(user)).toBe(profile);
+    expect(get(user).remoteUser).toMatchObject({
+      account: linked,
+      dbUser: { email: dbUser.email, name: "New name", linked },
+    });
+  });
+
   it("does not let a delayed request clear or overwrite a newer sign-in", async () => {
     let finish;
     fetcher.mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));

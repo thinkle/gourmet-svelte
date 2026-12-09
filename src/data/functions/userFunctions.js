@@ -12,15 +12,6 @@ export const userCache = {
     
 }
 
-const cache =  (f) => async (user,params)=>{
-    let result = await f(user, params);
-    userCache[user.email] = result;
-    return {
-        ...userCache[user.email],
-        ...result
-    };
-}
-
 export async function add (user) {
     return insertOne('users',user)
 }
@@ -138,24 +129,24 @@ setLinkedAccountsRequest.setRequestHandler((user, { accounts }) => (
     writeLinkedAccount(user, { $set: { linkedAccounts: inviteAddresses(accounts) } })
 ));
 
-markUserNotNewRequest.setRequestHandler(
-    cache(async function (user, params) {
-        console.log('markUserNotNew Upated!')
-        //let result = await updateOne('users',{_id:user.dbUser._id},{$set:{newUser:false}});
-        user.dbUser.newUser = false;
-        let result = await replaceOne('users',{_id:user.dbUser._id},user.dbUser);
-        console.log('markUserNotNew Upated!',result)
-        return user
-    })
-);
+markUserNotNewRequest.setRequestHandler(async function (user) {
+    const dbUser = { ...user.dbUser, newUser: false };
+    await replaceOne('users', { _id: dbUser._id }, dbUser);
+    userCache[user.email] = dbUser;
+    return { ...user, dbUser };
+});
                                 
-setNameRequest.setRequestHandler(
-    cache(async function (user, params) {
-        //let result = await updateOne('users',{_id:user.dbUser._id},{$set:{name:params.name}});
-        user.dbUser.name = params.name;
-        user.name = params.name
-        let result = await replaceOne('users',{_id:user.dbUser._id},user.dbUser);
-        return user;
-    })
-);
+setNameRequest.setRequestHandler(async function (user, { name }) {
+    if (!user?.email) throw new Error('Not signed in');
+    if (typeof name !== 'string') throw new Error('Display name must be a string');
+    const { db } = await loadDB();
+    const { value: dbUser } = await db.collection('users').findOneAndUpdate(
+        { email: user.email },
+        { $set: { name } },
+        { returnDocument: 'after' }
+    );
+    if (!dbUser) throw new Error('Account not found');
+    userCache[user.email] = dbUser;
+    return { ...user, dbUser, name, account: dbUser.linked || user.email };
+});
 

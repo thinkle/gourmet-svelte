@@ -70,8 +70,8 @@ R1-3, R2-2, R2-3 and R2-4 with it:
   until then; use `/?fixtures` with a local `src/app/fixtures.local.json`.
 - `src/app/library.svelte.js` reads the kept local cache and runs the kept
   sync. The shell has signed-out, signing-in, loading, error and ready
-  states. Still to do from R0-8: routes (URL per recipe), the new-user
-  agreement, a proper sync indicator.
+  states. Still to do from R0-8: routes (URL per recipe) and a proper sync
+  indicator. The new-user agreement is tracked separately below.
 - The list, recipe view, highlighting and amounts came over as built in the
   spike. They have no tests and no specs yet: R1 and R2 cards now mean
   "bring this up to the card's done-when", not "build from nothing".
@@ -124,6 +124,19 @@ R1-3, R2-2, R2-3 and R2-4 with it:
   status indicator wired to `statusStore`. Done when you can sign in on the
   `dev` deploy and see your recipe count.
 
+- [x] **R0-8a Legacy private bookmarks**
+  Translate `/rec/:id` and legacy `/main/...` workspace links to the new
+  workspace hash after sign-in and initial sync. Numeric IDs remain specific
+  to the original browser's cache. Public `/share/:id` is separate.
+- [x] **R0-8b New-user agreement**
+  After sign-in, a profile marked as new sees the agreement before recipes
+  load or sync. Acceptance uses the existing account RPC and refreshes the
+  profile. A failed save can be retried. Existing profiles go straight to
+  their library. The existing write still stores the same account document.
+  The handler now caches the saved account fields so that accepting the
+  agreement preserves linked-account scope on a warm function instance.
+  No recipe writes or data migration are involved.
+
 ## R1 — Recipe list
 
 - [ ] **R1-1 Spec** — `legacy-reader` on `legacy/src/recDisplay/RecipeList.svelte`
@@ -148,7 +161,7 @@ R1-3, R2-2, R2-3 and R2-4 with it:
 - [ ] **R2-4 Screen** — `screen-builder`
   Layout: ingredients beside text on wide containers, stacked on narrow,
   by container query. Groups, properties, images, sources with links. Print.
-- [ ] **R2-5 Timers** — spec by `legacy-reader` (`widgets/display/TimeLink.svelte`,
+- [x] **R2-5 Timers** — spec by `legacy-reader` (`widgets/display/TimeLink.svelte`,
   `widgets/controls/Timer.svelte`, the timer parts of `RecipeText.svelte` and
   `Toaster.svelte`), then `screen-builder`
   Times in recipe text and in the time properties are clickable and start a
@@ -156,6 +169,9 @@ R1-3, R2-2, R2-3 and R2-4 with it:
   which recipe they belong to. Uses `utils/timerDrawer.js` and `utils/times.js`
   unchanged. Done when: several timers run at once, one survives navigating
   to the list and back, and finishing is noticeable on a phone.
+  See `specs/recipe-timers.md`. The app footer keeps independent countdowns
+  visible across tabs, with pause/resume, restart and dismissal. Completion
+  stays visible and uses the existing alert sound when the browser allows it.
 - [ ] **R2-6 Tom starts using it** — read-only, alongside the old app.
 
 - [x] **R2-7 Cloud refresh and bookmarked recipe tabs** — owner request,
@@ -285,11 +301,14 @@ R1-3, R2-2, R2-3 and R2-4 with it:
 ## R4 — Account
 
 - [x] **R4-1** API tokens: list, create (shown once), revoke
-  The signed-in toolbar opens API tokens. New tokens default to read only,
+  The signed-in toolbar opens Settings, which contains API tokens. New tokens default to read only,
   with read/write available for integrations that change recipes or shopping.
   The dialog shows the new secret once, lists only active token metadata,
   and confirms revocation. It uses the existing authenticated token requests.
-- [ ] **R4-2** Name — `screen-builder`
+- [x] **R4-2** Name
+  The Account dialog edits the signed-in user's display name. The existing
+  name request still returns the profile and updates only the name on the
+  user record. The recipe library and account links are preserved.
 - [ ] **R4-3 Linked accounts** — spec by `legacy-reader` (`legacy/src/account/`),
   then `screen-builder`
   See who is linked, invite by email, accept or decline an invite, unlink.
@@ -419,7 +438,7 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
   family sharing; item names from `getShopItem` can read oddly ("Purpose Flour"
   for "all-purpose flour": kept logic, reported, not patched).
 
-- [~] **S-7 Shopping-list MCP control** — owner requested 2026-11-25; separate
+- [x] **S-7 Shopping-list MCP control** — owner requested 2026-11-25; separate
   branch `rb/s-7-shopping-mcp`, from `dev`, independent of S-6 live sync. Owner's
   confirmed dump from this session precedes backend write changes. Additive
   `/shopping-list` reads and commands: add loose item, add recipe/multiplier,
@@ -429,12 +448,27 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
   `excludedItems` keeps removed recipe-derived items off this list without
   changing source recipes. The Netlify entrypoint routes new paths while
   existing recipe paths delegate unchanged. No edits to kept logic. OpenAPI,
-  API tests and app exclusion tests included. Actual MCP tool registration
-  requires the separate MCP server's source location, requested from the owner.
+  API tests and app exclusion tests included.
   API-side verification: build and standalone function bundle pass; 179 API
   tests pass (2 existing skips), 169 app tests pass; all OpenAPI references
-  resolve. No real-database test writes. Separate MCP tool registrations remain
-  pending their source location.
+  resolve. No real-database test writes.
+
+  MCP tools landed 2026-12-08 on `rb/s-7-shopping-mcp-tools`, finishing the
+  card. The earlier note that the registrations lived in a separate repository
+  was wrong: they are `netlify/lib/recipeMcp.mjs`, served by
+  `netlify/functions/mcp.js`, in this repository and this deployment. Six tools
+  added — `get_shopping_list` under `recipes:read`; `add_shopping_item`,
+  `add_recipe_to_shopping_list`, `remove_shopping_item`,
+  `remove_recipe_from_shopping_list`, `categorize_shopping_items` under
+  `recipes:write` — gated by the scope checks already in `addTools`, so no new
+  OAuth scope and no re-consent. `callShoppingApi` reaches `/shopping-list/*`
+  for API tokens (GET for the read, POST for commands, mapping in
+  `netlify/lib/mcpShopping.mjs`) and calls `shoppingCommand` directly for OAuth
+  users, whose scope it checks itself because that path skips the router.
+  Verification: 11 MCP tests and 255 API tests pass (2 existing skips), app
+  tests and build green. `npm run test:mcp` now covers every
+  `netlify/tests/*.test.mjs`. OpenAPI needed no change: it documents the REST
+  endpoints, which were already complete.
   See `specs/shopping-mcp.md` for the integration contract and trial steps.
 
 ## C — Colors
@@ -484,6 +518,42 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
   worker): `imageUrls` on the existing create/update tools, plus the five
   image tools in `specs/recipe-images-mcp.md`, then the trial steps there.
   Planned at the owner's request, not implemented.
+
+## SH — Public recipe sharing
+
+- [x] **SH-1 Harden the existing sharing commands.** The public read accepts
+  the legacy boolean `true` and numeric `1` flags on active recipes. It returns
+  recipe content without top-level account or sync metadata. Only the recipe
+  owner can change visibility, with no upsert or automatic publication of
+  linked recipes. The named recipe keeps the existing `0`/`1` write format.
+  No backfill. This narrows an existing write to the named record, with no
+  stored shape or field meaning change, so no dump is required.
+- [x] **SH-2 Public reader.** Restore existing `/share/:id` links without
+  sign-in or the private library. The route uses the read-only sharing RPC
+  and sends a noindex directive.
+- [x] **SH-3 Owner controls.** Share, copy, and turn off a public link
+  from a saved recipe's title bar. New links contain a revocable token.
+  Older links retain their existing behavior.
+
+## MCP — Gourmet connector
+
+- [x] **MCP-1** Serve stateless Streamable HTTP at `/mcp` through Netlify.
+  Use a Gourmet API token via `Authorization: Bearer` or `X-API-Key`.
+  Search and get require read scope. Create and update require write scope.
+  Recipe results include `gourmetUrl` for a signed-in recipe link.
+- [x] **MCP-2** ChatGPT OAuth on the same Netlify endpoint. Advertise protected
+  resource and authorization metadata. Use ChatGPT-scoped dynamic client
+  registration, a signed-in approval screen, and authorization code with
+  S256 PKCE. Rotate refresh tokens and let the account owner disconnect from
+  Settings. OAuth credentials are scoped to this MCP origin and the approved
+  library. Store grants separately from recipe and API token records. No
+  migration or changes to REST authentication are required.
+- [x] **MCP recipe links after sign-in** — return `/?recipe=SERVER_ID` from
+  the Gourmet MCP. Convert it to an open recipe tab after sign-in and the
+  initial sync. If the identity provider redirects to the app root, resume the
+  new link or an existing hash bookmark from the originating tab's session.
+  The recipe still needs to be in the signed-in account's library. No recipe
+  writes, data migration, or REST contract change.
 
 ## R6 — Cutover
 
