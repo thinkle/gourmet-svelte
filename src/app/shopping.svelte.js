@@ -15,6 +15,7 @@ import localRecipeData from "../data/local/dexieApi.js";
 import { buildList, chooseList, refFor, isRef, itemKey, baseKey } from "./shoppingList.js";
 import { parseIngredientText } from "../utils/ingredientParsing.js";
 import { getToken } from "../auth/session.js";
+import { authenticatedFetch } from "../auth/authenticatedFetch.js";
 import { createLiveShopping } from "./liveShopping.js";
 import { liveShoppingStore } from "./liveShoppingStorage.js";
 
@@ -28,10 +29,12 @@ let liveListId;
 let restoring;
 const accountKey = (u) => u?.remoteUser?.dbUser ? JSON.stringify([u.email, u.remoteUser.dbUser.linked || u.email]) : null;
 let identityKey;
+let currentListId;
 user.subscribe((u) => {
   const next = accountKey(u);
   if (next === identityKey) return;
   identityKey = next;
+  currentListId = undefined;
   liveEngine?.dispose();
   liveEngine = null; liveScope = null; liveListId = null; restoring = null;
   Object.assign(live, { enabled: false, pending: 0, status: 'off', error: null, notice: null });
@@ -92,7 +95,7 @@ export async function toggleLiveShopping() {
   try {
     await queue;
     if (live.enabled) { await liveEngine.disable(); await loadShopping(); return; }
-    const rec = chooseList(await readRows());
+    const rec = cachedList(await readRows());
     if (!canReachServer()) throw new Error('Sign in to use live shopping.');
     if (!rec?._id || !rec.savedRemote) throw new Error('Save and sync your shopping list before enabling live mode.');
     if (navigator.onLine === false) throw new Error('Connect once to start live shopping. After that, shopping works offline.');
@@ -117,11 +120,53 @@ async function readRows() {
     && (!account || !r.owner?.email || r.owner.email === account)).toArray();
 }
 
-/** Read the list from the local cache. Call again after a sync. */
-export async function loadShopping() {
+function cachedList(rows) {
+  return currentListId === undefined
+    ? chooseList(rows)
+    : rows.find((row) => currentListId === null
+      ? !row._id && row.savedRemote === 0
+      : row._id === currentListId) ?? null;
+}
+
+async function refreshCurrentList(create) {
+  const profile = get(user);
+  const scope = identityKey;
+  const response = await authenticatedFetch(profile, '/.netlify/functions/api/shopping-list/current', {
+    method: create ? 'POST' : 'GET',
+    cache: 'no-store',
+  });
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.error || 'Could not find the shared shopping list.');
+  if (scope !== identityKey || get(user) !== profile) throw new Error('Account changed.');
+  const { recipe } = body;
+  currentListId = recipe?._id ?? null;
+  if (!recipe) return cachedList(await readRows());
+  if (!localRecipeData.db) await localRecipeData.connect();
+  const cached = await localRecipeData.getRecipe(undefined, { mongoId: recipe._id });
+  if (cached?.savedRemote === 0) return cached;
+  const id = await localRecipeData.updateServerRecipe({ ...recipe, savedRemote: 1 });
+  return localRecipeData.getRecipe(id);
+}
+
+function canRefresh() {
+  return canReachServer() && navigator.onLine !== false;
+}
+
+/** Resolve the shared list after sync; use its cached copy between saves. */
+export function loadShopping(refresh = false) {
+  if (!refresh) return readShopping(false);
+  const run = () => readShopping(true);
+  queue = queue.then(run, run);
+  return queue;
+}
+
+async function readShopping(refresh) {
   try {
     const rows = await readRows();
-    if (!live.enabled) shopping.rec = chooseList(rows);
+    if (!live.enabled) {
+      shopping.rec = cachedList(rows);
+      if (refresh && canRefresh()) shopping.rec = await refreshCurrentList(false);
+    }
     const rec = live.enabled ? rows.find((r) => r._id === liveListId) : shopping.rec;
     if (rec) {
       try { await configureLive(rec); }
@@ -158,7 +203,14 @@ function change(edit) {
     }
     shopping.saving = true;
     try {
-      const rec = chooseList(await readRows()) ?? blankList();
+      let rec;
+      if (canRefresh()) {
+        try { rec = await refreshCurrentList(true); }
+        catch (error) {
+          if (!(error instanceof TypeError)) throw error;
+        }
+      }
+      rec ??= cachedList(await readRows()) ?? blankList();
       edit(rec);
       rec.ingredients ??= [];
       await persist(rec);

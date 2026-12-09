@@ -23,6 +23,7 @@ beforeAll(async () => { api = await startApi(); ({ db } = await loadDB()); });
 afterAll(async () => { if (api) await api.stop(); });
 beforeEach(async () => {
   await api.reset();
+  await db.collection('shoppingListSelections').deleteMany({});
   alice = await api.makeToken(ALICE); bob = await api.makeToken(BOB);
   readOnly = await api.makeToken(ALICE, ['recipes:read']);
   await db.collection('recipes').insertMany([JSON.parse(JSON.stringify(list)), JSON.parse(JSON.stringify(recipe))]);
@@ -232,4 +233,55 @@ describe('shopping commands', () => {
     await db.collection('recipes').updateOne({ _id: list._id }, { $set: { deleted: 1 } });
     expect((await command('items/add', { listId: list._id, text: 'milk' })).status).toBe(404);
   });
+});
+
+function currentList(email, method = 'GET') {
+  return handler({ httpMethod: method, path: '/.netlify/functions/api/shopping-list/current' },
+    { clientContext: { user: { email } } });
+}
+
+it('pins the same existing list for both linked identities even after it is cleared', async () => {
+  await db.collection('users').updateOne({ email: ALICE }, { $setOnInsert: { email: ALICE } }, { upsert: true });
+  await db.collection('users').updateOne({ email: BOB }, { $set: { linked: ALICE } }, { upsert: true });
+  await db.collection('recipes').updateOne({ _id: list._id }, {
+    $set: { ingredients: [{ id: 1, text: 'parsley' }, { id: 2, text: 'apples' }] },
+  });
+  await db.collection('recipes').insertOne({
+    ...list, _id: 'duplicate-list', ingredients: [{ id: 1, text: 'lemons' }],
+  });
+
+  const ownerResult = await currentList(ALICE);
+  expect(JSON.parse(ownerResult.body).recipe._id).toBe(list._id);
+  await db.collection('recipes').updateOne({ _id: list._id }, { $set: { ingredients: [] } });
+
+  const linkedResult = await currentList(BOB);
+  const selected = JSON.parse(linkedResult.body).recipe;
+  expect(selected).toMatchObject({ _id: list._id, ingredients: [] });
+  const saved = await handler({
+    httpMethod: 'POST', path: '/.netlify/functions/api',
+    queryStringParameters: { mode: 'updateRecipe' },
+    body: JSON.stringify({ recipe: { ...selected, ingredients: [{ id: 1, text: 'apples' }] } }),
+  }, { clientContext: { user: { email: BOB } } });
+  expect(saved.statusCode).toBe(200);
+  const reloaded = await currentList(ALICE);
+  expect(JSON.parse(reloaded.body).recipe).toMatchObject({
+    _id: list._id, ingredients: [{ id: 1, text: 'apples' }],
+  });
+  expect((await call()).json.listId).toBe(list._id);
+  expect(await db.collection('recipes').findOne({ _id: 'duplicate-list' })).toMatchObject({
+    ingredients: [{ id: 1, text: 'lemons' }],
+  });
+});
+
+it('creates one shared list when two linked identities start at the same time', async () => {
+  await db.collection('users').updateOne({ email: ALICE }, { $setOnInsert: { email: ALICE } }, { upsert: true });
+  await db.collection('users').updateOne({ email: BOB }, { $set: { linked: ALICE } }, { upsert: true });
+  await db.collection('recipes').deleteOne({ _id: list._id });
+  const views = await Promise.all([currentList(ALICE, 'POST'), currentList(BOB, 'POST')]);
+
+  expect(views.map(({ statusCode }) => statusCode)).toEqual([200, 200]);
+  const lists = views.map(({ body }) => JSON.parse(body).recipe);
+  expect(lists[0]._id).toBe(lists[1]._id);
+  expect(await db.collection('recipes').countDocuments({ 'owner.email': ALICE, isShoppingList: 1 })).toBe(1);
+  expect((await call('GET', '/current')).status).toBe(401);
 });

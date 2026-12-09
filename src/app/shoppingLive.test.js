@@ -92,3 +92,20 @@ it('uses the shared library’s list after sync even when an older local list ha
   const previous = await local.getRecipe(undefined, { mongoId: rec._id });
   expect(previous.ingredients.map(({ text }) => text)).toEqual(['milk', 'parsley']);
 });
+
+it('uses the server-selected list for ordinary sync and edits despite a larger cached duplicate', async () => {
+  const canonical = { ...rec, _id: 'current-list', ingredients: [{ id: 1, text: 'parsley' }] };
+  await local.updateServerRecipe({
+    ...structuredClone(rec), ingredients: [{ id: 1, text: 'milk' }, { id: 2, text: 'eggs' }],
+  });
+  fetch.mockImplementation(async () => ({ ok: true, json: async () => ({ recipe: structuredClone(canonical) }) }));
+
+  await loadShopping(true);
+  expect(shopping.rec._id).toBe(canonical._id);
+  await addItem('apples');
+  expect(recipeData.updateRecipe).toHaveBeenCalledWith(expect.objectContaining({
+    _id: canonical._id,
+    ingredients: expect.arrayContaining([expect.objectContaining({ text: 'apples' })]),
+  }));
+  expect((await local.getRecipe(undefined, { mongoId: rec._id })).ingredients).toHaveLength(2);
+});

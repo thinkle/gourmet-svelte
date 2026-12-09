@@ -1,6 +1,6 @@
 import { getOne } from '../../src/data/functions/mongoConnect.js';
 import { getUserFromApiToken, touchApiToken } from '../../src/data/functions/tokenFunctions.js';
-import { shoppingCommand, shoppingError } from './shoppingListApi.js';
+import { currentShoppingList, shoppingCommand, shoppingError } from './shoppingListApi.js';
 
 const response = (statusCode, body) => ({ statusCode,
   headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) });
@@ -33,6 +33,12 @@ async function authenticate(event, context, scope) {
 export async function shoppingRouter(event, context, path) {
   try {
     const method = (event.httpMethod || 'GET').toUpperCase();
+    if (path === 'current' && ['GET', 'POST'].includes(method)) {
+      if (!context?.clientContext?.user?.email) throw shoppingError(401, 'Sign in to use your shopping list.');
+      const account = await authenticate(event, context, 'recipes:read');
+      const recipe = await currentShoppingList(account, method === 'POST');
+      return response(200, { recipe });
+    }
     const read = path === '' && method === 'GET';
     const account = await authenticate(event, context, read ? 'recipes:read' : 'recipes:write');
     if (!read && (method !== 'POST' || !['items/add', 'recipes/add', 'items/remove', 'recipes/remove', 'items/categorize'].includes(path))) {
