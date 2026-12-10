@@ -87,6 +87,12 @@ describe("clear-the-list confirmation", () => {
     expect(button("Clear").disabled).toBe(true);
   });
 
+  it("puts Cancel first and Clear last, so forward is to the right", () => {
+    show();
+    const labels = [...document.querySelectorAll("button")].map((b) => b.textContent.trim()).filter((t) => t === "Cancel" || t.startsWith("Clear"));
+    expect(labels).toEqual(["Cancel", "Clear 2 recipes and 3 items"]);
+  });
+
   it("summarises a long list of names", () => {
     show({ items: [1, 2, 3, 4, 5, 6, 7].map((n) => ({ id: n, text: `item ${n}`, crossedOff: true })) });
     expect(document.body.textContent).toContain("item 1, item 2, item 3, item 4, item 5, and 2 more");

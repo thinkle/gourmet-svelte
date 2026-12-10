@@ -75,11 +75,12 @@
     <p class="shopping-clear-hint"><Text muted>Pantry items, aisles and item names are remembered, whatever you clear.</Text></p>
     {#if error}<p role="alert"><Text warning>Could not clear the list: {error}</Text></p>{/if}
 
-    <Inline wrap="wrap">
+    <!-- Forward is to the right: Cancel, then Clear. -->
+    <Inline wrap="wrap" justify="end">
+      <Button type="button" onclick={oncancel}>Cancel</Button>
       <Button primary type="submit" disabled={!chosen.length}>
         {clearing ? "Clearing…" : chosen.length ? `Clear ${chosen.join(" and ")}` : "Clear"}
       </Button>
-      <Button type="button" onclick={oncancel}>Cancel</Button>
     </Inline>
   </fieldset>
 </form>
