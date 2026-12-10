@@ -72,6 +72,35 @@ describe("clearing the shopping list", () => {
     expect(shopping.rec.keyAliases).toEqual({ scallions: "onions" });
   });
 
+  it("takes off only the hand-added items crossed off on this trip", async () => {
+    await clearList({ crossedOff: true }, recipes);
+    expect(kinds()).toEqual(["recipe:Soup", "recipe:Stew", "item:ice cream"]);
+    // Onions are still needed by the recipes, and still crossed off.
+    expect(shopping.rec.cart).toEqual(["onions"]);
+    expect(shopping.rec.trip).toEqual(["salt"]);
+  });
+
+  it("follows renames when deciding what is crossed off", async () => {
+    row.ingredients[2] = { id: 3, text: "scallions", shopItem: "scallions" };
+    await clearList({ crossedOff: true }, recipes);
+    expect(kinds()).toEqual(["recipe:Soup", "recipe:Stew", "item:ice cream"]);
+  });
+
+  it("takes off only the hand-added items not yet crossed off", async () => {
+    await clearList({ notCrossedOff: true }, recipes);
+    expect(kinds()).toEqual(["recipe:Soup", "recipe:Stew", "item:onions"]);
+    expect(shopping.rec.cart).toEqual(["onions"]);
+  });
+
+  it("clears what was bought with the recipes, and keeps what is still to buy", async () => {
+    row.ingredients.push({ id: 5, text: "batteries", shopItem: "batteries" });
+    row.cart.push("ice cream");
+    await clearList({ recipes: true, crossedOff: true }, recipes);
+    expect(kinds()).toEqual(["item:batteries"]);
+    expect(shopping.rec.cart).toEqual([]);
+    expect(shopping.rec.trip).toEqual([]);
+  });
+
   it("changes nothing when neither group is chosen", async () => {
     const before = JSON.parse(JSON.stringify(shopping.rec));
     await clearList({ recipes: false, items: false });
