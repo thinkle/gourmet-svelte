@@ -273,21 +273,31 @@ export const removeItem = (ids, recipes) => change((rec) => {
 });
 
 /**
-   Take whole groups off the list at once: the recipes on it, the items typed
-   in by hand, or both. What is remembered for every list -- pantry items,
-   aisles, item renames -- is never touched, so clearing the list does not
-   undo months of tidying.
+   Take whole groups off the list at once: the recipes on it, and the items
+   typed in by hand -- those crossed off (in the cart this trip), those not,
+   or both (`items` is shorthand for both). What is remembered for every list
+   -- pantry items, aisles, item renames -- is never touched, so clearing the
+   list does not undo months of tidying.
+
+   A recipe's ingredients go with the recipe or stay with it; they are never
+   hidden one by one here, since a hidden item would stay hidden for the next
+   recipe that needs it.
 
    The per-trip marks (cart, this-trip) are keyed by item, and an item only
    exists while something on the list contributes to it. A half-cleared list
    keeps the items still on it crossed off.
 */
-export const clearList = ({ recipes = false, items = false } = {}, sourceRecipes = []) => change((rec) => {
-  if (!recipes && !items) return;
-  rec.ingredients = rec.ingredients.filter((i) => (isRef(i) ? !recipes : !items));
+export const clearList = ({ recipes = false, items = false, crossedOff = items, notCrossedOff = items } = {}, sourceRecipes = []) => change((rec) => {
+  if (!recipes && !crossedOff && !notCrossedOff) return;
+  const inCart = new Set(crossedOff !== notCrossedOff ? crossedOffIds(rec, sourceRecipes) : []);
+  rec.ingredients = rec.ingredients.filter((i) => (isRef(i) ? !recipes : !(inCart.has(i.id) ? crossedOff : notCrossedOff)));
   pruneTripMarks(rec, sourceRecipes);
   if (!rec.ingredients.length) rec.excludedItems = [];
 });
+
+/** Ids of the items typed in by hand that are crossed off (in the cart) on this trip. */
+export const crossedOffIds = (rec, recipes = []) =>
+  buildList(rec, recipes).items.filter((item) => item.state === "cart").flatMap((item) => item.looseIds).filter((id) => id !== undefined);
 
 const without = (arr, k) => (arr ?? []).filter((x) => x !== k);
 const withKey = (arr, k) => [...new Set([...(arr ?? []), k])];

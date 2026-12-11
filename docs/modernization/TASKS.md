@@ -446,6 +446,17 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
   clearing one group then the other, and the button disappearing when the list
   empties.
 
+- [x] **S-8b Clear what you bought** — owner requested 2026-12-10. "Clear…"
+  removed every hand-added item, crossed off or not. The confirmation now
+  splits them: "Remove 2 recipes" and "Remove 7 items you added and crossed
+  off" start ticked, "Remove 4 items you added and haven't crossed off" does
+  not; each box shows only when its group has something in it. A recipe's
+  ingredients go or stay with the recipe: none are hidden one by one, since
+  `excludedItems` would keep hiding that item for the next recipe that needs
+  it. `clearList` takes `crossedOff` / `notCrossedOff` (`items` still means
+  both); crossed off means the item's merged row is in the cart, renames
+  followed. No API, stored shape or kept-logic change.
+
 - [ ] **S-3 Tom checks it against real data**: dump first
   (`scripts/migrate/dump.mjs`); the fields above are new on list documents. Decide
   what to do about the spare empty shopping-list documents.

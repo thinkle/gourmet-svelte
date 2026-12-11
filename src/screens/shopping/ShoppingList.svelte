@@ -48,12 +48,15 @@
     .filter((group) => group.items.length));
 
   // The items typed in by hand, as they were written: what "Clear" removes,
-  // one entry each, before any merging with the recipes' ingredients.
+  // one entry each, before any merging with the recipes' ingredients, and
+  // whether each is crossed off on this trip.
+  const crossedOff = $derived(new Set(list.cart.flatMap((item) => item.looseIds)));
   const looseItems = $derived((shopping.rec?.ingredients ?? [])
     .filter((entry) => !isRef(entry) && entry?.text)
     .map((entry) => ({
       id: entry.id,
       text: entry.originalText || [formatAmount(entry.amount), entry.amount?.unit, entry.text].filter(Boolean).join(" "),
+      crossedOff: entry.id !== undefined && crossedOff.has(entry.id),
     })));
 
   let clearingList = $state(false);
