@@ -4,7 +4,7 @@ import { markRecipeTimes } from "./recipeTimerText.js";
 import {
   recipeTimers, recipeTimerDrawer, startRecipeTimer, updateRecipeTimers, toggleRecipeTimer,
   restartRecipeTimer, removeRecipeTimer, addRecipeTimer, adjustRecipeTimer, setRecipeTimerDuration,
-  leadRecipeTimer, parseTimerInput, clockLabel, timerPurpose, extendRecipeTimer, timerReadout,
+  leadRecipeTimer, declineWaitingTimers, parseTimerInput, clockLabel, timerPurpose, extendRecipeTimer, timerReadout,
 } from "./recipeTimers.svelte.js";
 import Times from "../utils/times.js";
 
@@ -231,5 +231,22 @@ describe("the drawer asks, then gets out of the way", () => {
     toggleRecipeTimer(bread, 1000);
     toggleRecipeTimer(bread, 2000);
     expect(recipeTimerDrawer.open).toBe(true);
+  });
+});
+
+describe("closing the drawer", () => {
+  it("drops timers that were never started and keeps the rest", () => {
+    const bread = startRecipeTimer("Bread", "1 hour", 3600, 0);
+    addRecipeTimer({ title: "Eggs", label: "7 minutes", seconds: 420 });
+    recipeTimerDrawer.open = false;
+    declineWaitingTimers();
+    expect(recipeTimers).toEqual([bread]);
+  });
+
+  it("leaves no drawer when the only timer was never started", () => {
+    addRecipeTimer({ title: "Eggs", label: "7 minutes", seconds: 420 });
+    recipeTimerDrawer.open = false;
+    declineWaitingTimers();
+    expect(recipeTimers).toHaveLength(0);
   });
 });

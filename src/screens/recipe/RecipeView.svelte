@@ -16,7 +16,7 @@
   import { markIngredients, recipeRole } from "../../app/lib.js";
   import { bodyHtml, scaleAmounts } from "../../app/recipeText.js";
   import { markRecipeTimes } from "../../app/recipeTimerText.js";
-  import { addRecipeTimer } from "../../app/recipeTimers.svelte.js";
+  import { addRecipeTimer, recipeTimerDrawer } from "../../app/recipeTimers.svelte.js";
   import { prepareRecipeTimerSound } from "../../app/recipeTimerSound.js";
   import { countables, nounFor } from "../../app/countable.js";
   import { shopping, addRecipe } from "../../app/shopping.svelte.js";
@@ -66,8 +66,11 @@
     seen.observe(listEl);
     return () => seen.disconnect();
   });
+  // The open timer drawer covers the bottom of the screen, where the sheet
+  // and its button live, so the two never show at once.
+  const sheetAllowed = $derived(!wide && !listOnScreen && !recipeTimerDrawer.open);
   // Scrolling back up to the list itself puts the sheet away.
-  $effect(() => { if (wide || listOnScreen) sheetOpen = false; });
+  $effect(() => { if (!sheetAllowed) sheetOpen = false; });
 
   // <amount> in the text scales with the multiplier, like the ingredient list.
   const blocks = $derived((recipe.text ?? []).map((t) => {
@@ -112,7 +115,7 @@
     const el = event.target.closest?.("ing");
     if (!el) return;
     active = el.getAttribute("target");
-    if (!wide && !listOnScreen) sheetOpen = true;
+    if (sheetAllowed) sheetOpen = true;
     await tick();
     const where = !wide && sheetOpen ? sheetEl : listEl;
     where?.querySelector(".ingredient.active")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -202,7 +205,7 @@
       {@render prose()}
     </article>
 
-    <IngredientSheet {listOnScreen} bind:sheetOpen bind:sheetEl>
+    <IngredientSheet listOnScreen={!sheetAllowed} bind:sheetOpen bind:sheetEl>
       {#snippet children(close)}
         {@render head(close)}{@render list()}
       {/snippet}

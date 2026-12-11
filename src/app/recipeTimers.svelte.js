@@ -134,6 +134,15 @@ export function extendRecipeTimer(timer, seconds, now = Date.now()) {
   settle();
 }
 
+// Closing the drawer answers "no" to any timer still waiting to start.
+export function declineWaitingTimers() {
+  for (let i = recipeTimers.length - 1; i >= 0; i--) {
+    if (recipeTimers[i].status === "ready") recipeTimers.splice(i, 1);
+  }
+  recipeTimerDrawer.auto = false;
+  if (!recipeTimers.length) recipeTimerDrawer.open = false;
+}
+
 export function removeRecipeTimer(timer) {
   const index = recipeTimers.indexOf(timer);
   if (index >= 0) recipeTimers.splice(index, 1);

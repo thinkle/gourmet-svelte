@@ -3,7 +3,7 @@
   import RecipeTimerItem from "./RecipeTimerItem.svelte";
   import RecipeTimerAlerts from "./RecipeTimerAlerts.svelte";
   import {
-    recipeTimers, recipeTimerDrawer, updateRecipeTimers, leadRecipeTimer, timerReadout, timerPurpose,
+    recipeTimers, recipeTimerDrawer, updateRecipeTimers, declineWaitingTimers, leadRecipeTimer, timerReadout, timerPurpose,
   } from "../app/recipeTimers.svelte.js";
   import { playRecipeTimerSound } from "../app/recipeTimerSound.js";
   import { holdScreenAwake, notifyTimerFinished, clearTimerNotifications, timerAlerts } from "../app/recipeTimerAlerts.svelte.js";
@@ -72,7 +72,8 @@
 
 {#if lead}
   <Accordion class="recipe-timer-drawer" highlanderMode={false}>
-    <details bind:open={recipeTimerDrawer.open} data-status={lead.status}>
+    <details bind:open={recipeTimerDrawer.open} data-status={lead.status}
+      ontoggle={(event) => { if (!event.currentTarget.open) declineWaitingTimers(); }}>
       <summary aria-label="Timers: {recipeTimers.map((t) => `${prefix[t.status] ?? ''}${timerReadout(t)} ${timerPurpose(t)}`).join('; ')}">
         <span class="recipe-timer-drawer-line">
           <svg class="recipe-timer-icon" viewBox="0 0 24 24" aria-hidden="true">
