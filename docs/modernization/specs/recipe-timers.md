@@ -58,3 +58,10 @@ with the duration. Tom's notes replaced that with:
   where supported. iPhones show web notifications only for Home Screen apps.
 
 `utils/timerDrawer.js` is no longer used by the UI; it is kept, unchanged.
+
+**Past zero (2026-12-11).** As in the legacy timer, a finished timer keeps
+counting below zero in the alert color ("−4:12"), so returning to the page
+says how long ago it went off. Its main action is Dismiss; +5 min starts a
+five-minute countdown and Restart runs its set length again. A drawer the
+alarm opened closes once nothing is ringing, and disappears with the last
+timer.

@@ -3,12 +3,14 @@
   import RecipeTimerItem from "./RecipeTimerItem.svelte";
   import RecipeTimerAlerts from "./RecipeTimerAlerts.svelte";
   import {
-    recipeTimers, recipeTimerDrawer, updateRecipeTimers, leadRecipeTimer, clockLabel, timerPurpose,
+    recipeTimers, recipeTimerDrawer, updateRecipeTimers, leadRecipeTimer, timerReadout, timerPurpose,
   } from "../app/recipeTimers.svelte.js";
   import { playRecipeTimerSound } from "../app/recipeTimerSound.js";
   import { holdScreenAwake, notifyTimerFinished, clearTimerNotifications, timerAlerts } from "../app/recipeTimerAlerts.svelte.js";
 
   const running = $derived(recipeTimers.some((timer) => timer.status === "running"));
+  // Finished timers keep counting how long ago they went off.
+  const ticking = $derived(recipeTimers.some((timer) => timer.status === "running" || timer.status === "finished"));
   const started = $derived(recipeTimers.some((timer) => timer.status !== "ready"));
   const finished = $derived(recipeTimers.filter((timer) => timer.status === "finished"));
   const lead = $derived(leadRecipeTimer(recipeTimers));
@@ -26,7 +28,7 @@
   }
 
   $effect(() => {
-    if (!running) return;
+    if (!ticking) return;
     let deadlineTimeout;
     const refresh = () => {
       const before = new Set(recipeTimers.filter((t) => t.status === "finished").map((t) => t.id));
@@ -71,19 +73,19 @@
 {#if lead}
   <Accordion class="recipe-timer-drawer" highlanderMode={false}>
     <details bind:open={recipeTimerDrawer.open} data-status={lead.status}>
-      <summary aria-label="Timers: {recipeTimers.map((t) => `${prefix[t.status] ?? ''}${clockLabel(t.remaining)} ${timerPurpose(t)}`).join('; ')}">
+      <summary aria-label="Timers: {recipeTimers.map((t) => `${prefix[t.status] ?? ''}${timerReadout(t)} ${timerPurpose(t)}`).join('; ')}">
         <span class="recipe-timer-drawer-line">
           <svg class="recipe-timer-icon" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="13.5" r="7.5" /><path d="M12 13.5V9.5M9.5 3h5M12 3v3" />
           </svg>
           {#if recipeTimers.length === 1}
-            <span class="recipe-timer-readout">{clockLabel(lead.remaining)}</span>
+            <span class="recipe-timer-readout">{timerReadout(lead)}</span>
             <span class="recipe-timer-drawer-what">{prefix[lead.status] ?? ""}{timerPurpose(lead)}</span>
           {:else}
             <!-- Several timers: just their times, in drawer order. -->
             <span class="recipe-timer-drawer-times">
               {#each recipeTimers as timer (timer.id)}
-                <span class="recipe-timer-readout" data-status={timer.status}>{clockLabel(timer.remaining)}</span>
+                <span class="recipe-timer-readout" data-status={timer.status}>{timerReadout(timer)}</span>
               {/each}
             </span>
           {/if}
@@ -92,12 +94,12 @@
           state={lead.status === "finished" ? "complete" : lead.status === "running" ? "inprogress" : "uninitiated"}
           value={lead.duration - lead.remaining} max={lead.duration} progressLabel="{lead.title} timer elapsed" />
       </summary>
-      {#if started}<RecipeTimerAlerts />{/if}
       <ul class="recipe-timer-list">
         {#each recipeTimers as timer (timer.id)}
           <li><RecipeTimerItem {timer} /></li>
         {/each}
       </ul>
+      {#if started}<RecipeTimerAlerts />{/if}
     </details>
   </Accordion>
 {/if}

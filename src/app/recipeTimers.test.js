@@ -4,11 +4,11 @@ import { markRecipeTimes } from "./recipeTimerText.js";
 import {
   recipeTimers, recipeTimerDrawer, startRecipeTimer, updateRecipeTimers, toggleRecipeTimer,
   restartRecipeTimer, removeRecipeTimer, addRecipeTimer, adjustRecipeTimer, setRecipeTimerDuration,
-  leadRecipeTimer, parseTimerInput, clockLabel, timerPurpose,
+  leadRecipeTimer, parseTimerInput, clockLabel, timerPurpose, extendRecipeTimer, timerReadout,
 } from "./recipeTimers.svelte.js";
 import Times from "../utils/times.js";
 
-afterEach(() => { recipeTimers.length = 0; recipeTimerDrawer.open = false; });
+afterEach(() => { recipeTimers.length = 0; recipeTimerDrawer.open = false; recipeTimerDrawer.alarm = false; });
 
 function marked(html) {
   const element = document.createElement("div");
@@ -155,5 +155,56 @@ describe("timer text", () => {
     expect(clockLabel(3_849_000)).toBe("1:04:09");
     expect(clockLabel(400)).toBe("0:01");
     expect(clockLabel(0)).toBe("0:00");
+  });
+});
+
+describe("after a timer goes off", () => {
+  it("counts how long ago, below zero", () => {
+    const timer = startRecipeTimer("Pasta", "12 minutes", 720, 0);
+    updateRecipeTimers(720_000);
+    expect(timerReadout(timer)).toBe("−0:00");
+    updateRecipeTimers(720_000 + 252_400);
+    expect(timer).toMatchObject({ status: "finished", remaining: 0, overdue: 252_400 });
+    expect(timerReadout(timer)).toBe("−4:12");
+  });
+
+  it("closes the drawer the alarm opened once the alarm is dismissed", () => {
+    const pasta = startRecipeTimer("Pasta", "12 minutes", 720, 0);
+    startRecipeTimer("Bread", "1 hour", 3600, 0);
+    updateRecipeTimers(720_000);
+    expect(recipeTimerDrawer).toMatchObject({ open: true, alarm: true });
+    removeRecipeTimer(pasta);
+    expect(recipeTimers).toHaveLength(1);
+    expect(recipeTimerDrawer).toMatchObject({ open: false, alarm: false });
+  });
+
+  it("leaves a drawer the cook opened alone", () => {
+    const pasta = startRecipeTimer("Pasta", "12 minutes", 720, 0);
+    startRecipeTimer("Bread", "1 hour", 3600, 0);
+    recipeTimerDrawer.open = true;
+    updateRecipeTimers(720_000);
+    removeRecipeTimer(pasta);
+    expect(recipeTimerDrawer.open).toBe(true);
+  });
+
+  it("takes five more minutes, or the whole length again", () => {
+    const timer = startRecipeTimer("Pasta", "12 minutes", 720, 0);
+    updateRecipeTimers(800_000);
+    extendRecipeTimer(timer, 300, 800_000);
+    expect(timer).toMatchObject({ status: "running", remaining: 300_000, duration: 300_000, overdue: 0, deadline: 1_100_000 });
+    expect(recipeTimerDrawer.open).toBe(false);
+    updateRecipeTimers(1_100_000);
+    restartRecipeTimer(timer, 1_200_000);
+    expect(timer).toMatchObject({ status: "running", remaining: 720_000, duration: 720_000, deadline: 1_920_000 });
+  });
+
+  it("restarts at the length it was set to, not a later nudge", () => {
+    const timer = addRecipeTimer({ title: "Eggs", label: "7 minutes", seconds: 420 });
+    adjustRecipeTimer(timer, 60);
+    toggleRecipeTimer(timer, 0);
+    adjustRecipeTimer(timer, 120, 0);
+    updateRecipeTimers(600_000);
+    restartRecipeTimer(timer, 600_000);
+    expect(timer.remaining).toBe(480_000);
   });
 });
