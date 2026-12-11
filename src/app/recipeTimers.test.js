@@ -2,11 +2,13 @@ import { afterEach, describe, expect, it } from "vitest";
 import { bodyHtml } from "./recipeText.js";
 import { markRecipeTimes } from "./recipeTimerText.js";
 import {
-  recipeTimers, startRecipeTimer, updateRecipeTimers, toggleRecipeTimer,
-  restartRecipeTimer, removeRecipeTimer,
+  recipeTimers, recipeTimerDrawer, startRecipeTimer, updateRecipeTimers, toggleRecipeTimer,
+  restartRecipeTimer, removeRecipeTimer, addRecipeTimer, adjustRecipeTimer, setRecipeTimerDuration,
+  leadRecipeTimer, parseTimerInput, clockLabel, timerPurpose,
 } from "./recipeTimers.svelte.js";
+import Times from "../utils/times.js";
 
-afterEach(() => { recipeTimers.length = 0; });
+afterEach(() => { recipeTimers.length = 0; recipeTimerDrawer.open = false; });
 
 function marked(html) {
   const element = document.createElement("div");
@@ -29,6 +31,18 @@ describe("recipe timer buttons", () => {
     expect(output.querySelector("ing").getAttribute("target")).toBe("yeast");
     expect(output.querySelector("amount").innerHTML).toBe("2 cups");
     expect(output.querySelector("em > button").textContent).toBe("4 minutes");
+  });
+
+  it("remembers the sentence each duration came from", () => {
+    const output = marked(bodyHtml("Salt the water well. Boil the pasta for 12 minutes, then drain. Toss with sauce for 2 minutes."));
+    expect([...output.querySelectorAll("button")].map((button) => button.dataset.context)).toEqual([
+      "Boil the pasta for 12 minutes, then drain.", "Toss with sauce for 2 minutes.",
+    ]);
+  });
+
+  it("reads the sentence across inline markup", () => {
+    const output = marked('<p>Simmer the <ing target="beans">beans</ing> for <em>40 minutes</em>.</p>');
+    expect(output.querySelector("button").dataset.context).toBe("Simmer the beans for 40 minutes.");
   });
 
   it("does not turn user-provided markup into controls", () => {
@@ -62,5 +76,84 @@ describe("recipe timer countdowns", () => {
     expect(timer).toMatchObject({ status: "running", remaining: 10000, deadline: 17000 });
     removeRecipeTimer(timer);
     expect(recipeTimers).toHaveLength(0);
+  });
+});
+
+describe("setting a timer before it starts", () => {
+  it("waits for Start, opens the drawer and keeps what it is for", () => {
+    const timer = addRecipeTimer({ title: "Pasta", label: "12 minutes", seconds: 720, context: "Boil the pasta for 12 minutes." });
+    expect(recipeTimerDrawer.open).toBe(true);
+    expect(timer).toMatchObject({ status: "ready", remaining: 720000, duration: 720000 });
+    expect(timerPurpose(timer)).toBe("Boil the pasta for 12 minutes.");
+    updateRecipeTimers(10_000_000);
+    expect(timer.status).toBe("ready");
+    toggleRecipeTimer(timer, 1000);
+    expect(timer).toMatchObject({ status: "running", deadline: 721000 });
+  });
+
+  it("does not stack a duplicate of a timer still waiting to start", () => {
+    const first = addRecipeTimer({ title: "Pasta", label: "12 minutes", seconds: 720, context: "Boil." });
+    const again = addRecipeTimer({ title: "Pasta", label: "12 minutes", seconds: 720, context: "Boil." });
+    expect(again).toBe(first);
+    toggleRecipeTimer(first, 0);
+    addRecipeTimer({ title: "Pasta", label: "12 minutes", seconds: 720, context: "Boil." });
+    expect(recipeTimers).toHaveLength(2);
+  });
+
+  it("names a property timer by its property", () => {
+    const timer = addRecipeTimer({ title: "Stew", label: "2 hours", seconds: 7200, context: "Cook time" });
+    expect(timerPurpose(timer)).toBe("Cook time · 2 hours");
+  });
+
+  it("adjusts the length before starting and the time left while running", () => {
+    const timer = addRecipeTimer({ title: "Eggs", label: "7 minutes", seconds: 420 });
+    adjustRecipeTimer(timer, 60);
+    expect(timer).toMatchObject({ duration: 480000, remaining: 480000 });
+    adjustRecipeTimer(timer, -600);
+    expect(timer).toMatchObject({ duration: 1000, remaining: 1000 });
+    expect(setRecipeTimerDuration(timer, 300)).toBe(true);
+    toggleRecipeTimer(timer, 0);
+    expect(setRecipeTimerDuration(timer, 60)).toBe(false);
+    adjustRecipeTimer(timer, 60, 100_000);
+    expect(timer).toMatchObject({ remaining: 260000, deadline: 360000, duration: 360000 });
+  });
+
+  it("opens the drawer when a timer finishes", () => {
+    startRecipeTimer("Tea", "Steep", 2, 0);
+    expect(recipeTimerDrawer.open).toBe(false);
+    updateRecipeTimers(2000);
+    expect(recipeTimerDrawer.open).toBe(true);
+  });
+
+  it("puts finished timers first, then the soonest to finish", () => {
+    const slow = startRecipeTimer("Bread", "1 hour", 3600, 0);
+    const soon = startRecipeTimer("Eggs", "7 minutes", 420, 0);
+    addRecipeTimer({ title: "Rice", label: "18 minutes", seconds: 1080 });
+    updateRecipeTimers(1000);
+    expect(leadRecipeTimer()).toBe(soon);
+    updateRecipeTimers(420_000);
+    expect(leadRecipeTimer()).toBe(soon);
+    removeRecipeTimer(soon);
+    expect(leadRecipeTimer()).toBe(slow);
+  });
+});
+
+describe("timer text", () => {
+  it("reads typed lengths", () => {
+    const words = (text) => Times.getSecondsFromString(text);
+    expect(parseTimerInput("12", words)).toBe(720);
+    expect(parseTimerInput("4:30", words)).toBe(270);
+    expect(parseTimerInput("1:10:00", words)).toBe(4200);
+    expect(parseTimerInput("1 hour 20 minutes", words)).toBe(4800);
+    expect(parseTimerInput("4:75", words)).toBeNaN();
+    expect(parseTimerInput("", words)).toBeNaN();
+  });
+
+  it("shows a digital readout", () => {
+    expect(clockLabel(545_000)).toBe("9:05");
+    expect(clockLabel(720_000)).toBe("12:00");
+    expect(clockLabel(3_849_000)).toBe("1:04:09");
+    expect(clockLabel(400)).toBe("0:01");
+    expect(clockLabel(0)).toBe("0:00");
   });
 });

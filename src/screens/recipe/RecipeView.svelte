@@ -16,7 +16,7 @@
   import { markIngredients, recipeRole } from "../../app/lib.js";
   import { bodyHtml, scaleAmounts } from "../../app/recipeText.js";
   import { markRecipeTimes } from "../../app/recipeTimerText.js";
-  import { startRecipeTimer } from "../../app/recipeTimers.svelte.js";
+  import { addRecipeTimer } from "../../app/recipeTimers.svelte.js";
   import { prepareRecipeTimerSound } from "../../app/recipeTimerSound.js";
   import { countables, nounFor } from "../../app/countable.js";
   import { shopping, addRecipe } from "../../app/shopping.svelte.js";
@@ -94,17 +94,19 @@
     await tick();
     if (active) textEl?.querySelector("ing.active")?.scrollIntoView({ block: wide ? "center" : "start", behavior: "smooth" });
   }
-  // From the text: light up the ingredient and bring it into view, in its
-  // pane, or on a phone in the sheet when the list has scrolled away.
-  function startTimer(label, seconds) {
+  // A duration sets a timer in the drawer; it starts from there. The sound
+  // is unlocked now, while this click still counts as a user gesture.
+  function setTimer(label, seconds, context = "") {
     prepareRecipeTimerSound();
-    startRecipeTimer(recipe.title, label, seconds);
+    addRecipeTimer({ title: recipe.title, label, seconds, context });
   }
 
+  // From the text: light up the ingredient and bring it into view, in its
+  // pane, or on a phone in the sheet when the list has scrolled away.
   async function pickMention(event) {
     const duration = event.target.closest?.("button.recipe-time[data-seconds]");
     if (duration) {
-      startTimer(duration.textContent, Number(duration.dataset.seconds));
+      setTimer(duration.textContent, Number(duration.dataset.seconds), duration.dataset.context);
       return;
     }
     const el = event.target.closest?.("ing");
@@ -185,7 +187,7 @@
       {#snippet right()}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
         <article class="pane text-pane" bind:this={textEl} onclick={pickMention}>
-          <RecipeHero {recipe} bind:mult onedit={beginEdit} onshare={openShare} onstarttimer={startTimer} />
+          <RecipeHero {recipe} bind:mult onedit={beginEdit} onshare={openShare} onsettimer={setTimer} />
           {@render prose()}
         </article>
       {/snippet}
@@ -193,7 +195,7 @@
   {:else}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
     <article class="pane column" class:sheet-up={sheetOpen} bind:this={textEl} onclick={pickMention}>
-      <RecipeHero {recipe} bind:mult onedit={beginEdit} onshare={openShare} onstarttimer={startTimer} />
+      <RecipeHero {recipe} bind:mult onedit={beginEdit} onshare={openShare} onsettimer={setTimer} />
       <section class="ingredients-inline" bind:this={listEl} aria-label="Ingredients">
         {@render head()}{@render list()}
       </section>

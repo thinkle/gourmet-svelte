@@ -27,3 +27,34 @@ The old countdown appeared in a draggable floating box positioned near each dura
 ## Questions for Tom
 
 The old app allowed setting a custom duration before starting a preset and offered a separate collected list of times from the instructions. R2-5 calls for direct countdowns from instructions and named time properties. Confirm whether duration editing or a separate summary is useful after that flow is in use.
+
+## Revision: timer drawer (2026-12-11, Tom's review)
+
+The first build drew a canvas clock face that never rendered (canvas cannot
+paint `currentColor`), started countdowns on click, and labelled them only
+with the duration. Tom's notes replaced that with:
+
+- **A drawer in the page footer** built from Contain's `Accordion` (a
+  `<details>`) and `Progress`. Closed it is one line: with one timer, its
+  digital time and what it is for; with several, just their times in drawer
+  order (`8:20 | 7:20 | 12:50`), paused and waiting ones dimmed, finished
+  ones in the alert color. A thin bar shows elapsed time for whichever timer
+  ends next. It opens when a timer is set and when one finishes.
+- **Set, then start.** A duration in the text or a time property sets a
+  timer in the drawer. Its length can be nudged (−1m/+1m) or typed (`12`,
+  `4:30`, `1:10:00`, `1 hour`) before Start; a running or paused timer can
+  still be nudged.
+- **What it is for.** Durations in the instructions keep the sentence they
+  came from ("Boil the pasta for 12 minutes, then drain."); time properties
+  keep their name ("Cook time · 2 hours"). The legacy app did the same via
+  `parseTimes`' `timestring`.
+- **Actually alerting.** No web API reports whether a phone is muted, and a
+  locked phone freezes the page. So, once a timer runs: the screen is kept
+  on with the Screen Wake Lock API (can be turned off); Safari is asked to
+  play the alarm as media so the silent switch does not swallow it; there is
+  a Test sound button; and notifications can be turned on (shown through a
+  notification-only service worker, `public/timer-sw.js`, because Android
+  requires one; it has no fetch handler and caches nothing). Phones vibrate
+  where supported. iPhones show web notifications only for Home Screen apps.
+
+`utils/timerDrawer.js` is no longer used by the UI; it is kept, unchanged.
