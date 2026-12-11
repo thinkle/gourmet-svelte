@@ -5,9 +5,16 @@
 // counting how long ago it went off (`overdue`), so coming back to the page
 // says more than 0:00.
 export const recipeTimers = $state([]);
-// `alarm` marks a drawer opened by a finishing timer: once every finished
-// timer is dealt with, it closes again.
-export const recipeTimerDrawer = $state({ open: false, alarm: false });
+// `auto` marks a drawer that opened by itself, for a timer just set or one
+// going off. Once that is answered (started, cancelled, dismissed), it goes
+// back down; a drawer the cook opened stays open.
+export const recipeTimerDrawer = $state({ open: false, auto: false });
+
+function popUp() {
+  if (recipeTimerDrawer.open) return;
+  recipeTimerDrawer.open = true;
+  recipeTimerDrawer.auto = true;
+}
 let nextId = 0;
 
 const MIN_DURATION = 1000;
@@ -29,7 +36,7 @@ export function addRecipeTimer(details) {
   if (!timer) return null;
   const waiting = recipeTimers.find((t) => t.status === "ready" && t.title === timer.title
     && t.label === timer.label && t.context === timer.context);
-  recipeTimerDrawer.open = true;
+  popUp();
   if (waiting) return waiting;
   recipeTimers.push(timer);
   return recipeTimers[recipeTimers.length - 1];
@@ -61,10 +68,7 @@ export function updateRecipeTimers(now = Date.now()) {
       finished = true;
     }
   }
-  if (finished && !recipeTimerDrawer.open) {
-    recipeTimerDrawer.open = true;
-    recipeTimerDrawer.alarm = true;
-  }
+  if (finished) popUp();
   return finished;
 }
 
@@ -78,6 +82,7 @@ export function toggleRecipeTimer(timer, now = Date.now()) {
   } else if (timer.status === "paused" || timer.status === "ready") {
     timer.deadline = now + timer.remaining;
     timer.status = "running";
+    settle();
   }
 }
 
@@ -101,12 +106,12 @@ export function setRecipeTimerDuration(timer, seconds) {
   return true;
 }
 
-// Once nothing is ringing, a drawer the alarm opened goes back down.
-function alarmHandled() {
-  if (!recipeTimers.length) {
-    recipeTimerDrawer.open = recipeTimerDrawer.alarm = false;
-  } else if (recipeTimerDrawer.alarm && !recipeTimers.some((t) => t.status === "finished")) {
-    recipeTimerDrawer.open = recipeTimerDrawer.alarm = false;
+// Once nothing is ringing or waiting to start, a drawer that popped up by
+// itself goes back down. With no timers left there is no drawer at all.
+function settle() {
+  const asking = recipeTimers.some((t) => t.status === "finished" || t.status === "ready");
+  if (!recipeTimers.length || (recipeTimerDrawer.auto && !asking)) {
+    recipeTimerDrawer.open = recipeTimerDrawer.auto = false;
   }
 }
 
@@ -116,7 +121,7 @@ export function restartRecipeTimer(timer, now = Date.now()) {
   timer.deadline = now + timer.length;
   timer.overdue = 0;
   timer.status = "running";
-  alarmHandled();
+  settle();
 }
 
 // A finished timer that needs a little longer: count down from `seconds`.
@@ -126,13 +131,13 @@ export function extendRecipeTimer(timer, seconds, now = Date.now()) {
   timer.deadline = now + timer.remaining;
   timer.overdue = 0;
   timer.status = "running";
-  alarmHandled();
+  settle();
 }
 
 export function removeRecipeTimer(timer) {
   const index = recipeTimers.indexOf(timer);
   if (index >= 0) recipeTimers.splice(index, 1);
-  alarmHandled();
+  settle();
 }
 
 // The one the collapsed drawer shows: anything finished, then whatever will

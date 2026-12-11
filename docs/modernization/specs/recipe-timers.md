@@ -65,3 +65,9 @@ says how long ago it went off. Its main action is Dismiss; +5 min starts a
 five-minute countdown and Restart runs its set length again. A drawer the
 alarm opened closes once nothing is ringing, and disappears with the last
 timer.
+
+**Quiet drawer (2026-12-11).** Tapping a time pops the drawer up with just
+that timer: Start or Cancel. Either answer, like dismissing an alarm, puts
+a drawer that opened by itself back down. Alarm settings (keep screen on,
+notify me, test sound) sit closed under "Alarm options" at the foot of the
+drawer, in a word or two each; no explanatory prose in the drawer.

@@ -383,13 +383,24 @@
 .recipe-timer-drawer-times > [data-status="paused"],
 .recipe-timer-drawer-times > [data-status="ready"] { opacity: 0.55; }
 .recipe-timer-drawer-times > [data-status="finished"] { color: var(--danger-text-fg, currentColor); }
-.recipe-timer-alerts {
+/* Alarm options: one quiet line at the foot of the drawer, closed. */
+.recipe-timer-options {
   --button-padding: 0.1em 0.55em;
+  --accordion-summary-bg: transparent;
+  --accordion-summary-open-bg: transparent;
+  --accordion-summary-open-fg: inherit;
+  --accordion-summary-padding: 0.2rem 0;
   padding: 0 0.9rem 0.6rem;
-  font-size: 0.88em;
+  font-size: 0.85em;
 }
-.recipe-timer-alerts p { margin: 0 0 0.3rem; }
-.recipe-timer-alerts-action { margin-inline-start: 0.35rem; }
+.recipe-timer-options > summary { cursor: pointer; opacity: 0.7; inline-size: fit-content; }
+.recipe-timer-options > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  padding-block-start: 0.4rem;
+}
 .recipe-timer-drawer details[data-status="finished"] .recipe-timer-drawer-line > :is(.recipe-timer-icon, .recipe-timer-readout, .recipe-timer-drawer-what) { color: var(--danger-text-fg, currentColor); }
 .recipe-timer-drawer details[data-status="finished"] > summary { animation: recipe-timer-ring 1.2s ease-in-out infinite; }
 .recipe-timer-drawer details[data-status="finished"][open] > summary { animation: none; }

@@ -65,7 +65,7 @@
   <Inline class="recipe-timer-actions">
     {#if timer.status === "ready"}
       <Button primary onclick={act(toggleRecipeTimer)}>Start</Button>
-      <Button onclick={act(removeRecipeTimer)}>Remove</Button>
+      <Button onclick={act(removeRecipeTimer)}>Cancel</Button>
     {:else if timer.status === "finished"}
       <Button primary onclick={act(removeRecipeTimer)}>Dismiss</Button>
       <Button onclick={() => { prepareRecipeTimerSound(); extendRecipeTimer(timer, 300); }}>+5 min</Button>

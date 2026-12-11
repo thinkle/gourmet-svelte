@@ -8,7 +8,7 @@ import {
 } from "./recipeTimers.svelte.js";
 import Times from "../utils/times.js";
 
-afterEach(() => { recipeTimers.length = 0; recipeTimerDrawer.open = false; recipeTimerDrawer.alarm = false; });
+afterEach(() => { recipeTimers.length = 0; recipeTimerDrawer.open = false; recipeTimerDrawer.auto = false; });
 
 function marked(html) {
   const element = document.createElement("div");
@@ -172,10 +172,10 @@ describe("after a timer goes off", () => {
     const pasta = startRecipeTimer("Pasta", "12 minutes", 720, 0);
     startRecipeTimer("Bread", "1 hour", 3600, 0);
     updateRecipeTimers(720_000);
-    expect(recipeTimerDrawer).toMatchObject({ open: true, alarm: true });
+    expect(recipeTimerDrawer).toMatchObject({ open: true, auto: true });
     removeRecipeTimer(pasta);
     expect(recipeTimers).toHaveLength(1);
-    expect(recipeTimerDrawer).toMatchObject({ open: false, alarm: false });
+    expect(recipeTimerDrawer).toMatchObject({ open: false, auto: false });
   });
 
   it("leaves a drawer the cook opened alone", () => {
@@ -206,5 +206,30 @@ describe("after a timer goes off", () => {
     updateRecipeTimers(600_000);
     restartRecipeTimer(timer, 600_000);
     expect(timer.remaining).toBe(480_000);
+  });
+});
+
+describe("the drawer asks, then gets out of the way", () => {
+  it("pops up for a timer just set and goes down once it starts", () => {
+    startRecipeTimer("Bread", "1 hour", 3600, 0);
+    const eggs = addRecipeTimer({ title: "Eggs", label: "7 minutes", seconds: 420 });
+    expect(recipeTimerDrawer).toMatchObject({ open: true, auto: true });
+    toggleRecipeTimer(eggs, 0);
+    expect(recipeTimerDrawer).toMatchObject({ open: false, auto: false });
+  });
+
+  it("goes down, or away, when the timer is cancelled", () => {
+    const eggs = addRecipeTimer({ title: "Eggs", label: "7 minutes", seconds: 420 });
+    removeRecipeTimer(eggs);
+    expect(recipeTimers).toHaveLength(0);
+    expect(recipeTimerDrawer.open).toBe(false);
+  });
+
+  it("stays open if the cook opened it", () => {
+    const bread = startRecipeTimer("Bread", "1 hour", 3600, 0);
+    recipeTimerDrawer.open = true;
+    toggleRecipeTimer(bread, 1000);
+    toggleRecipeTimer(bread, 2000);
+    expect(recipeTimerDrawer.open).toBe(true);
   });
 });

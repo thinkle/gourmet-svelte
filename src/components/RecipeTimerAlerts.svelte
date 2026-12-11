@@ -1,14 +1,11 @@
 <script>
-  import { Button } from "contain-css-svelte";
+  import { Button, Checkbox } from "contain-css-svelte";
   import { timerAlerts, askToNotify } from "../app/recipeTimerAlerts.svelte.js";
   import { prepareRecipeTimerSound, playRecipeTimerSound } from "../app/recipeTimerSound.js";
 
-  const awakeText = $derived({
-    on: "Screen stays on while timers run.",
-    off: timerAlerts.keepAwake ? "Screen will stay on while timers run." : "Screen may sleep — the alarm can’t ring on a locked phone.",
-    unsupported: "This browser can’t keep the screen on: keep this page open and the phone unlocked.",
-    failed: "Couldn’t keep the screen on: keep this page open and the phone unlocked.",
-  }[timerAlerts.awake]);
+  // Out of the way, closed: the drawer is for seeing timers. (No browser
+  // reports a muted phone, hence the test button.)
+  const canWake = $derived(timerAlerts.awake !== "unsupported");
 
   function testSound() {
     prepareRecipeTimerSound();
@@ -16,25 +13,17 @@
   }
 </script>
 
-<section class="recipe-timer-alerts" aria-label="Timer alerts">
-  <p>
-    {awakeText}
-    {#if timerAlerts.awake === "on" || timerAlerts.awake === "off"}
-      <Button class="recipe-timer-alerts-action" onclick={() => { timerAlerts.keepAwake = !timerAlerts.keepAwake; }}>
-        {timerAlerts.keepAwake ? "Let it sleep" : "Keep screen on"}
-      </Button>
+<details class="recipe-timer-options">
+  <summary>Alarm options</summary>
+  <div>
+    {#if canWake}
+      <Checkbox bind:checked={timerAlerts.keepAwake}>Keep screen on</Checkbox>
     {/if}
-  </p>
-  <p>
     {#if timerAlerts.notify === "default"}
-      Get a notification if you switch away.
-      <Button class="recipe-timer-alerts-action" onclick={askToNotify}>Notify me</Button>
+      <Button onclick={askToNotify}>Notify me</Button>
     {:else if timerAlerts.notify === "granted"}
-      Notifications are on.
-    {:else if timerAlerts.notify === "denied"}
-      Notifications are blocked for this site in your browser settings.
+      <span>Notifications on</span>
     {/if}
-    We can’t tell if your phone is muted.
-    <Button class="recipe-timer-alerts-action" onclick={testSound}>Test sound</Button>
-  </p>
-</section>
+    <Button onclick={testSound}>Test sound</Button>
+  </div>
+</details>
