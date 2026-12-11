@@ -10,7 +10,7 @@
   import { floatToFrac } from "../../utils/numbers.js";
   // A yield scaled by the multiplier: "24 cookies" x 2 -> "48 cookies".
   const scaled = (n) => (Number(n) > 0 ? floatToFrac(Number(n) * mult) : (n ?? ""));
-  let { recipe, mult = $bindable(1), onedit, onshare, onstarttimer } = $props();
+  let { recipe, mult = $bindable(1), onedit, onshare, onsettimer } = $props();
 
   // "preptime", "Cook time", "total" -> "Prep", "Cook", "Total"
   const label = (n) => {
@@ -64,9 +64,9 @@
         {#if recipe.rating}<div><dt>Rating</dt><dd class="stars"><Text primary>{stars(recipe.rating)}</Text></dd></div>{/if}
         {#each times as t}
           <div><dt>{t.label}</dt><dd>
-            {#if t.seconds && onstarttimer}
-              <button type="button" class="recipe-time" aria-label="Start {t.label} timer for {t.value}"
-                onclick={() => onstarttimer(`${t.label} · ${t.value}`, t.seconds)}>{t.value}</button>
+            {#if t.seconds && onsettimer}
+              <button type="button" class="recipe-time" aria-label="Set a {t.label} timer for {t.value}"
+                onclick={() => onsettimer(t.value, t.seconds, t.label)}>{t.value}</button>
             {:else}{t.value}{/if}
           </dd></div>
         {/each}

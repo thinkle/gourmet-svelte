@@ -172,6 +172,9 @@ R1-3, R2-2, R2-3 and R2-4 with it:
   See `specs/recipe-timers.md`. The app footer keeps independent countdowns
   visible across tabs, with pause/resume, restart and dismissal. Completion
   stays visible and uses the existing alert sound when the browser allows it.
+  Revised 2026-12-11 (owner review): footer timer drawer with digital
+  countdowns, set-then-start with adjustable length, instruction context,
+  wake lock and optional notifications. See the spec's revision section.
 - [ ] **R2-6 Tom starts using it** — read-only, alongside the old app.
 
 - [x] **R2-7 Cloud refresh and bookmarked recipe tabs** — owner request,

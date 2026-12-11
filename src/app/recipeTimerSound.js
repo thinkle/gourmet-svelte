@@ -1,9 +1,12 @@
+import { preferPlaybackAudio } from "./recipeTimerAlerts.svelte.js";
+
 let context;
 let ringtone;
 
 // Unlock audio while the duration button's user gesture is still active.
 export function prepareRecipeTimerSound() {
   try {
+    preferPlaybackAudio();
     const AudioContext = window.AudioContext ?? window.webkitAudioContext;
     if (!AudioContext) return;
     context ??= new AudioContext();

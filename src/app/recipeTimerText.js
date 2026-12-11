@@ -1,4 +1,15 @@
 import Times from "../utils/times.js";
+import { getSurroundingSentence } from "../utils/textUtils.js";
+
+const BLOCKS = "p, li, dd, dt, td, th, blockquote, h1, h2, h3, h4, h5, h6";
+
+// Where a text node starts within the text of its block.
+function offsetIn(block, node) {
+  const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+  let offset = 0;
+  while (walker.nextNode() && walker.currentNode !== node) offset += walker.currentNode.data.length;
+  return offset;
+}
 
 // Only walk text in the already-sanitized instruction HTML. Creating these
 // controls with DOM methods preserves the prose and never interprets it as
@@ -14,6 +25,9 @@ export function markRecipeTimes(html) {
     if (node.parentElement?.closest("a, button, ing, amount")) continue;
 
     const input = node.data;
+    const block = node.parentElement?.closest(BLOCKS) ?? template.content;
+    const blockText = block.textContent;
+    const nodeOffset = offsetIn(block, node);
     const fragment = document.createDocumentFragment();
     let cursor = 0;
     for (const match of input.matchAll(Times.fancyTimeMatcher)) {
@@ -34,7 +48,10 @@ export function markRecipeTimes(html) {
       button.type = "button";
       button.className = "recipe-time";
       button.dataset.seconds = String(seconds);
-      button.setAttribute("aria-label", `Start a timer for ${label}`);
+      // The sentence it came from, so a timer can say what it is for.
+      const context = getSurroundingSentence(blockText, nodeOffset + start);
+      if (context) button.dataset.context = context.replace(/\s+/g, " ");
+      button.setAttribute("aria-label", `Set a timer for ${label}`);
       button.textContent = label;
       fragment.append(input.slice(cursor, start), button);
       cursor = end;

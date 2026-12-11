@@ -18,7 +18,7 @@
   import ShoppingList from "../screens/shopping/ShoppingList.svelte";
   import { shopping, loadShopping, useLocalOnly } from "./shopping.svelte.js";
   import { buildList } from "./shoppingList.js";
-  import RecipeTimerTray from "../components/RecipeTimerTray.svelte";
+  import RecipeTimerDrawer from "../components/RecipeTimerDrawer.svelte";
   import { recipeTimers } from "./recipeTimers.svelte.js";
   import { readRecipeTabs, writeRecipeTabs, hasRecipeTabs, loadTabSession, saveTabSession, bookmarkHash, insertBeside, legacyBookmarkHash, recipeLinkHash, takeRecipeBookmark } from "./recipeTabs.js";
 
@@ -202,7 +202,7 @@
 <svelte:window bind:innerWidth={viewport} bind:innerHeight={viewportHeight} onhashchange={hashChanged} />
 
 <Page hideFooter={!recipeTimers.length}>
-  {#snippet footer()}<RecipeTimerTray />{/snippet}
+  {#snippet footer()}<RecipeTimerDrawer />{/snippet}
 
   {#snippet header()}
     <!-- On a phone an open recipe gets the whole screen: the brand bar steps aside. -->
