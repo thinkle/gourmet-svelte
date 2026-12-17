@@ -96,7 +96,13 @@ R1-3, R2-2, R2-3 and R2-4 with it:
   Source to `netlify/functions/api.js`, bundled by Netlify. Stop committing the
   built `functions/api.js`. MongoDB driver 3.6 -> current: `mongoConnect.js`
   loses the driver-internals check and callback connect. Contract tests gate it.
-- [ ] **R0-5 Dependency sweep** — `janitor`
+- [~] **R0-5 Dependency sweep** — `janitor`
+  Updated sanitize-html to 2.x and refreshed affected lockfile entries.
+  The import regression test covers formatting and removal of unsafe markup.
+  The production dependency audit still flags the MongoDB driver (R0-4,
+  GHSA-qmhq-mh7j-xr7c). Its upgrade needs changes to the connection and
+  result handling code. No stored data changes or dump needed for this slice.
+  Keep packages still imported by the app or required by the contract suite.
   Remove what nothing kept imports: `faunadb`, `querystring`, `node-fetch`,
   `quill`, `svelte-quill`, `svelte-dnd-action`, `svelte-moveable`,
   `svelte-infinite-scroll`, `svelte-watch-resize`, `svelte-i18n`, `rangy`,
