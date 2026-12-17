@@ -609,8 +609,20 @@ Back in scope; spec in `specs/shopping-list.md`. Branch `rb/shopping-list`.
 ## R6 — Cutover
 
 - [ ] **R6-1** A week of daily use on the `dev` deploy — Tom
-- [ ] **R6-2** Run the MCP against the `dev` URL: create, update, search,
-  delete a scratch recipe — Tom
+- [ ] **R6-2** Tom runs the live check on dev. After npm ci, use Node 22+
+  and a temporary **Read and write** Gourmet API token in the environment
+  variable `GOURMET_API_TOKEN`. Run `node scripts/check-cutover.mjs`, then
+  unset the variable and revoke the token. Keep the token out of shell history.
+  This creates one scratch recipe in the shared database, updates it and
+  searches via MCP. Cleanup uses REST because MCP has no recipe delete tool.
+  If interrupted or cleanup fails, look up the printed scratch title (possibly
+  suffixed with "updated") and remove only that recipe. Record a passing run
+  here. The offline tests alone do not complete this step.
+- [ ] **Before merging** Tom takes a fresh production dump following the
+  [dump instructions](../../scripts/migrate/README.md) and checks the
+  collection counts. Dev and production already share the database. Skip
+  compare and apply. Record the current published Netlify deploy for rollback.
+  Republishing that deploy rolls back code only.
 - [ ] **R6-3** Merge `dev` -> `master`. Watch function logs for a day.
 - [ ] **R6-4** Prod domain to the new build. Delete `legacy/` when nothing in
   `INVENTORY.md` marked `later` still needs it as reference.
