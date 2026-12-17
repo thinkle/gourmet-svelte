@@ -22,7 +22,7 @@
     "netlify-identity-widget": "^1.9.1",
     "numeral": "^2.0.6",
     "querystring": "^0.2.1",
-    "sanitize-html": "^1.27.5",
+    "sanitize-html": "^2.19.0",
     "stopword": "^1.0.7",
     "zod": "^4.6.7"
   },
