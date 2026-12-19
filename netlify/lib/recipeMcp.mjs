@@ -8,6 +8,15 @@ const recipeFields = z.strictObject({
     instructions: z.union([z.string(), z.array(z.string())]).optional(),
     text: z.array(z.object({ header: z.string().optional(), body: z.string() })).optional(),
     categories: z.array(z.union([z.string(), z.object({ name: z.string() })])).optional(),
+    // The stored shapes, as GET returns them. Sending either replaces the whole field.
+    yields: z.array(z.object({ amount: z.number().nonnegative(), unit: z.string() }).passthrough()).optional()
+        .describe('How much the recipe makes: [{amount: 24, unit: "cookies"}].'),
+    times: z.array(z.object({
+        name: z.string().trim().min(1),
+        seconds: z.number().int().nonnegative(),
+        text: z.string().optional(),
+    }).passthrough()).optional()
+        .describe('Recipe times: [{name: "Prep", seconds: 900, text: "15 minutes"}]. Put times here, never in ingredients.'),
 });
 
 function withRecipeLink(recipe, origin) {

@@ -84,6 +84,15 @@ test('keeps writes permission-scoped and delegates allowed fields to the recipe 
     assert.deepEqual(calls.at(-1), { token: 'editor', path: '/update', body: { id: '123', recipe: { title: 'New soup' } } });
 });
 
+test('update_recipe passes times and yields through in their stored shape', async () => {
+    const times = [{ name: 'Active', seconds: 1800, text: '30 minutes' }];
+    const yields = [{ amount: 48, unit: 'cookies' }];
+    const result = await (await rpc('tools/call', { name: 'update_recipe', arguments: { id: '123', recipe: { times, yields } } }, 'editor')).json();
+    assert.equal(result.result.isError, undefined);
+    assert.deepEqual(calls.at(-1).body, { id: '123', recipe: { times, yields } });
+    const bad = await (await rpc('tools/call', { name: 'update_recipe', arguments: { id: '123', recipe: { times: [{ name: 'Bake', seconds: 'soon' }] } } }, 'editor')).json();
+    assert.ok(bad.error || bad.result.isError);
+});
 
 test('maps query to search and rejects a missing search instead of returning the whole library', async () => {
     const before = calls.length;
