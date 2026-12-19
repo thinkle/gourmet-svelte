@@ -48,3 +48,14 @@ describe("shopping ingredient note boundaries", () => {
     expect(itemName({ text: "; salt" }).trim()).toBe("Salt");
   });
 });
+
+describe("shopping names keep the words that say what to buy", () => {
+  it.each([
+    ["ground cloves", "Ground Cloves"],
+    ["baking soda", "Baking Soda"],
+    ["(1⅔ cups) all-purpose flour", "Flour"],
+    ["¾ cup cornstarch or 1 cup rice flour", "Cornstarch"],
+  ])("names %s as %s", (text, name) => {
+    expect(itemName({ text })).toBe(name);
+  });
+});

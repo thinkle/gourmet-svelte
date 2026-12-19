@@ -5,6 +5,8 @@
 // compatible amounts. The old crawler (legacy/src/stores/shoppingStores.js)
 // was tied to the old stores, so this is a small rewrite of the walk only.
 import { getShopItem } from "../utils/ingredientUtils.js";
+import { titleCase } from "../utils/textUtils.js";
+import { bareItem } from "../utils/bareItem.js";
 import { addAmounts, adjustAmountUnit } from "../utils/unitAmounts.js";
 import { formatAmount } from "../utils/numbers.js";
 import { guessAisle, DEFAULT_AISLES } from "./shoppingAisles.js";
@@ -18,7 +20,14 @@ const bare = (ing) => {
   const text = (ing.text ?? "").replace(/\([^)]*\)/g, " ").split(/\s--?\s|[,;]/)[0].replace(/(^|\s)[\d\/.]+(?=\s|$)/g, " ").trim();
   return { ...ing, text: text || ing.text };
 };
-export const itemName = (ing) => getShopItem(bare(ing));
+// bareItem knows which words are part of the item ("ground cloves", "baking
+// soda", "all-purpose flour" -> "flour"); getShopItem is only the fallback for
+// text bareItem finds no item in.
+export const itemName = (ing) => {
+  if (ing.shopItem) return ing.shopItem;
+  const item = bareItem(ing.text ?? "");
+  return item ? titleCase(item) : getShopItem(bare(ing));
+};
 export const itemKey = (ing) => itemName(ing).toLowerCase();
 
 /** Find the recipe a reference points at: by Mongo _id, else by local id. */
