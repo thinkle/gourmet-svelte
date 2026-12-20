@@ -93,3 +93,32 @@ describe("shopping names and aliases", () => {
     expect(JSON.stringify(rec)).toBe(before);
   });
 });
+
+describe("aisle guesses: the last word, and WordNet's food words", () => {
+  it("lets the item's last word win between equal matches", () => {
+    expect(guessAisle("egg noodles")).toBe("Rice, Pasta and Grains");
+    expect(guessAisle("banana bread")).toBe("Bakery");
+    expect(guessAisle("chicken stock")).toBe("Canned");
+    expect(guessAisle("green pepper")).toBe("Produce");
+  });
+  it("keeps the curated phrases that the last word would get wrong", () => {
+    expect(guessAisle("garlic cloves")).toBe("Produce");
+    expect(guessAisle("clam juice")).toBe("Canned");
+    expect(guessAisle("ginger ale")).toBe("Soda & Water");
+    expect(guessAisle("chocolate cake mix")).toBe("Baking");
+    expect(guessAisle("coconut milk")).toBe("International Aisle");
+    expect(guessAisle("black tea")).toBe("Coffee & Tea");
+  });
+  it("places foods the app's own tables did not know", () => {
+    expect(guessAisle("gruyere")).toBe("Dairy & eggs");
+    expect(guessAisle("orzo")).toBe("Rice, Pasta and Grains");
+    expect(guessAisle("hazelnuts")).toBe("Baking");
+    expect(guessAisle("brisket")).toBe("Meat");
+    expect(guessAisle("langoustines")).toBe("Seafood Counter");
+    expect(guessAisle("allspice")).toBe("Spices");
+    expect(guessAisle("pumpkin pie")).toBe("Bakery");
+  });
+  it("can still answer without WordNet, for the generator", () => {
+    expect(guessAisle("gruyere", { wordnet: false })).toBe(null);
+  });
+});
