@@ -172,8 +172,20 @@
 .ingredients .ingredient:hover { --paint-bg-mix-color: var(--surface-fg, var(--fg)); --paint-bg-mix-amount: 7%; }
 .ingredients .ingredient:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 .ingredients .amount { font-weight: 700; font-variant-numeric: tabular-nums; text-align: end; }
-/* A second measure leads the name, quieter than the first. */
-.ingredients .alt { opacity: 0.8; }
+/* A second measure sits on its own line under the first, quieter. */
+.ingredients .amount .alt { display: block; font-weight: 400; opacity: 0.85; }
+/* Units by name where the list has room ("2 ½ tablespoons"), abbreviated
+   where it does not ("2 ½ tbsp"). Both are in the page; the list's width
+   picks one, so the ingredients pane can be resized without a script. */
+.ingredients { container: ingredient-list / inline-size; }
+/* A group's own list must stay a plain subgrid: size containment would cut it
+   off from the shared amount column. */
+.ingredients .ingredients { container-type: normal; }
+.ingredients .unit-short { display: none; }
+@container ingredient-list (max-width: 20rem) {
+  .ingredients .unit-long { display: none; }
+  .ingredients .unit-short { display: inline; }
+}
 .recipe-view .text-pane { padding: 1rem clamp(1rem, 4cqi, 3rem) 4rem; container-type: inline-size; flex: 1; }
 .pane-head {
   position: sticky; top: 0; z-index: 1;

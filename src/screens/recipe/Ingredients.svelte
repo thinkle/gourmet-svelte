@@ -1,10 +1,11 @@
 <script>
   import { Surface, Text } from "contain-css-svelte";
   import Ingredients from "./Ingredients.svelte";
-  // Every measure of an ingredient, scaled: ["225 g", "2 sticks"]. The first
-  // stands in the amount column; any others lead the name, in brackets, so a
-  // long second measure never widens or wraps the amount column.
-  import { formatMeasures } from "../../utils/formatMeasure.js";
+  // Every measure of an ingredient, scaled, with its unit named for the number:
+  // the first on the amount's line, each other one on a quieter line below it.
+  // Each carries a full name and a short one ("tablespoons", "tbsp"); the
+  // list's own width picks which shows (gourmet.css, "Ingredient list").
+  import { measureParts } from "../../utils/formatMeasure.js";
   import { findRecipe, isRef } from "../../app/shoppingList.js";
   let { recipes = [], onopen, list, mult = 1, active = null, onpick } = $props();
 </script>
@@ -18,29 +19,29 @@
       </li>
     {:else if ing}
       {@const target = isRef(ing) ? findRecipe(recipes, ing.reference) : null}
-      {@const [first = "", ...alts] = formatMeasures(ing.amount, ing.altAmounts, mult)}
+      {@const parts = measureParts(ing.amount, ing.altAmounts, mult)}
       <li>
         {#if target && onopen}
         <Surface as="button" type="button" class={["ingredient", "linked-recipe"]}
           aria-label="Open recipe {ing.text || target.title}" onclick={() => onopen(target)}>
-          <span class="amount"><Text primary={mult !== 1}>{first}</Text></span>
-          <span class="item">{@render also(alts)}{ing.text || target.title}</span>
+          <span class="amount"><Text primary={mult !== 1}>{@render measures(parts)}</Text></span>
+          <span class="item">{ing.text || target.title}</span>
         </Surface>
         {:else if isRef(ing)}
         <div class="ingredient">
-          <span class="amount">{first}</span>
-          <span class="item">{@render also(alts)}{ing.text || "Linked recipe"} <Text muted>(recipe unavailable)</Text></span>
+          <span class="amount">{@render measures(parts)}</span>
+          <span class="item">{ing.text || "Linked recipe"} <Text muted>(recipe unavailable)</Text></span>
         </div>
         {:else if onpick}
         <Surface as="button" colorRole={active === ing.text ? "note" : null} type="button" class={["ingredient", active === ing.text && "active"]}
           data-ingredient={ing.text} aria-pressed={active === ing.text} onclick={() => onpick(ing.text)}>
-          <span class="amount"><Text primary={mult !== 1}>{first}</Text></span>
-          <span class="item">{@render also(alts)}{ing.text}</span>
+          <span class="amount"><Text primary={mult !== 1}>{@render measures(parts)}</Text></span>
+          <span class="item">{ing.text}</span>
         </Surface>
         {:else}
         <div class="ingredient">
-          <span class="amount">{first}</span>
-          <span class="item">{@render also(alts)}{ing.text}</span>
+          <span class="amount">{@render measures(parts)}</span>
+          <span class="item">{ing.text}</span>
         </div>
         {/if}
       </li>
@@ -48,5 +49,4 @@
   {/each}
 </ul>
 
-<!-- A second measure, scaled along with the first: "(½ cup packed)". -->
-{#snippet also(alts)}{#each alts as m}<span class="alt"><Text primary={mult !== 1}>({m})</Text></span>{" "}{/each}{/snippet}
+{#snippet measures(parts)}{#each parts as m, i}<span class={i ? "alt" : "first"}>{i ? "(" : ""}<span class="unit-long">{m.long}</span><span class="unit-short">{m.short}</span>{i ? ")" : ""}</span>{" "}{/each}{/snippet}

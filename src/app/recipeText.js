@@ -16,6 +16,7 @@
 import DOMPurify from "dompurify";
 import { parseAmount } from "../utils/numbers.js";
 import { formatMeasure } from "../utils/formatMeasure.js";
+import { agreeUnit } from "../utils/unitNames.js";
 
 const ALLOWED_TAGS = ["p", "br", "h2", "h3", "h4", "h5", "h6", "ol", "ul", "li", "b", "strong", "i", "em", "u",
   "a", "blockquote", "hr", "sub", "sup", "small", "span", "div", "table", "thead", "tbody", "tr", "th", "td", "img", "amount"];
@@ -79,12 +80,10 @@ export function bodyHtml(body) {
 }
 
 // Unit words whose number is shown changes: "1 cup" doubled is "2 cups".
-const SINGULAR_UNITS = {
-  cup: "cups", tablespoon: "tablespoons", teaspoon: "teaspoons", pound: "pounds", ounce: "ounces",
-  clove: "cloves", can: "cans", stick: "sticks", egg: "eggs", pinch: "pinches", quart: "quarts",
-  pint: "pints", gallon: "gallons", liter: "liters", litre: "litres", slice: "slices",
-};
-const PLURAL_UNITS = Object.fromEntries(Object.entries(SINGULAR_UNITS).map(([a, b]) => [b, a]));
+// Units are put in agreement by utils/unitNames.js; these are the words in
+// prose that are not units but still follow their number.
+const SINGULAR_WORDS = { egg: "eggs", litre: "litres" };
+const PLURAL_WORDS = Object.fromEntries(Object.entries(SINGULAR_WORDS).map(([a, b]) => [b, a]));
 
 function scaleOne(inner, mult) {
   const text = inner.replace(/&nbsp;/g, " ");
@@ -96,9 +95,10 @@ function scaleOne(inner, mult) {
   if (!number) return null;
   const many = parsed.rangeAmount != null || parsed.amount * mult > 1;
   const lower = unitWord.toLowerCase();
-  let after = rest;
-  if (many && SINGULAR_UNITS[lower]) after = rest.replace(unitWord, SINGULAR_UNITS[lower]);
-  else if (!many && PLURAL_UNITS[lower]) after = rest.replace(unitWord, PLURAL_UNITS[lower]);
+  let word = agreeUnit(unitWord, many ? 2 : 1);
+  if (word === unitWord && many && SINGULAR_WORDS[lower]) word = SINGULAR_WORDS[lower];
+  else if (word === unitWord && !many && PLURAL_WORDS[lower]) word = PLURAL_WORDS[lower];
+  const after = word === unitWord ? rest : rest.replace(unitWord, word);
   return number + after;
 }
 

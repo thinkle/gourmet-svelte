@@ -9,6 +9,7 @@
    shown as stored. See docs/modernization/multiple-measures.md (R5-1).
 **/
 import { formatAmount } from './numbers.js';
+import { unitName } from './unitNames.js';
 
 const ROUNDED_METRIC = /^(g|grams?|ml|milliliters?|millilitres?)\.?$/i;
 const DECIMAL_METRIC = /^(mg|kg|cl|dl|l|liters?|litres?|lit)\.?$/i;
@@ -61,6 +62,25 @@ export function formatMeasures(amount, altAmounts, mult = 1) {
         .map((a) => {
             const n = formatMeasure(a, mult);
             return n ? [n, a.unit].filter(Boolean).join(' ') : '';
+        })
+        .filter(Boolean);
+}
+
+/**
+   Every measure of an ingredient, primary first, with its unit named for
+   the number shown: [{ long: '2 ½ tablespoons', short: '2 ½ tbsp' }]. The
+   short form is for a narrow column. Measures with no number are left out.
+   See utils/unitNames.js.
+**/
+export function measureParts(amount, altAmounts, mult = 1) {
+    return [amount, ...(Array.isArray(altAmounts) ? altAmounts : [])]
+        .map((a) => {
+            const n = formatMeasure(a, mult);
+            if (!n) { return null; }
+            const count = Math.max(Number(a.amount) || 0, Number(a.rangeAmount) || 0) * mult;
+            const { long, short } = unitName(a.unit || a.standardUnit, count);
+            const join = (u) => (u ? `${n} ${u}` : n);
+            return { long: join(long), short: join(short) };
         })
         .filter(Boolean);
 }
