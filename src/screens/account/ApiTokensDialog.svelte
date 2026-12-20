@@ -95,7 +95,7 @@
     <p>Use this token when configuring your chatbot’s connection to Gourmet. Gourmet only shows it once. Keep it private, like a password.</p>
     <Input aria-label="New API token" value={newToken} readonly autocomplete="off" spellcheck={false}
       onclick={(event) => event.currentTarget.select()} />
-    <Inline wrap>
+    <Inline wrap="wrap">
       <Button primary onclick={copy}>Copy token</Button>
       <Button onclick={() => { newToken = ""; copyMessage = ""; }}>Done</Button>
     </Inline>
@@ -103,7 +103,7 @@
   {:else if revokeTarget}
     <h3>Revoke {nameOf(revokeTarget)}?</h3>
     <p>Any app using this token will lose access immediately.</p>
-    <Inline wrap>
+    <Inline wrap="wrap">
       <Button danger disabled={busy || !!error} onclick={revoke}>{busy ? "Revoking…" : "Revoke token"}</Button>
       <Button disabled={busy} onclick={() => { revokeTarget = null; }}>Cancel</Button>
     </Inline>

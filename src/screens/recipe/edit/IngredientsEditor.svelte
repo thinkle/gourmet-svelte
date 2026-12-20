@@ -76,7 +76,7 @@
           else if (e.altKey && ["ArrowUp", "ArrowDown"].includes(e.key)) { e.preventDefault(); move(path, e.key === "ArrowUp" ? -1 : 1); }
         }} oninput={(e) => set(path, { ...ing, text: e.currentTarget.value })} />
         <Text muted>Linked recipe: {target?.title || "Recipe unavailable"}</Text>
-        <Inline wrap>
+        <Inline wrap="wrap">
           <AmountInput times={false} label="Batches of {ing.text || 'linked recipe'}" unit="batches"
             bind:value={() => ing.amount?.amount ?? 1, (amount) => set(path, { ...ing, amount: { amount, unit: "recipe" } })} />
           <Button onclick={() => pickRecipe(null, path)}>Change recipe</Button>
@@ -118,7 +118,7 @@
           <ul>
             {#each ing.ingredients as sub, j}{@render line(sub, [i, j])}{/each}
           </ul>
-          <Inline wrap>
+          <Inline wrap="wrap">
             <Button onclick={() => enter([i, ing.ingredients.length - 1].filter((n) => n >= 0))}>Add line to {ing.text || "group"}</Button>
             <Button onclick={() => pickRecipe(i)}>Add recipe to {ing.text || "group"}</Button>
           </Inline>
@@ -129,7 +129,7 @@
     {/each}
   </ul>
   {#if !view.length}<p><Text muted>No ingredients yet.</Text></p>{/if}
-  <Inline wrap>
+  <Inline wrap="wrap">
     <Button onclick={() => enter(null)}>Add line</Button>
     <Button onclick={addGroup}>Add group</Button>
     <Button onclick={() => pickRecipe()}>Add recipe ingredient</Button>

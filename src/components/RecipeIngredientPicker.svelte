@@ -35,7 +35,7 @@
   </FormItem>
   <p><Text muted>1 batch uses the whole recipe; ½ uses half. Its ingredients are included when shopping.</Text></p>
   {#if selected}<p>Selected: <strong>{selected.title}</strong></p>{/if}
-  <Inline wrap>
+  <Inline wrap="wrap">
     <Button primary disabled={!selected} onclick={() => onchoose?.(selected, batches)}>Add linked recipe</Button>
     <Button onclick={onclose}>Cancel</Button>
   </Inline>

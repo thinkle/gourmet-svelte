@@ -314,7 +314,7 @@
 
     <div class="tab-panel search" hidden={tab !== "search"}>
       <Container maxWidth="56rem" height="auto">
-        <Inline wrap>
+        <Inline wrap="wrap">
           <Input type="search" placeholder="Search recipes, categories, sources, ingredients" bind:value={q} aria-label="Search" />
           <Select bind:value={cat} aria-label="Category">
             <Option value="">All categories</Option>
@@ -353,7 +353,7 @@
     <p>It opens your saved recipe tabs. Unsaved edits and new recipes are not included.</p>
     {#if hasLocalTabs}<p>Recipes saved only on this device can only reopen here.</p>{/if}
     <Input value={bookmarkUrl} readonly aria-label="Recipe bookmark link" onclick={(e) => e.currentTarget.select()} />
-    <Inline wrap>
+    <Inline wrap="wrap">
       <Button primary onclick={copyBookmark}>Copy link</Button>
       <ButtonLink href={bookmarkUrl} target="_blank" rel="noopener">Open in new browser tab</ButtonLink>
       <Button onclick={() => (bookmarkOpen = false)}>Done</Button>

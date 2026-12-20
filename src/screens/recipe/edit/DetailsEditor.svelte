@@ -69,7 +69,7 @@
 
     <Fieldset>
       {#snippet legend()}Categories{/snippet}
-      <Inline wrap>
+      <Inline wrap="wrap">
         {#each cats as c, i}
           <CategoryTag name={c.name} onclose={() => edit.list("categories").splice(i, 1)} />
         {/each}
@@ -93,7 +93,7 @@
     <Fieldset>
       {#snippet legend()}Makes{/snippet}
       {#each yields as y, i}
-        <Inline>
+        <Inline wrap="wrap">
           <Input value={floatToFrac(y.amount, { unicodeFractions: false })} placeholder="4" aria-label="Amount"
             onchange={(e) => setYieldAmount(i, e.currentTarget.value)} />
           <Input value={y.unit ?? ""} placeholder="servings" aria-label="Unit" oninput={(e) => setRow("yields", i, "unit", e.currentTarget.value)} />
@@ -106,7 +106,7 @@
     <Fieldset>
       {#snippet legend()}Times{/snippet}
       {#each times as t, i}
-        <Inline wrap>
+        <Inline wrap="wrap">
           <Input value={t.name ?? ""} placeholder="Bake" aria-label="What" oninput={(e) => setRow("times", i, "name", e.currentTarget.value)} />
           <Input value={t.text ?? (t.seconds ? fmtTime(t.seconds) : "")} placeholder="1 hr 15 min" aria-label="How long"
             onchange={(e) => setTimeText(i, e.currentTarget.value)} />
@@ -120,7 +120,7 @@
     <Fieldset>
       {#snippet legend()}Sources{/snippet}
       {#each sources as s, i}
-        <Inline wrap>
+        <Inline wrap="wrap">
           <Input value={s.name ?? ""} placeholder="Grandma's notebook" aria-label="Source name" oninput={(e) => setRow("sources", i, "name", e.currentTarget.value)} />
           <Input type="url" value={s.url ?? ""} placeholder="https://…" aria-label="Link" oninput={(e) => setRow("sources", i, "url", e.currentTarget.value)} />
           <CircleButton aria-label="Remove" onclick={() => edit.list("sources").splice(i, 1)}>×</CircleButton>

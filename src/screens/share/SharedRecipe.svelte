@@ -51,7 +51,7 @@
 </script>
 
 {#snippet ingredientList(close)}
-  <Inline wrap>
+  <Inline wrap="wrap">
     <h2>Ingredients</h2>
     <span class="multiplier"><AmountInput bind:value={mult} label="Multiply the recipe by" /></span>
     {#if close}<button type="button" class="sheet-close" aria-label="Hide ingredients" onclick={close}>×</button>{/if}

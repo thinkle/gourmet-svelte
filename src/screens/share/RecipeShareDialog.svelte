@@ -55,13 +55,13 @@
     {:else}<Button onclick={checkSharing}>Check link status</Button>{/if}
   {:else if token}
     <Input aria-label="Public recipe link" value={url} readonly onclick={(event) => event.currentTarget.select()} />
-    <Inline wrap>
+    <Inline wrap="wrap">
       <Button primary onclick={copyLink} disabled={working}>Copy link</Button>
       <ButtonLink href={url} target="_blank" rel="noopener noreferrer">Open public recipe</ButtonLink>
       <Button danger onclick={() => setSharing(false)} disabled={working}>{working ? "Turning off…" : "Turn off public link"}</Button>
     </Inline>
   {:else}
-    <Inline wrap>
+    <Inline wrap="wrap">
       <Button primary onclick={() => setSharing(true)} disabled={working}>{working ? "Creating link…" : "Create public link"}</Button>
       <Button onclick={onclose} disabled={working}>Cancel</Button>
     </Inline>

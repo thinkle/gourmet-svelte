@@ -241,24 +241,28 @@
   font-size: 1.4rem; line-height: 1; cursor: pointer;
 }
 
+/* A scrolling pane with something laid over or above it: the frame holds
+   the pane and that thing, and the pane scrolls inside. */
+.recipe-view .pane-frame { position: relative; height: 100%; min-height: 0; display: flex; flex-direction: column; }
+.recipe-view .pane-frame > .pane { flex: 1; min-height: 0; height: auto; }
+
 /* The slim bar that takes the title card's place once it scrolls away: the
-   title, Share and Edit, in the recipe's color. Sticky with no height of its
-   own, so showing it never moves the text; it slides down over it. */
+   title, Share and Edit, in the recipe's color. Laid over the top of the
+   text pane, so showing it never moves the text; it slides down over it. */
 .recipe-sticky {
-  position: sticky; top: 0; z-index: 4;
-  height: 0;
-  margin-inline: calc(-1 * clamp(1rem, 4cqi, 3rem));
+  position: absolute; inset: 0 0 auto 0; z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
 }
-.recipe-view .column > .recipe-sticky { margin-inline: -1rem; top: -0.75rem; }
+.recipe-sticky.shown { pointer-events: auto; }
 .recipe-sticky-bar {
   display: flex; align-items: center; gap: 0.25rem;
   padding: 0.35rem 0.75rem 0.35rem 1.25rem;
   border-block-end: 3px solid var(--recipe-accent);
-  box-shadow: 0 0.2rem 0.6rem rgb(0 0 0 / 0.18);
   transform: translateY(-110%);
   transition: transform 160ms ease;
 }
-.recipe-sticky.shown .recipe-sticky-bar { transform: none; }
+.recipe-sticky.shown .recipe-sticky-bar { transform: none; box-shadow: 0 0.2rem 0.6rem rgb(0 0 0 / 0.18); }
 .recipe-sticky:not(.shown) { visibility: hidden; transition: visibility 0s 160ms; }
 .recipe-sticky-title {
   flex: 1; min-width: 0;
@@ -276,11 +280,15 @@
   --button-hover-filter: none;
 }
 @media (prefers-reduced-motion: reduce) { .recipe-sticky-bar { transition: none; } }
-/* The editor's Save row stays in reach too. */
-.recipe-editor .edit-actions { position: sticky; top: 0; z-index: 4; }
-.recipe-editor .column > .edit-actions { top: -0.75rem; }
-/* A block the editor opens on lands below that row, not under it. */
-.recipe-editor .text-block-editor { scroll-margin-top: 5rem; }
+/* The editor's Save row sits above its scrolling pane. */
+/* On a phone the buttons say what this is: the heading stays for screen
+   readers only, so the row is one line, not two. */
+@media (max-width: 34rem) {
+  .recipe-editor .edit-actions h2 {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+}
+.recipe-editor .edit-actions { flex: none; padding-inline: clamp(1rem, 3vw, 2rem); border-block-end: 1px solid color-mix(in oklab, currentColor 15%, transparent); }
 
 /* ── Recipe prose ──────────────────────────────────────── */
 .recipe-prose {
@@ -534,7 +542,10 @@
    text does not scroll through the gap above the bar. */
 .recipe-editor .column > .bar { top: -0.75rem; }
 .recipe-editor .text-pane > .bar { top: -1rem; }
-.details-editor { display: grid; gap: 0.75rem; }
+.details-editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+/* A fieldset is as wide as its content by default (Contain keeps that); the
+   editor's must fit a phone and let their rows wrap. */
+.recipe-editor { --fieldset-min-width: 0; }
 .ingredients-editor ul { list-style: none; margin: 0; padding: 0; }
 .ingredients-editor .edit-line, .ingredients-editor .group-head { display: flex; align-items: flex-start; gap: 0.35rem; margin-block: 0.3rem; }
 .ingredients-editor .edit-group { margin-block: 0.9rem; padding-inline-start: 0.6rem; border-inline-start: 0.2rem solid var(--primary-text-fg); }
@@ -768,7 +779,7 @@
 /* Photo editing uses the recipe's existing form surface. */
 .photos-editor { display: grid; gap: 0.75rem; }
 .photos-editor input[type="file"] { max-inline-size: 100%; }
-.photos-editor .inline input { min-inline-size: 0; }
+.photos-editor .inline input, .details-editor .inline input { min-inline-size: 0; }
 .photo-list { display: grid; gap: 1.25rem; margin: 0; padding-inline-start: 1.5rem; }
 .photo-list li { display: grid; gap: 0.5rem; }
 .photo-list img { max-inline-size: 100%; max-block-size: 15rem; object-fit: contain; justify-self: start; }

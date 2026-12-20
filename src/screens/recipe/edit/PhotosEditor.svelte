@@ -99,7 +99,7 @@
                 const next = [...photos]; next[i] = { ...photo, caption: e.currentTarget.value }; edit.set("images", next);
               }} />
             </FormItem>
-            <Inline wrap>
+            <Inline wrap="wrap">
               <Button onclick={() => move(i, -1)} disabled={i === 0 || busy} aria-label="Move photo {i + 1} earlier">↑</Button>
               <Button onclick={() => move(i, 1)} disabled={i === photos.length - 1 || busy} aria-label="Move photo {i + 1} later">↓</Button>
               <Button onclick={() => edit.set("images", photos.filter((_, n) => n !== i))} disabled={busy} aria-label="Remove photo {i + 1}">Remove photo</Button>
@@ -110,7 +110,7 @@
     {:else}
       <p><Text muted>No photos yet. The first one you add appears on the recipe and in your recipe list.</Text></p>
     {/if}
-    <Inline wrap>
+    <Inline wrap="wrap">
       <Button onclick={openPicker} disabled={busy}>Add photo…</Button>
       {#if busy}<Text role="status">Preparing photo…</Text>{/if}
     </Inline>

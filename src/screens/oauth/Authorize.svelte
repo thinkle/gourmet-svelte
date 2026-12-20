@@ -50,7 +50,7 @@
       <p>Choose what ChatGPT can do. Read-only access lets it find and open recipes.
         {#if write}Read and write also lets it create or update recipes.{/if}
         After you approve, Gourmet will return you to ChatGPT.</p>
-      <Inline wrap>
+      <Inline wrap="wrap">
         <Button primary disabled={busy} onclick={() => decide("allow")}>Allow read-only access</Button>
         {#if write}
           <Button disabled={busy} onclick={() => decide("allow", true)}>Allow read and write</Button>

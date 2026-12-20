@@ -36,7 +36,7 @@
       </FormItem>
     </FormProvider>
     {#if error}<p role="alert"><Text warning>{error}</Text></p>{/if}
-    <Inline wrap>
+    <Inline wrap="wrap">
       <Button primary type="submit" disabled={!changed || saving}>{saving ? "Saving…" : "Save name"}</Button>
       <Button type="button" onclick={onclose} disabled={saving}>Cancel</Button>
     </Inline>

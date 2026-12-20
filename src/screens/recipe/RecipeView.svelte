@@ -192,7 +192,9 @@
 {/snippet}
 
 {#snippet stickyBar()}
-  <!-- Takes no room: the bar slides down over the text when shown. -->
+  <!-- Laid over the top of the scrolling text from outside it, so it sits
+       at the pane's very top whatever the pane's padding; it slides down
+       over the text when shown and takes no room. -->
   <div class="recipe-sticky" class:shown={!heroOnScreen} inert={heroOnScreen}>
     <Surface colorRole="recipe" class="recipe-sticky-bar">
       <span class="recipe-sticky-title">{recipe.title}</span>
@@ -236,23 +238,29 @@
       {/snippet}
       {#snippet right()}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-        <article class="pane text-pane" bind:this={textEl} onclick={pickMention}>
+        <div class="pane-frame">
           {@render stickyBar()}
-          {@render hero()}
-          {@render prose()}
-        </article>
+          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+          <article class="pane text-pane" bind:this={textEl} onclick={pickMention}>
+            {@render hero()}
+            {@render prose()}
+          </article>
+        </div>
       {/snippet}
     </SplitPane>
   {:else}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-    <article class="pane column" class:sheet-up={sheetOpen} bind:this={textEl} onclick={pickMention}>
+    <div class="pane-frame">
       {@render stickyBar()}
-      {@render hero()}
-      <section class="ingredients-inline" bind:this={listEl} aria-label="Ingredients">
-        {@render head()}{@render list()}
-      </section>
-      {@render prose()}
-    </article>
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+      <article class="pane column" class:sheet-up={sheetOpen} bind:this={textEl} onclick={pickMention}>
+        {@render hero()}
+        <section class="ingredients-inline" bind:this={listEl} aria-label="Ingredients">
+          {@render head()}{@render list()}
+        </section>
+        {@render prose()}
+      </article>
+    </div>
 
     <IngredientSheet listOnScreen={!sheetAllowed} bind:sheetOpen bind:sheetEl>
       {#snippet children(close)}

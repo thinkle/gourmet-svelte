@@ -18,7 +18,10 @@
   $effect(() => {
     if (focusBlock == null || !textPane) return;
     const block = untrack(() => textPane.querySelectorAll(".text-block-editor")[focusBlock]);
-    block?.scrollIntoView({ block: "start" });
+    if (!block) return;
+    // Scroll this pane only: scrollIntoView would also scroll the app's own
+    // page and push the Save row and the tabs out of sight.
+    textPane.scrollTop += block.getBoundingClientRect().top - textPane.getBoundingClientRect().top - 16;
   });
   let photosBusy = $state(false);
   let width = $state(1000);
@@ -55,11 +58,11 @@
 </script>
 
 {#snippet actions()}
-  <!-- Stays at the top of the pane, so Save is in reach wherever you are. -->
+  <!-- Above the scrolling pane, not in it: Save is in reach wherever you are. -->
   <Surface class="edit-actions">
   <Bar>
     <h2>{edit.isNew ? "New recipe" : "Editing"}</h2>
-    <Inline wrap>
+    <Inline wrap="wrap">
       {#if edit.status === "saving"}<Text muted>Saving…</Text>
       {:else if edit.status === "error"}<Text warning role="alert">Not saved: {edit.error}</Text>
       {:else if edit.dirty}<Text muted>Unsaved changes</Text>{/if}
@@ -88,21 +91,25 @@
         <section class="pane ingredients-pane" aria-label="Ingredients">{@render ingredients()}</section>
       {/snippet}
       {#snippet right()}
-        <div class="pane text-pane" bind:this={textPane}>
+        <div class="pane-frame">
           {@render actions()}
-          <DetailsEditor {edit} {suggestions} />
-          <PhotosEditor {edit} bind:busy={photosBusy} />
-          <TextEditor {edit} />
+          <div class="pane text-pane" bind:this={textPane}>
+            <DetailsEditor {edit} {suggestions} />
+            <PhotosEditor {edit} bind:busy={photosBusy} />
+            <TextEditor {edit} />
+          </div>
         </div>
       {/snippet}
     </SplitPane>
   {:else}
-    <div class="pane column" bind:this={textPane}>
+    <div class="pane-frame">
       {@render actions()}
-      <DetailsEditor {edit} {suggestions} />
-      <section class="ingredients-inline" aria-label="Ingredients">{@render ingredients()}</section>
-      <PhotosEditor {edit} bind:busy={photosBusy} />
-      <TextEditor {edit} />
+      <div class="pane column" bind:this={textPane}>
+        <DetailsEditor {edit} {suggestions} />
+        <section class="ingredients-inline" aria-label="Ingredients">{@render ingredients()}</section>
+        <PhotosEditor {edit} bind:busy={photosBusy} />
+        <TextEditor {edit} />
+      </div>
     </div>
   {/if}
 </Surface>

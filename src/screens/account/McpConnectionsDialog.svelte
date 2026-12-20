@@ -51,7 +51,7 @@
   {#if error}<p role="alert"><Text warning>{error}</Text></p>{/if}
   {#if selected}
     <p>Disconnect this ChatGPT connection?</p>
-    <Inline wrap>
+    <Inline wrap="wrap">
       <Button danger disabled={busy} onclick={disconnect}>Disconnect</Button>
       <Button disabled={busy} onclick={() => (selected = null)}>Cancel</Button>
     </Inline>
@@ -63,7 +63,7 @@
     <ul>
       {#each connections as connection (connection._id)}
         <li>
-          <Inline wrap>
+          <Inline wrap="wrap">
             <span>ChatGPT · {connection.scopes.includes("recipes:write") ? "Read and write" : "Read only"} · {new Date(connection.createdAt).toLocaleDateString()}</span>
             <Button onclick={() => (selected = connection._id)}>Disconnect</Button>
           </Inline>

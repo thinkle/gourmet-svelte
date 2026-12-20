@@ -34,14 +34,14 @@
 
     <FormItem>
       {#snippet label()}From your device{/snippet}
-      <Inline wrap>
+      <Inline wrap="wrap">
         <Button onclick={() => onchoose?.()} disabled={busy}>Choose photo…</Button>
       </Inline>
     </FormItem>
 
     <FormItem>
       {#snippet label()}From the clipboard{/snippet}
-      <Inline wrap>
+      <Inline wrap="wrap">
         <Button onclick={() => onclipboard?.()} disabled={busy}>Paste photo</Button>
         <Text muted>or press {navigator.platform?.startsWith("Mac") ? "⌘V" : "Ctrl+V"} here</Text>
       </Inline>
@@ -49,7 +49,7 @@
 
     <FormItem>
       {#snippet label()}From the web{/snippet}
-      <Inline wrap>
+      <Inline wrap="wrap">
         <Input
           type="url"
           bind:value={url}
@@ -65,7 +65,7 @@
     {#if busy}<p><Text role="status">Preparing photo…</Text></p>{/if}
     {#if error}<p role="alert"><Text warning>{error}</Text></p>{/if}
 
-    <Inline wrap>
+    <Inline wrap="wrap">
       <Button onclick={onclose} disabled={busy}>Done</Button>
     </Inline>
   </div>
