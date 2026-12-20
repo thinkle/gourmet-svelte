@@ -102,6 +102,7 @@ async function load(account, interactive = false) {
   library.error = null;
   library.needsSignIn = false;
   library.syncing = true;
+  lastSync = Date.now();
   try {
     await dropFixtureWrites();
     await readCache();
@@ -135,6 +136,27 @@ async function load(account, interactive = false) {
   } finally {
     if (running === account) library.syncing = false;
   }
+}
+
+// Recipes also change on the server while the app is open: the MCP and the
+// REST API write there directly, and another device may too. The app used to
+// learn of those only at sign-in or on Reload, so its list, search and open
+// tabs kept the old copy. Coming back to the app (the tab shown again, or the
+// window focused) now syncs quietly, at most once a minute, and an app left
+// open and in view syncs every five minutes.
+const QUIET_SYNC_GAP = 60 * 1000;
+const QUIET_SYNC_EVERY = 5 * 60 * 1000;
+let lastSync = 0;
+function quietSync() {
+  if (fixturesMode || !running || library.syncing || library.needsSignIn) return;
+  if (library.status !== "ready" || document.visibilityState === "hidden") return;
+  if (Date.now() - lastSync < QUIET_SYNC_GAP) return;
+  load(running);
+}
+if (typeof window !== "undefined") {
+  document.addEventListener("visibilitychange", quietSync);
+  window.addEventListener("focus", quietSync);
+  setInterval(() => { if (Date.now() - lastSync >= QUIET_SYNC_EVERY) quietSync(); }, QUIET_SYNC_GAP);
 }
 
 export const reload = () => {
