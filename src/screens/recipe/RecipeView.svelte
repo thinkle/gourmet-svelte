@@ -30,9 +30,26 @@
   */
   let { recipe, recipes = [], profile, onopen, stored, startEditing = false, suggestions = [], data, onsaved, ondeleted, onclose, ondirty } = $props();
 
-  // Edit mode, in place: the editor replaces the view in this same tab.
+  // Edit mode, in place: the editor replaces the view in this same tab. It
+  // opens on the text block you were reading (`editAt`), so a thought while
+  // reading step 4 lands you on step 4's block, not the top of the form.
   let edit = $state(null);
-  const beginEdit = () => (edit = new RecipeEdit(stored(), { data }));
+  let editAt = $state(null);
+  const beginEdit = () => {
+    editAt = readingBlock();
+    edit = new RecipeEdit(stored(), { data });
+  };
+  // The text block nearest the top of the reading pane: the last one whose
+  // top has passed the upper third of it. None while the title card shows.
+  function readingBlock() {
+    if (!textEl || heroOnScreen) return null;
+    const line = textEl.getBoundingClientRect().top + textEl.clientHeight / 3;
+    let at = null;
+    for (const el of textEl.querySelectorAll("[data-block]")) {
+      if (el.getBoundingClientRect().top <= line) at = Number(el.dataset.block);
+    }
+    return at;
+  }
   if (untrack(() => startEditing)) beginEdit();
   $effect(() => ondirty?.(Boolean(edit?.dirty)));
   function endEdit() {
@@ -56,6 +73,17 @@
   let listEl = $state();   // the ingredient list in the page (pane or inline)
   let sheetEl = $state();  // the same list inside the phone sheet
   let textEl = $state();   // the scrolling text (pane, or the whole column on a phone)
+
+  // Once the title card has scrolled away, a slim bar with the title, Share
+  // and Edit takes its place at the top of the text.
+  let heroEl = $state();
+  let heroOnScreen = $state(true);
+  $effect(() => {
+    if (!heroEl || !textEl) return;
+    const seen = new IntersectionObserver(([e]) => (heroOnScreen = e.isIntersecting), { root: textEl, threshold: 0 });
+    seen.observe(heroEl);
+    return () => seen.disconnect();
+  });
 
   // Phone only: is the in-page ingredient list on screen, and is the sheet up?
   let listOnScreen = $state(true);
@@ -163,17 +191,36 @@
   {:else}<p><Text muted>No ingredients.</Text></p>{/if}
 {/snippet}
 
+{#snippet stickyBar()}
+  <!-- Takes no room: the bar slides down over the text when shown. -->
+  <div class="recipe-sticky" class:shown={!heroOnScreen} inert={heroOnScreen}>
+    <Surface colorRole="recipe" class="recipe-sticky-bar">
+      <span class="recipe-sticky-title">{recipe.title}</span>
+      {#if openShare}<Button class="band-action" onclick={openShare}>Share</Button>{/if}
+      <Button class="band-action" onclick={beginEdit}>Edit</Button>
+    </Surface>
+  </div>
+{/snippet}
+
+{#snippet hero()}
+  <div bind:this={heroEl}>
+    <RecipeHero {recipe} bind:mult onedit={beginEdit} onshare={openShare} onsettimer={setTimer} />
+  </div>
+{/snippet}
+
 {#snippet prose()}
   <div class="recipe-prose">
-    {#each blocks as b}
-      {#if b.header}<h2>{b.header}</h2>{/if}
-      {@html b.html}
+    {#each blocks as b, i}
+      <div class="prose-block" data-block={i}>
+        {#if b.header}<h2>{b.header}</h2>{/if}
+        {@html b.html}
+      </div>
     {:else}<p><Text muted>No instructions.</Text></p>{/each}
   </div>
 {/snippet}
 
 {#if edit}
-  <RecipeEditor {edit} {recipes} color={recipe.color} {suggestions}
+  <RecipeEditor {edit} {recipes} color={recipe.color} {suggestions} focusBlock={editAt}
     onsaved={(row) => { onsaved?.(row); edit = null; }}
     onclose={endEdit}
     ondeleted={(row) => { edit = null; ondeleted?.(row); }} />
@@ -190,7 +237,8 @@
       {#snippet right()}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
         <article class="pane text-pane" bind:this={textEl} onclick={pickMention}>
-          <RecipeHero {recipe} bind:mult onedit={beginEdit} onshare={openShare} onsettimer={setTimer} />
+          {@render stickyBar()}
+          {@render hero()}
           {@render prose()}
         </article>
       {/snippet}
@@ -198,7 +246,8 @@
   {:else}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
     <article class="pane column" class:sheet-up={sheetOpen} bind:this={textEl} onclick={pickMention}>
-      <RecipeHero {recipe} bind:mult onedit={beginEdit} onshare={openShare} onsettimer={setTimer} />
+      {@render stickyBar()}
+      {@render hero()}
       <section class="ingredients-inline" bind:this={listEl} aria-label="Ingredients">
         {@render head()}{@render list()}
       </section>

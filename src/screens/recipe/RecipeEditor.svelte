@@ -9,9 +9,17 @@
   import TextEditor from "./edit/TextEditor.svelte";
   import { ask } from "../../app/confirm.svelte.js";
   import { recipeRole } from "../../app/lib.js";
+  import { untrack } from "svelte";
 
   /** @type {{ edit: import("../../app/editState.svelte.js").RecipeEdit, color: {bg: string, fg: string}, suggestions?: string[], recipes?: object[], onsaved: (row: object) => void, onclose: () => void, ondeleted: (row: object) => void }} */
-  let { edit, color, recipes = [], suggestions = [], onsaved, onclose, ondeleted } = $props();
+  let { edit, color, recipes = [], suggestions = [], focusBlock = null, onsaved, onclose, ondeleted } = $props();
+  // Opened from a text block in the view: start on that block's editor.
+  let textPane = $state();
+  $effect(() => {
+    if (focusBlock == null || !textPane) return;
+    const block = untrack(() => textPane.querySelectorAll(".text-block-editor")[focusBlock]);
+    block?.scrollIntoView({ block: "start" });
+  });
   let photosBusy = $state(false);
   let width = $state(1000);
   let height = $state(1000);
@@ -47,6 +55,8 @@
 </script>
 
 {#snippet actions()}
+  <!-- Stays at the top of the pane, so Save is in reach wherever you are. -->
+  <Surface class="edit-actions">
   <Bar>
     <h2>{edit.isNew ? "New recipe" : "Editing"}</h2>
     <Inline wrap>
@@ -61,6 +71,7 @@
       {#if !edit.isNew}<Button danger onclick={remove}>Delete</Button>{/if}
     </Inline>
   </Bar>
+  </Surface>
 {/snippet}
 
 {#snippet ingredients()}
@@ -77,7 +88,7 @@
         <section class="pane ingredients-pane" aria-label="Ingredients">{@render ingredients()}</section>
       {/snippet}
       {#snippet right()}
-        <div class="pane text-pane">
+        <div class="pane text-pane" bind:this={textPane}>
           {@render actions()}
           <DetailsEditor {edit} {suggestions} />
           <PhotosEditor {edit} bind:busy={photosBusy} />
@@ -86,7 +97,7 @@
       {/snippet}
     </SplitPane>
   {:else}
-    <div class="pane column">
+    <div class="pane column" bind:this={textPane}>
       {@render actions()}
       <DetailsEditor {edit} {suggestions} />
       <section class="ingredients-inline" aria-label="Ingredients">{@render ingredients()}</section>

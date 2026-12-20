@@ -241,6 +241,47 @@
   font-size: 1.4rem; line-height: 1; cursor: pointer;
 }
 
+/* The slim bar that takes the title card's place once it scrolls away: the
+   title, Share and Edit, in the recipe's color. Sticky with no height of its
+   own, so showing it never moves the text; it slides down over it. */
+.recipe-sticky {
+  position: sticky; top: 0; z-index: 4;
+  height: 0;
+  margin-inline: calc(-1 * clamp(1rem, 4cqi, 3rem));
+}
+.recipe-view .column > .recipe-sticky { margin-inline: -1rem; top: -0.75rem; }
+.recipe-sticky-bar {
+  display: flex; align-items: center; gap: 0.25rem;
+  padding: 0.35rem 0.75rem 0.35rem 1.25rem;
+  border-block-end: 3px solid var(--recipe-accent);
+  box-shadow: 0 0.2rem 0.6rem rgb(0 0 0 / 0.18);
+  transform: translateY(-110%);
+  transition: transform 160ms ease;
+}
+.recipe-sticky.shown .recipe-sticky-bar { transform: none; }
+.recipe-sticky:not(.shown) { visibility: hidden; transition: visibility 0s 160ms; }
+.recipe-sticky-title {
+  flex: 1; min-width: 0;
+  font-family: var(--recipe-font-family); font-weight: 700; font-size: 1.1rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.recipe-sticky .band-action {
+  flex: none;
+  --button-bg: transparent;
+  --button-fg: color-mix(in oklab, currentColor 80%, transparent);
+  --button-border-color: transparent;
+  --button-box-shadow: none;
+  --button-hover-bg: color-mix(in oklab, currentColor 18%, transparent);
+  --button-hover-fg: currentColor;
+  --button-hover-filter: none;
+}
+@media (prefers-reduced-motion: reduce) { .recipe-sticky-bar { transition: none; } }
+/* The editor's Save row stays in reach too. */
+.recipe-editor .edit-actions { position: sticky; top: 0; z-index: 4; }
+.recipe-editor .column > .edit-actions { top: -0.75rem; }
+/* A block the editor opens on lands below that row, not under it. */
+.recipe-editor .text-block-editor { scroll-margin-top: 5rem; }
+
 /* ── Recipe prose ──────────────────────────────────────── */
 .recipe-prose {
   max-width: 38rem;
