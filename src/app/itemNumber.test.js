@@ -17,6 +17,18 @@ describe("item agreement when scaled", () => {
     expect(itemText("red bell pepper", A(1), 2)).toBe("red bell peppers");
     expect(itemText("Lemon", A(1), 2)).toBe("Lemons");
   });
+  it("a piece word that leads the item is the one that agrees", () => {
+    expect(itemText("loaf crusty bread, cubed", A(1), 2)).toBe("loaves crusty bread, cubed");
+    expect(itemText("ears of corn", A(4), 0.25)).toBe("ear of corn");
+    expect(itemText("bulb fennel", A(1), 2)).toBe("bulbs fennel");
+    // A piece word alone is the item itself.
+    expect(itemText("loaf", A(1), 2)).toBe("loaves");
+  });
+  it("knows whole fruit and other counted things", () => {
+    expect(itemText("strawberries, hulled", A(12), 1 / 12)).toBe("strawberry, hulled");
+    expect(itemText("whole chicken", A(1), 2)).toBe("whole chickens");
+    expect(itemText("shrimp", A(1), 2)).toBe("shrimp");
+  });
   it("half of one is still one", () => {
     expect(itemText("onions", A(2), 0.25)).toBe("onion");
   });
