@@ -41,6 +41,10 @@ it(
         expect('dogs and cats'.match(times.timeMatcher)).toBeNull()
         expect(times.getSecondsFromString('1 minute and 2 seconds')).toEqual(62)
         expect(times.getSecondsFromString('2 minutes 42 seconds')).toEqual(120+42)
+        // A range is timed to its shorter end: check the cookies at 12.
+        expect(times.getSecondsFromString('12-14 minutes')).toEqual(12*60)
+        expect(times.getSecondsFromString('12 to 14 minutes')).toEqual(12*60)
+        expect(times.getSecondsFromString('1-1 1/2 hours')).toEqual(60*60)
         expect(times.getSecondsFromString('1 hour 2 minutes 42 seconds')).toEqual(60*60+120+42)
         expect(
             '3 hours 2 minutes 1 second'.replace(times.timeMatcher,'z')

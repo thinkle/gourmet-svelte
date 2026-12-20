@@ -100,7 +100,11 @@ export function getSecondsFromString(s) {
       let timeUnit = getTimeUnit(amount.posttext);
       if (amount.amount) {
         amounts.push({
-          amount: amount.amount,
+          // A range ("bake 12-14 minutes") counts as its shorter end: a timer
+          // should go off when it is time to check, not when it is too late.
+          amount: Number.isFinite(amount.rangeAmount)
+            ? Math.min(amount.amount, amount.rangeAmount)
+            : amount.amount,
           unit: timeUnit,
         });
         stringToParse = amount.posttext;

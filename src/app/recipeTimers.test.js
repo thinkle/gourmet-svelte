@@ -22,7 +22,7 @@ describe("recipe timer buttons", () => {
     const output = marked(bodyHtml(input));
     expect(output.textContent).toBe(input);
     expect([...output.querySelectorAll("button")].map((button) => [button.textContent, Number(button.dataset.seconds)]))
-      .toEqual([["10–12 minutes", 720], ["1 hour 30 minutes", 5400], ["2 seconds", 2]]);
+      .toEqual([["10–12 minutes", 600], ["1 hour 30 minutes", 5400], ["2 seconds", 2]]);
   });
 
   it("leaves links, ingredient markup, and amounts intact", () => {

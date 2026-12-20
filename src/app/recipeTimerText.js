@@ -31,18 +31,24 @@ export function markRecipeTimes(html) {
     const fragment = document.createDocumentFragment();
     let cursor = 0;
     for (const match of input.matchAll(Times.fancyTimeMatcher)) {
-      const seconds = Times.getSecondsFromString(match[0]);
+      let seconds = Times.getSecondsFromString(match[0]);
       if (!Number.isFinite(seconds) || seconds <= 0) continue;
 
       const leading = match[0].match(/^[\s,.–—:-]*/)[0];
       let start = match.index + leading.length;
       const end = match.index + match[0].trimEnd().length;
-      // The kept matcher reads a hyphenated range as its upper bound. Keep
-      // the lower bound visible inside the same button and use that duration.
+      // The matcher stops at the dash of a range ("10–12 minutes" matches
+      // "12 minutes"). Keep the lower bound visible inside the same button,
+      // and time the whole range, which counts as its shorter end: check
+      // the cookies at 10.
       const range = input.slice(cursor, start).match(/\b\d+(?:\.\d+)?\s*[-–—]\s*$/);
       if (range) start -= range[0].length;
       const label = input.slice(start, end);
       if (!label) continue;
+      if (range) {
+        const shorter = Times.getSecondsFromString(label.replace(/[–—]/, "-"));
+        if (Number.isFinite(shorter) && shorter > 0) seconds = Math.min(seconds, shorter);
+      }
 
       const button = document.createElement("button");
       button.type = "button";
