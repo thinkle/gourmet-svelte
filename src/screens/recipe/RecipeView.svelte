@@ -65,6 +65,7 @@
   let mult = $state(1);
   // How many times this recipe is on the shopping list already (0 if not).
   const onList = $derived(shopping.rec?.ingredients?.find((i) => isRef(i) && i.reference === refFor(recipe))?.amount?.amount ?? 0);
+  const cartLabel = $derived(onList ? `Add to shopping list (on it ×${floatToFrac(onList)})` : "Add to shopping list");
   let width = $state(1000);
   const wide = $derived(width >= 720);
 
@@ -198,6 +199,9 @@
   <div class="recipe-sticky" class:shown={!heroOnScreen} inert={heroOnScreen}>
     <Surface colorRole="recipe" class="recipe-sticky-bar">
       <span class="recipe-sticky-title">{recipe.title}</span>
+      <Button class="band-action" aria-label={cartLabel} title={cartLabel} onclick={() => addRecipe(recipe, mult)}>
+        {#snippet icon()}<ShoppingIcon kind="cart" />{/snippet}
+      </Button>
       {#if openShare}<Button class="band-action" onclick={openShare}>Share</Button>{/if}
       <Button class="band-action" onclick={beginEdit}>Edit</Button>
     </Surface>

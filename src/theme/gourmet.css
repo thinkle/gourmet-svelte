@@ -256,7 +256,7 @@
 }
 .recipe-sticky.shown { pointer-events: auto; }
 .recipe-sticky-bar {
-  display: flex; align-items: center; gap: 0.25rem;
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 0.25rem;
   padding: 0.35rem 0.75rem 0.35rem 1.25rem;
   border-block-end: 3px solid var(--recipe-accent);
   transform: translateY(-110%);
@@ -264,6 +264,7 @@
 }
 .recipe-sticky.shown .recipe-sticky-bar { transform: none; box-shadow: 0 0.2rem 0.6rem rgb(0 0 0 / 0.18); }
 .recipe-sticky:not(.shown) { visibility: hidden; transition: visibility 0s 160ms; }
+.recipe-sticky-bar > :not(.recipe-sticky-title) { flex-shrink: 0; }
 .recipe-sticky-title {
   flex: 1; min-width: 0;
   font-family: var(--recipe-font-family); font-weight: 700; font-size: 1.1rem;
