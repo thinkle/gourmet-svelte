@@ -27,7 +27,7 @@ const COUNTABLES = [
 ];
 
 // Units that still mean "this many whole ones".
-const COUNT_UNITS = /^(?:(?:(?:extra|x)[ -]?)?(?:large|small)|medium|xl|jumbo|whole|each|ea\.?)$/i;
+export const COUNT_UNITS = /^(?:(?:(?:extra|x)[ -]?)?(?:large|small)|medium|xl|jumbo|whole|each|ea\.?)$/i;
 
 function flat(list, out = []) {
   for (const i of list ?? []) {

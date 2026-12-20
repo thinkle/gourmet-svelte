@@ -7,6 +7,8 @@
   // list's own width picks which shows (gourmet.css, "Ingredient list").
   import { measureParts } from "../../utils/formatMeasure.js";
   import { findRecipe, isRef } from "../../app/shoppingList.js";
+  // "1 large egg" doubled reads "2 large eggs", when the noun is one we know.
+  import { itemText } from "../../app/itemNumber.js";
   let { recipes = [], onopen, list, mult = 1, active = null, onpick } = $props();
 </script>
 
@@ -25,7 +27,7 @@
         <Surface as="button" type="button" class={["ingredient", "linked-recipe"]}
           aria-label="Open recipe {ing.text || target.title}" onclick={() => onopen(target)}>
           <span class="amount"><Text primary={mult !== 1}>{@render measures(parts)}</Text></span>
-          <span class="item">{ing.text || target.title}</span>
+          <span class="item">{itemText(ing.text, ing.amount, mult) || target.title}</span>
         </Surface>
         {:else if isRef(ing)}
         <div class="ingredient">
@@ -36,12 +38,12 @@
         <Surface as="button" colorRole={active === ing.text ? "note" : null} type="button" class={["ingredient", active === ing.text && "active"]}
           data-ingredient={ing.text} aria-pressed={active === ing.text} onclick={() => onpick(ing.text)}>
           <span class="amount"><Text primary={mult !== 1}>{@render measures(parts)}</Text></span>
-          <span class="item">{ing.text}</span>
+          <span class="item">{itemText(ing.text, ing.amount, mult)}</span>
         </Surface>
         {:else}
         <div class="ingredient">
           <span class="amount">{@render measures(parts)}</span>
-          <span class="item">{ing.text}</span>
+          <span class="item">{itemText(ing.text, ing.amount, mult)}</span>
         </div>
         {/if}
       </li>
