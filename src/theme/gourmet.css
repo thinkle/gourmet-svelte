@@ -118,6 +118,11 @@
   --primary-text-amount: 35%;
   --on-primary-heading-fg: var(--primary-fg);
   --on-primary-link-text-fg: var(--primary-fg);
+  /* The highlighter takes the recipe's own pair (its title card's colors),
+     so a picked ingredient matches the recipe instead of fighting it. The
+     pair is checked for contrast like any palette, light and dark. */
+  --note-bg: var(--recipe-bg);
+  --note-fg: var(--recipe-fg);
   /* A highlighted amount uses the highlighter's checked ink pair. */
   --on-note-primary-text-fg: var(--note-fg);
   /* Both of these are targets, not colors: Contain mixes them into the
